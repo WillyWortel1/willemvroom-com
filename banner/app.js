@@ -62,11 +62,13 @@
   const preview = canvas.parentElement;
   const handle = $("bn-label-handle");
   const photoHandle = $("bn-photo-handle");
+  const hookHandle = $("bn-hook-handle");
   const hasLetterSpacing = "letterSpacing" in ctx;
   let photo = null;
   let cornerPreset = "bottom-right";
   let cornerPos = null;
   let photoPos = null;
+  let hookPos = null;
   let lastLayout = { content: null, photo: null, taglineBottom: null, contentLeft: 472 };
   let syncingSliders = false;
   let announceTimer = 0;
@@ -351,17 +353,67 @@
     };
   }
 
+  function hookTail(ry) { return ry * 0.22; }
+
+  function hookBox(cx, cy, hook) {
+    const { rx, ry } = hookRadius(hook);
+    return {
+      left: cx - rx, right: cx + rx, top: cy - ry, bottom: cy + ry + hookTail(ry),
+      cx, cy, rx, ry
+    };
+  }
+
+  function shrinkHookToFit(text, wantScale, maxW, maxH) {
+    let scale = wantScale;
+    let hook = wrapHook(text, scale);
+    let rx, ry;
+    for (let i = 0; i < 8; i++) {
+      hook = wrapHook(text, scale);
+      ({ rx, ry } = hookRadius(hook));
+      const needW = 2 * rx;
+      const needH = 2 * ry + ry * 0.25;
+      let fit = true;
+      if (needW > maxW) {
+        scale = Math.max(0.5, scale * maxW / needW);
+        fit = false;
+      }
+      if (needH > maxH) {
+        scale = Math.max(0.5, scale * maxH / needH);
+        fit = false;
+      }
+      if (fit) break;
+    }
+    hook = wrapHook(text, scale);
+    ({ rx, ry } = hookRadius(hook));
+    return { hook, rx, ry };
+  }
+
+  function clampHookPos(x, y, hook) {
+    const { rx, ry } = hookRadius(hook);
+    const tail = hookTail(ry);
+    const minX = SAFE.left, maxX = Math.max(SAFE.left, SAFE.right - 2 * rx);
+    const minY = SAFE.top, maxY = Math.max(SAFE.top, SAFE.bottom - (2 * ry + tail));
+    return { x: Math.max(minX, Math.min(x, maxX)), y: Math.max(minY, Math.min(y, maxY)) };
+  }
+
   function placeHook(text, wantScale, X0, center) {
+    const minLeft = SAFE.left + 6;
+    const minTop = SAFE.top + 6;
+    const maxBottom = SAFE.bottom - 6;
+    if (hookPos) {
+      const fitted = shrinkHookToFit(text, wantScale, SAFE.right - SAFE.left, SAFE.bottom - SAFE.top);
+      const p = clampHookPos(hookPos.x, hookPos.y, fitted.hook);
+      hookPos = p;
+      const cx = p.x + fitted.rx, cy = p.y + fitted.ry;
+      return { hook: fitted.hook, cx, cy, box: hookBox(cx, cy, fitted.hook) };
+    }
     let scale = wantScale;
     let hook = wrapHook(text, scale);
     let rx, ry, cx, cy;
     for (let i = 0; i < 8; i++) {
       hook = wrapHook(text, scale);
       ({ rx, ry } = hookRadius(hook));
-      const minLeft = SAFE.left + 6;
       const maxRight = X0 - 44;
-      const minTop = SAFE.top + 6;
-      const maxBottom = SAFE.bottom - 6;
       const needW = 2 * rx;
       const needH = 2 * ry + ry * 0.25;
       let fit = true;
@@ -379,10 +431,7 @@
       if (fit && cx - rx >= minLeft - 0.5 && cx + rx <= maxRight + 0.5) break;
     }
     ({ rx, ry } = hookRadius(hook));
-    return {
-      hook, cx, cy,
-      box: { left: cx - rx, right: cx + rx, top: cy - ry, bottom: cy + ry + ry * 0.22 }
-    };
+    return { hook, cx, cy, box: hookBox(cx, cy, hook) };
   }
 
   function drawBackground(th, ink) {
@@ -753,6 +802,56 @@
     handle.setAttribute("aria-label", "Move the label \u201c" + box.text + "\u201d. Drag, or use arrow keys.");
   }
 
+  function syncHookSliders(box) {
+    const x = $("bn-hook-x"), y = $("bn-hook-y");
+    if (!x || !y) return;
+    syncingSliders = true;
+    if (!box) {
+      x.disabled = true; y.disabled = true;
+      syncingSliders = false;
+      return;
+    }
+    x.disabled = false; y.disabled = false;
+    const maxX = Math.max(SAFE.left, SAFE.right - 2 * box.rx);
+    const maxY = Math.max(SAFE.top, SAFE.bottom - (2 * box.ry + hookTail(box.ry)));
+    x.min = String(SAFE.left); x.max = String(maxX);
+    y.min = String(SAFE.top); y.max = String(maxY);
+    x.value = String(Math.round(box.left));
+    y.value = String(Math.round(box.top));
+    syncingSliders = false;
+  }
+
+  function syncHookHandle(box) {
+    if (!hookHandle) return;
+    if (!box) { hookHandle.hidden = true; return; }
+    hookHandle.hidden = false;
+    const cw = preview.clientWidth, ch = preview.clientHeight;
+    const scaleX = cw / W, scaleY = ch / H;
+    const cssW = Math.max(44, (box.right - box.left) * scaleX);
+    const cssH = Math.max(44, (box.bottom - box.top) * scaleY);
+    const cx = ((box.left + box.right) / 2) * scaleX;
+    const cy = ((box.top + box.bottom) / 2) * scaleY;
+    let left = cx - cssW / 2, top = cy - cssH / 2;
+    left = Math.max(0, Math.min(left, cw - cssW));
+    top = Math.max(0, Math.min(top, ch - cssH));
+    hookHandle.style.left = left + "px";
+    hookHandle.style.top = top + "px";
+    hookHandle.style.width = cssW + "px";
+    hookHandle.style.height = cssH + "px";
+    hookHandle.setAttribute("aria-label", "Move the speech bubble. Drag, or use arrow keys.");
+  }
+
+  function setHookWarn(textHit, photoHit) {
+    const el = $("bn-hook-warn");
+    if (!el) return;
+    let msg = "";
+    if (textHit && photoHit) msg = "This overlaps the main text and the photo.";
+    else if (textHit) msg = "This overlaps the main text.";
+    else if (photoHit) msg = "This overlaps the photo.";
+    el.textContent = msg;
+    el.hidden = !msg;
+  }
+
   function setCornerWarn(photoHit, textHit) {
     const el = $("bn-corner-warn");
     if (!el) return;
@@ -779,6 +878,7 @@
     cornerPreset = "bottom-right";
     cornerPos = null;
     photoPos = null;
+    hookPos = null;
     $("bn-photo-size").value = "200";
     $("bn-hook-size").value = "100";
     form.elements.background.value = "black";
@@ -1122,6 +1222,9 @@
     setPhotoWarn(overlaps(pBox, contentRect), overlaps(pBox, lastLayout.hook));
     syncPhotoSliders(pBox);
     syncPhotoHandle(pBox);
+    setHookWarn(overlaps(lastLayout.hook, contentRect), overlaps(lastLayout.hook, pBox));
+    syncHookSliders(lastLayout.hook);
+    syncHookHandle(lastLayout.hook);
 
     const bits = [];
     if (hasKicker) bits.push(s.kicker);
@@ -1160,6 +1263,9 @@
     if (t && (t.id === "bn-photo-x" || t.id === "bn-photo-y") && !syncingSliders) {
       photoPos = { x: Number($("bn-photo-x").value), y: Number($("bn-photo-y").value) };
     }
+    if (t && (t.id === "bn-hook-x" || t.id === "bn-hook-y") && !syncingSliders) {
+      hookPos = { x: Number($("bn-hook-x").value), y: Number($("bn-hook-y").value) };
+    }
     if (t && t.id === "bn-headline") updateHeadlineCount();
     schedule();
   });
@@ -1171,6 +1277,9 @@
     }
     if (e.target && (e.target.id === "bn-photo-x" || e.target.id === "bn-photo-y")) {
       announceMove("Photo moved.");
+    }
+    if (e.target && (e.target.id === "bn-hook-x" || e.target.id === "bn-hook-y")) {
+      announceMove("Speech bubble moved.");
     }
   });
   form.addEventListener("submit", (e) => e.preventDefault());
@@ -1189,7 +1298,7 @@
     resetDefaults();
     render();
     announceMove("Label moved to bottom right.");
-    say("Reset to the default label and photo positions, bubble size and black background.");
+    say("Reset to the default label, photo and speech bubble positions, bubble size and black background.");
   });
 
   let drag = null;
@@ -1273,10 +1382,50 @@
     });
   }
 
+  if (hookHandle) {
+    hookHandle.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0 || hookHandle.hidden) return;
+      const pt = canvasPointFromEvent(e);
+      const box = lastLayout.hook;
+      if (!box) return;
+      drag = { kind: "hook", dx: pt.x - box.left, dy: pt.y - box.top };
+      hookHandle.setPointerCapture(e.pointerId);
+    });
+    hookHandle.addEventListener("pointermove", (e) => {
+      if (!hookHandle.hasPointerCapture(e.pointerId) || !drag || drag.kind !== "hook") return;
+      hookHandle.classList.add("is-dragging");
+      const pt = canvasPointFromEvent(e);
+      const box = lastLayout.hook;
+      if (!box) return;
+      hookPos = { x: pt.x - drag.dx, y: pt.y - drag.dy };
+      render();
+    });
+    hookHandle.addEventListener("lostpointercapture", () => {
+      hookHandle.classList.remove("is-dragging");
+      drag = null;
+      if (lastLayout.hook) announceMove("Speech bubble moved.");
+    });
+    hookHandle.addEventListener("keydown", (e) => {
+      const keys = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+      const dir = keys[e.key];
+      if (!dir || hookHandle.hidden) return;
+      e.preventDefault();
+      const box = lastLayout.hook;
+      if (!box) return;
+      const rect = canvas.getBoundingClientRect();
+      const scale = Math.min(rect.width / W, rect.height / H);
+      const step = (e.shiftKey ? 40 : 12) / Math.max(0.15, scale);
+      hookPos = { x: box.left + dir[0] * step, y: box.top + dir[1] * step };
+      render();
+      announceMove("Speech bubble moved.");
+    });
+  }
+
   if (typeof ResizeObserver === "function") {
     new ResizeObserver(() => {
       if (lastLayout.corner) syncLabelHandle(lastLayout.corner);
       if (lastLayout.photo) syncPhotoHandle(lastLayout.photo);
+      if (lastLayout.hook) syncHookHandle(lastLayout.hook);
     }).observe(preview);
   }
 
