@@ -11,7 +11,7 @@
 <script src="/textsize.js?v=4"></script>
 <link rel="stylesheet" href="/styles.css?v=20261115-nofonts">
 <link rel="stylesheet" href="/site.css?v=20261125-contact-dm">
-<link rel="stylesheet" href="/banner/banner.css?v=20261204-move">
+<link rel="stylesheet" href="/banner/banner.css?v=20261204-modes">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="en_US">
 <meta property="og:site_name" content="Willem Vroom">
@@ -36,13 +36,13 @@
 <section class="mx-auto grid max-w-6xl gap-12 px-5 pt-16 pb-8 sm:px-8 sm:pt-24 lg:grid-cols-12 lg:gap-8 lg:pt-28">
 <div class="lg:col-span-8">
 <h1 class="rise max-w-xl font-display text-2xl leading-snug text-fg">X Banner <span class="dot ai-glow">Marketing</span>.</h1>
-<p class="rise rise-4 mt-5 max-w-xl text-base text-muted">Your X banner is free ad space, and most people leave it empty. Turn yours into micro marketing: show your real follower count, what changed today, who you are and a hook. Make it here, download a 1500×500 PNG and upload it to X. Everything runs in your browser.</p>
+<p class="rise rise-4 mt-5 max-w-xl text-base text-muted">Your X banner is free ad space, and most people leave it empty. Turn yours into micro marketing: show your follower count, a short bio, a mission or a quote, who you are and a hook. Make it here, download a 1500×500 PNG and upload it to X. Everything runs in your browser.</p>
 </div>
 </section>
 
 <section id="maker" class="mx-auto max-w-6xl px-5 pb-8 sm:px-8 bn-section" aria-labelledby="maker-t">
 <h2 id="maker-t" class="section-title">Create your banner</h2>
-<p class="bn-lead">The preview is the real 1500×500 image, and that is the size you download. Type your own numbers: nothing is looked up or uploaded.</p>
+<p class="bn-lead">The preview is the real 1500×500 image, and that is the size you download. Type your own words or numbers: nothing is looked up or uploaded.</p>
 <div class="bn-stage">
 <div class="bn-preview">
 <canvas id="bn-canvas" width="1500" height="500" role="img" aria-label="Banner preview, 1500 by 500 pixels."></canvas>
@@ -63,12 +63,46 @@
 <div id="bn-label-live" class="bn-vh" aria-live="polite"></div>
 
 <form id="bn-form" class="bn-form" aria-labelledby="maker-t" novalidate>
-<fieldset class="bn-card"><legend>Your numbers</legend>
+<fieldset class="bn-card"><legend>Banner type</legend>
+<p class="bn-hint">Choose what the banner is about. Followers is the default.</p>
+<div class="bn-seg">
+<input type="radio" name="mode" id="bn-mode-followers" value="followers" checked>
+<label for="bn-mode-followers">Followers</label>
+<input type="radio" name="mode" id="bn-mode-bio" value="bio">
+<label for="bn-mode-bio">Bio</label>
+<input type="radio" name="mode" id="bn-mode-mission" value="mission">
+<label for="bn-mode-mission">Mission</label>
+<input type="radio" name="mode" id="bn-mode-quote" value="quote">
+<label for="bn-mode-quote">Quote</label>
+</div>
+</fieldset>
+<fieldset class="bn-card" id="bn-numbers"><legend>Your numbers</legend>
 <div class="bn-grid three">
 <div class="bn-field"><label for="bn-followers">Follower count</label><input type="text" id="bn-followers" name="followers" maxlength="10" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="text" placeholder="400"><p class="bn-hint" id="bn-followers-h">Your real number, e.g. 400 or 12.4K.</p></div>
 <div class="bn-field"><label for="bn-change">Change today</label><input type="text" id="bn-change" name="change" maxlength="8" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="text" placeholder="+50"><p class="bn-hint" id="bn-change-h">Use + or −. A plus is added for you.</p></div>
 <div class="bn-field"><label for="bn-period">Period</label><input type="text" id="bn-period" name="period" maxlength="14" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="today"><p class="bn-hint" id="bn-period-h">Shown after the change.</p></div>
 </div></fieldset>
+<fieldset class="bn-card" id="bn-statement" hidden>
+<legend id="bn-statement-legend">Your bio</legend>
+<div class="bn-grid">
+<div class="bn-field" id="bn-kicker-field">
+<label for="bn-kicker" id="bn-kicker-lab">Label</label>
+<input type="text" id="bn-kicker" name="kicker" maxlength="24" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="bn-kicker-h" placeholder="About me">
+<p class="bn-hint" id="bn-kicker-h">A short line above the main text. Leave empty to hide it.</p>
+</div>
+<div class="bn-field">
+<label for="bn-headline" id="bn-headline-lab">Bio</label>
+<textarea id="bn-headline" name="headline" maxlength="100" rows="3" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="bn-headline-h bn-headline-count" placeholder="I build small AI tools from my iPhone, and I share what I learn."></textarea>
+<p class="bn-hint" id="bn-headline-h">Up to 100 characters. The text is sized to fit, on at most three lines.</p>
+<p class="bn-hint" id="bn-headline-count">0 / 100</p>
+</div>
+<div class="bn-field" id="bn-attr-field" hidden>
+<label for="bn-attribution">Attribution</label>
+<input type="text" id="bn-attribution" name="attribution" maxlength="32" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="bn-attr-h" placeholder="You">
+<p class="bn-hint" id="bn-attr-h">Shown as — Name. Leave empty to hide it.</p>
+</div>
+</div>
+</fieldset>
 <fieldset class="bn-card"><legend>Your words</legend>
 <div class="bn-grid">
 <div class="bn-field"><label for="bn-hook">Hook</label><input type="text" id="bn-hook" name="hook" maxlength="48" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="How did you do that?"><p class="bn-hint" id="bn-hook-h">A short question that makes people curious. It sits in the speech bubble.</p></div>
@@ -148,8 +182,8 @@
 <fieldset class="bn-card"><legend>Show or hide</legend>
 <div class="bn-toggles">
 <label class="bn-check"><input type="checkbox" id="bn-show-hook" name="show-hook" checked>Hook bubble</label>
-<label class="bn-check"><input type="checkbox" id="bn-show-followers" name="show-followers" checked>Follower count</label>
-<label class="bn-check"><input type="checkbox" id="bn-show-change" name="show-change" checked>Change pill</label>
+<label class="bn-check bn-followers-only"><input type="checkbox" id="bn-show-followers" name="show-followers" checked>Follower count</label>
+<label class="bn-check bn-followers-only"><input type="checkbox" id="bn-show-change" name="show-change" checked>Change pill</label>
 <label class="bn-check"><input type="checkbox" id="bn-show-who" name="show-who" checked>Who I am line</label>
 <label class="bn-check"><input type="checkbox" id="bn-show-tagline" name="show-tagline" checked>Tagline</label>
 </div></fieldset>
@@ -177,12 +211,12 @@
 <h2 id="howto-t" class="section-title">How to use it</h2>
 <article class="bn-card">
 <ol class="bn-steps" style="margin-top:0">
-<li><strong>Type your real numbers.</strong> Follower count, what changed today, a line about who you are, a tagline and a hook. Honest numbers work best.</li>
+<li><strong>Pick a banner type.</strong> Followers shows your count and what changed today. Bio, Mission or Quote make a short statement the main thing. You can still add a hook, a who-I-am line and a tagline.</li>
 <li><strong>Pick a colour and a black or white background</strong>, add an optional handle, website or photo, and hide anything you do not need. Drag the label or change the bubble size if you like.</li>
 <li><strong>Check the safe zone</strong> so nothing sits under your profile picture or gets cropped.</li>
 <li><strong>Download the PNG.</strong> It is exactly 1500×500 pixels.</li>
 <li><strong>Upload it on X:</strong> use “Open your X profile”, then choose Edit header and upload the PNG.</li>
-<li><strong>Refresh it now and then.</strong> A new number or “+12 today” shows people you are active.</li>
+<li><strong>Refresh it now and then.</strong> A new number, a new line or “+12 today” shows people you are active.</li>
 </ol>
 <p style="margin-top:14px">On an iPhone the image may open in a new view after you tap Download. Press and hold it, then choose Save to Photos.</p>
 </article>
@@ -217,6 +251,6 @@
 </footer>
 </div>
 <script src="/site.js?v=20261020-n2"></script>
-<script src="/banner/app.js?v=20261204-move" defer></script>
+<script src="/banner/app.js?v=20261204-modes" defer></script>
 </body>
 </html>
