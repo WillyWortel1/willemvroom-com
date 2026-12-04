@@ -26,25 +26,25 @@
 <meta name="twitter:card" content="summary_large_image">
 <script>(function(){try{var t=localStorage.getItem("wv-theme");if(t==="dark"||(!t&&matchMedia("(prefers-color-scheme: dark)").matches)){document.documentElement.classList.add("dark");var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content","#0b0b0b");}}catch(e){}})();</script>
 <style>.ai-glow{color:#ff2a3a;text-shadow:0 0 12px rgba(255,42,58,.55)}
-.ag20{margin-top:-8px}
-.ag20-card{display:grid;gap:28px;align-items:center;padding:22px 22px 24px;border:1px solid var(--color-line);border-radius:16px;background:var(--card,var(--color-bg));box-shadow:0 1px 2px rgba(0,0,0,.04);color:inherit;text-decoration:none}
-@media(min-width:768px){.ag20-card{grid-template-columns:minmax(0,1fr) auto;gap:36px;padding:28px 32px}}
-.ag20-kicker,.ag20-card .ag20-kicker{margin:0 0 8px;font-size:.75rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#d62828}
-.ag20-card h2{margin:0;font-size:clamp(1.8rem,1.3rem + 1.6vw,2.4rem);line-height:1.1}
-.ag20-card p{margin:12px 0 18px;max-width:36rem;color:var(--color-muted)}
-.ag20-links{display:flex;flex-direction:column;align-items:flex-start;gap:0}
-.ag20-cta{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:.875rem;font-weight:500}
-.ag20-cta{color:var(--color-fg)}
-.ag20-phone{position:relative;width:min(240px,72vw);aspect-ratio:390/844;margin:0 auto;border-radius:28px;overflow:hidden;border:1px solid var(--color-line);background:var(--color-bg);box-shadow:0 10px 28px rgba(0,0,0,.08)}
-@media(min-width:768px){.ag20-phone{width:240px;margin:0}}
-.ag20-phone picture,.ag20-phone img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top center}
-.ag20-light{display:block}
-.ag20-dark{display:none}
-html.dark .ag20-light{display:none!important}
-html.dark .ag20-dark{display:block}
-html.dark .ag20-kicker,html.dark .ag20-card .ag20-kicker{color:#e64545}
-html.dark .ag20-phone{box-shadow:0 10px 28px rgba(0,0,0,.4)}
-@media (prefers-reduced-motion:reduce){.ag20-card{transition:none}}
+.xpost{margin-top:-8px}
+.xpost-card{display:flex;flex-direction:column;gap:16px;padding:22px 22px 20px;border:1px solid var(--color-line);border-radius:16px;background:var(--card,var(--color-bg));box-shadow:0 1px 2px rgba(0,0,0,.04)}
+@media(min-width:768px){.xpost-card{padding:28px 32px;gap:20px}}
+.xpost-author{margin:0;font-size:.75rem;font-weight:600;letter-spacing:.04em}
+.xpost-author a{color:#d62828;text-decoration:none;display:inline-flex;align-items:center;min-height:44px}
+html.dark .xpost-author a{color:#e64545}
+.xpost-author a:hover{text-decoration:underline}
+.xpost-author a:focus-visible{outline:3px solid #ff2a3a;outline-offset:2px;border-radius:8px}
+.xpost-body{margin:0;max-width:40rem;color:var(--color-muted);font-size:1rem;line-height:1.6}
+.xpost-body p{margin:0 0 .7em}
+.xpost-body p:last-child{margin-bottom:0}
+.xpost-body ul{margin:.15em 0 .85em;padding:0 0 0 1.2em;list-style:disc}
+.xpost-body li{margin:.15em 0}
+.xpost-media{margin:0;border-radius:12px;overflow:hidden;border:1px solid var(--color-line);background:#0b0b0b;line-height:0}
+.xpost-media a{display:block}
+.xpost-media a:focus-visible{outline:3px solid #ff2a3a;outline-offset:2px}
+.xpost-media img{width:100%;height:auto;display:block;aspect-ratio:1500/500}
+.xpost-cta{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:.875rem;font-weight:500;color:var(--color-fg)}
+@media (prefers-reduced-motion:reduce){.xpost-card{transition:none}}
 </style>
 <script defer src="https://willem-preview.tail3d2af.ts.net/script.js" data-website-id="562652b5-26df-4166-874d-24a320b8b178" data-domains="willemvroom.com,www.willemvroom.com"></script></head>
 <body>
@@ -62,26 +62,31 @@ html.dark .ag20-phone{box-shadow:0 10px 28px rgba(0,0,0,.4)}
 </div>
 </section>
 
-<section class="ag20 mx-auto max-w-6xl px-5 pt-6 pb-4 sm:px-8" aria-labelledby="ag20-t">
-<article class="ag20-card">
-<div>
-<p class="ag20-kicker">New</p>
-<h2 id="ag20-t" class="font-display font-medium tracking-tight">Aangifte 2.0</h2>
-<p class="text-base">Dutch tax calculator, in Dutch. First choose what applies to you, fill in only those questions, and see the result immediately. Compare 2026 with 2027, try what-if scenarios, and get an answer faster.</p>
-<div class="ag20-links">
-<a href="https://willemvroom.nl/aangifte/" class="ag20-cta link-line press">Open the calculator <svg class="size-4 shrink-0" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
+<section class="xpost mx-auto max-w-6xl px-5 pt-6 pb-4 sm:px-8" aria-labelledby="xpost-author">
+<article class="xpost-card">
+<h2 id="xpost-author" class="xpost-author"><a href="https://x.com/willemvroom" target="_blank" rel="noopener">@willemvroom</a></h2>
+<div class="xpost-body">
+<p>Your X banner is free ad space.</p>
+<p>Most people leave it empty.</p>
+<p>I just turned mine into micro marketing:</p>
+<ul>
+<li>My real follower count: 400</li>
+<li>What changed today: +50</li>
+<li>Who I am: Gen X solo builder with AI, mostly from my iPhone</li>
+<li>A hook: “How did you do that?”</li>
+</ul>
+<p>Create yours now!🚀</p>
 </div>
-</div>
-<div class="ag20-phone" aria-hidden="true">
-<picture class="ag20-light">
-<source type="image/avif" srcset="/aangifte/promo/aangifte-20-light.avif">
-<img src="/aangifte/promo/aangifte-20-light.webp" width="520" height="1125" alt="" decoding="async" fetchpriority="high">
+<figure class="xpost-media">
+<a href="https://x.com/willemvroom/status/2128867149347422266" target="_blank" rel="noopener" aria-label="View this post on X">
+<picture>
+<source type="image/avif" srcset="/x-banner/banner-750.avif 750w, /x-banner/banner-1200.avif 1200w, /x-banner/banner-1500.avif 1500w" sizes="(max-width: 768px) calc(100vw - 64px), 1024px">
+<source type="image/webp" srcset="/x-banner/banner-750.webp 750w, /x-banner/banner-1200.webp 1200w, /x-banner/banner-1500.webp 1500w" sizes="(max-width: 768px) calc(100vw - 64px), 1024px">
+<img src="/x-banner/banner-1500.jpg" width="1500" height="500" alt="Dark X banner with a red glow, a red speech bubble saying How did you do that?, a large 400 next to the word followers, a red +50 today label, the line Gen X solo builder with AI, mostly from my iPhone, and the small caps Daily tools, AI bots, building solo." decoding="async" fetchpriority="high">
 </picture>
-<picture class="ag20-dark">
-<source type="image/avif" srcset="/aangifte/promo/aangifte-20-dark.avif">
-<img src="/aangifte/promo/aangifte-20-dark.webp" width="520" height="1125" alt="" decoding="async" loading="lazy">
-</picture>
-</div>
+</a>
+</figure>
+<p class="xpost-links"><a href="https://x.com/willemvroom/status/2128867149347422266" target="_blank" rel="noopener" class="xpost-cta link-line press">View on X <svg class="size-4 shrink-0" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a></p>
 </article>
 </section>
 <section id="werk" class="mx-auto max-w-6xl px-5 pt-16 pb-8 sm:px-8 sm:pt-24">
