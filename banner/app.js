@@ -15,7 +15,8 @@
     who: "*Gen X* solo builder with AI, mostly from my iPhone",
     tagline: "Daily tools · AI bots · Building solo",
     theme: "red",
-    showHook: true, showFollowers: true, showChange: true, showWho: true, showTagline: true
+    showHook: true, showFollowers: true, showChange: true, showWho: true, showTagline: true,
+    corner: "none", cornerText: ""
   };
 
   const $ = (id) => document.getElementById(id);
@@ -25,6 +26,7 @@
   const status = $("bn-status");
   const zone = $("bn-zone");
   const hasLetterSpacing = "letterSpacing" in ctx;
+  let photo = null;
 
   function read() {
     const v = (id) => $(id).value.trim();
@@ -35,7 +37,9 @@
       hook: v("bn-hook"), who: v("bn-who"), tagline: v("bn-tagline"),
       theme: THEMES[theme] ? theme : "red",
       showHook: c("bn-show-hook"), showFollowers: c("bn-show-followers"), showChange: c("bn-show-change"),
-      showWho: c("bn-show-who"), showTagline: c("bn-show-tagline")
+      showWho: c("bn-show-who"), showTagline: c("bn-show-tagline"),
+      corner: (form.elements.corner && form.elements.corner.value) || "none",
+      cornerText: $("bn-corner").value.trim()
     };
   }
 
@@ -46,6 +50,9 @@
     $("bn-show-hook").checked = s.showHook; $("bn-show-followers").checked = s.showFollowers;
     $("bn-show-change").checked = s.showChange; $("bn-show-who").checked = s.showWho;
     $("bn-show-tagline").checked = s.showTagline;
+    form.elements.corner.value = s.corner || "none";
+    $("bn-corner").value = s.cornerText || "";
+    syncCornerField();
   }
 
   function fmtFollowers(t) {
@@ -153,6 +160,142 @@
     return w;
   }
 
+  const SAFE = { left: 60, top: 70, right: 1440, bottom: 430 };
+
+  function sanitizeHandle(raw) {
+    let t = String(raw || "").trim();
+    t = t.replace(/^https?:\/\//i, "");
+    t = t.replace(/^(www\.)?(x|twitter)\.com\//i, "");
+    t = t.split("/")[0];
+    t = t.replace(/^@+/, "");
+    t = t.replace(/[^A-Za-z0-9_]/g, "").slice(0, 15);
+    return t ? "@" + t : "";
+  }
+
+  function sanitizeWebsite(raw) {
+    let t = String(raw || "").trim();
+    t = t.replace(/^https?:\/\//i, "");
+    t = t.replace(/^\/\//, "");
+    t = t.replace(/^www\./i, "");
+    t = t.replace(/[?#].*$/, "");
+    t = t.replace(/\/+$/, "");
+    t = t.replace(/\s+/g, "");
+    return t;
+  }
+
+  function formatCorner(s) {
+    if (s.corner === "handle") return sanitizeHandle(s.cornerText);
+    if (s.corner === "website") return sanitizeWebsite(s.cornerText);
+    return "";
+  }
+
+  function measureCorner(text) {
+    if (!text) return null;
+    let size = 22;
+    font(600, size);
+    const maxW = 480;
+    while (width(text) > maxW && size > 14) { size -= 1; font(600, size); }
+    let draw = text;
+    if (width(draw) > maxW) {
+      while (draw.length > 1 && width(draw + "\u2026") > maxW) draw = draw.slice(0, -1);
+      draw += "\u2026";
+    }
+    font(600, size);
+    const w = width(draw);
+    const m = ctx.measureText(draw);
+    const ascent = m.actualBoundingBoxAscent || size * 0.8;
+    const descent = m.actualBoundingBoxDescent || size * 0.2;
+    const baseline = SAFE.bottom - 4 - descent;
+    return { text: draw, size, x: SAFE.right, baseline, left: SAFE.right - w, right: SAFE.right, top: baseline - ascent, bottom: baseline + descent, w };
+  }
+
+  function drawCorner(th, box) {
+    ctx.save();
+    font(600, box.size);
+    // Theme bright accent (same colour family as the chosen theme) so small type stays readable on the dark banner.
+    ctx.fillStyle = th.bright;
+    ctx.textAlign = "right";
+    ctx.textBaseline = "alphabetic";
+    ctx.shadowColor = "rgba(0,0,0,.7)";
+    ctx.shadowBlur = 8;
+    ctx.fillText(box.text, box.x, box.baseline);
+    ctx.restore();
+  }
+
+  function layoutPhoto(want, corner) {
+    const gap = 16;
+    const availTop = SAFE.top;
+    const availBottom = corner ? Math.min(SAFE.bottom, corner.top - gap) : SAFE.bottom;
+    const availH = Math.max(80, availBottom - availTop);
+    const size = Math.min(want, availH);
+    const left = SAFE.right - size;
+    const top = availTop + (availH - size) / 2;
+    return { left, top, size, right: SAFE.right, bottom: top + size };
+  }
+
+  function drawPhoto(th, img, box, shape) {
+    const { left, top, size } = box;
+    const radius = shape === "circle" ? size / 2 : Math.max(18, size * 0.18);
+    const cx = left + size / 2, cy = top + size / 2;
+    ctx.save();
+    ctx.shadowColor = "rgba(" + th.glow + ",.6)";
+    ctx.shadowBlur = 32;
+    ctx.beginPath();
+    if (shape === "circle") ctx.arc(cx, cy, size / 2, 0, Math.PI * 2);
+    else ctx.roundRect(left, top, size, size, radius);
+    ctx.fillStyle = "#111";
+    ctx.fill();
+    ctx.restore();
+    ctx.save();
+    ctx.beginPath();
+    if (shape === "circle") ctx.arc(cx, cy, size / 2, 0, Math.PI * 2);
+    else ctx.roundRect(left, top, size, size, radius);
+    ctx.clip();
+    const iw = img.width, ih = img.height;
+    const scale = Math.max(size / iw, size / ih);
+    const dw = iw * scale, dh = ih * scale;
+    ctx.drawImage(img, left + (size - dw) / 2, top + (size - dh) / 2, dw, dh);
+    ctx.restore();
+    ctx.save();
+    ctx.beginPath();
+    if (shape === "circle") ctx.arc(cx, cy, size / 2 - 1.5, 0, Math.PI * 2);
+    else ctx.roundRect(left + 1.5, top + 1.5, size - 3, size - 3, Math.max(0, radius - 1.5));
+    ctx.strokeStyle = th.bright;
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function rowMaxW(top, bottom, corner, base) {
+    if (!corner) return base;
+    if (bottom < corner.top - 12 || top > corner.bottom + 12) return base;
+    return Math.max(80, corner.left - 28 - 472);
+  }
+
+  function syncCornerField(opts) {
+    const kind = (form.elements.corner && form.elements.corner.value) || "none";
+    const field = $("bn-corner-field");
+    const input = $("bn-corner");
+    const hint = $("bn-corner-h");
+    const lab = $("bn-corner-lab");
+    const show = kind !== "none";
+    const wasHidden = field.hidden;
+    field.hidden = !show;
+    input.disabled = !show;
+    if (kind === "handle") {
+      lab.textContent = "X handle";
+      input.placeholder = "@willemvroom";
+      input.setAttribute("inputmode", "text");
+      hint.textContent = "An @ is added for you.";
+    } else if (kind === "website") {
+      lab.textContent = "Website";
+      input.placeholder = "willemvroom.com";
+      input.setAttribute("inputmode", "url");
+      hint.textContent = "https:// and www. are removed for you.";
+    }
+    if (opts && opts.focus && show && wasHidden) input.focus();
+  }
+
   function render() {
     const s = read();
     const th = THEMES[s.theme];
@@ -164,11 +307,17 @@
     const hasWho = s.showWho && s.who !== "";
     const hasTag = s.showTagline && s.tagline !== "";
     const hasHook = s.showHook && s.hook !== "";
+    const cornerText = formatCorner(s);
+    font(600, 22);
+    const corner = measureCorner(cornerText);
+    const shape = (form.elements["photo-shape"] && form.elements["photo-shape"].value) || "rounded";
+    const want = Math.max(140, Math.min(280, Number($("bn-photo-size").value) || 200));
+    const pBox = photo ? layoutPhoto(want, corner) : null;
 
     drawBackground(th);
     ctx.textBaseline = "alphabetic";
 
-    const X0 = 472, RIGHT = 1440, MAXW = RIGHT - X0;
+    const X0 = 472, RIGHT = pBox ? pBox.left - 36 : 1440, MAXW = Math.max(200, RIGHT - X0);
     let numSize = 180, numW = 0, numAsc = 0, sc = 1, sideW = 0;
     const measureSide = (k) => {
       let w = 0;
@@ -235,7 +384,8 @@
       } else if (k === "who") {
         let size = 29, parts = parseBold(s.who), total_ = 0;
         const measure = () => { total_ = 0; parts.forEach((p) => { font(p.b ? 700 : 400, size); total_ += width(p.t); }); return total_; };
-        while (measure() > MAXW && size > 16) size -= 1;
+        const whoMax = rowMaxW(top_, bottom, corner, MAXW);
+        while (measure() > whoMax && size > 16) size -= 1;
         let x = X0;
         ctx.save(); ctx.textAlign = "left";
         parts.forEach((p) => {
@@ -248,7 +398,8 @@
         const text = s.tagline.toUpperCase();
         let size = 22, sp = 2.6;
         font(600, size);
-        while (spaced(text, sp) > MAXW && size > 12) { size -= 1; font(600, size); sp = Math.max(1, sp - 0.1); }
+        const tagMax = rowMaxW(top_, bottom, corner, MAXW);
+        while (spaced(text, sp) > tagMax && size > 12) { size -= 1; font(600, size); sp = Math.max(1, sp - 0.1); }
         ctx.save(); ctx.fillStyle = "#9b9ba3"; ctx.textAlign = "left";
         drawSpaced(text, X0, bottom, sp);
         ctx.restore();
@@ -264,12 +415,17 @@
       drawBubble(th, hook, Math.min(cx, X0 - 44 - rx0), center);
     }
 
+    if (pBox) drawPhoto(th, photo.bitmap, pBox, shape);
+    if (corner) drawCorner(th, corner);
+
     const bits = [];
     if (hasNum) bits.push(followers + " followers");
     if (hasPill) bits.push(pillText);
     if (hasWho) bits.push(s.who.replace(/\*/g, ""));
     if (hasTag) bits.push(s.tagline);
     if (hasHook) bits.push("hook: " + s.hook);
+    if (corner) bits.push(corner.text);
+    if (pBox) bits.push("photo on the right");
     canvas.setAttribute("aria-label", "Banner preview, 1500 by 500 pixels. " + (bits.join(". ") || "Empty banner."));
   }
 
@@ -281,17 +437,88 @@
   }
 
   form.addEventListener("input", schedule);
+  form.addEventListener("change", (e) => {
+    if (e.target && e.target.name === "corner") syncCornerField({ focus: true });
+  });
   form.addEventListener("submit", (e) => e.preventDefault());
 
-  $("bn-example").addEventListener("click", () => { write(EXAMPLE); render(); say("Loaded Willem’s example."); });
+  $("bn-example").addEventListener("click", () => {
+    clearPhoto(); resetPhotoControls(); write(EXAMPLE); render(); say("Loaded Willem’s example.");
+  });
   $("bn-clear").addEventListener("click", () => {
-    write({ ...EXAMPLE, followers: "", change: "", hook: "", who: "", tagline: "" });
+    clearPhoto(); resetPhotoControls();
+    write({ ...EXAMPLE, followers: "", change: "", hook: "", who: "", tagline: "", corner: "none", cornerText: "" });
     render(); $("bn-followers").focus(); say("Cleared. Type your own values.");
   });
 
   $("bn-zone-toggle").addEventListener("change", (e) => { zone.toggleAttribute("hidden", !e.target.checked); });
 
   function say(msg) { status.textContent = ""; requestAnimationFrame(() => { status.textContent = msg; }); }
+
+  function resetPhotoControls() {
+    form.elements["photo-shape"].value = "rounded";
+    $("bn-photo-size").value = "200";
+  }
+
+  function clearPhoto(msg) {
+    if (photo && photo.bitmap && typeof photo.bitmap.close === "function") {
+      try { photo.bitmap.close(); } catch (e) {}
+    }
+    photo = null;
+    $("bn-photo").value = "";
+    $("bn-photo-opts").hidden = true;
+    $("bn-photo-remove").hidden = true;
+    $("bn-photo-name").hidden = true;
+    $("bn-photo-name").textContent = "";
+    if (msg) say(msg);
+  }
+
+  function decodeWithReader(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error("read"));
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = () => reject(new Error("decode"));
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function loadPhoto(file) {
+    if (!file) return;
+    const name = file.name || "photo";
+    const type = (file.type || "").toLowerCase();
+    const heic = type.includes("heic") || type.includes("heif") || /\.hei[cf]$/i.test(name);
+    if (file.size > 20 * 1024 * 1024) { say("That file is too large. Try a smaller photo."); return; }
+    try {
+      let bmp = null;
+      if (typeof createImageBitmap === "function") {
+        try { bmp = await createImageBitmap(file); } catch (e) { bmp = null; }
+      }
+      if (!bmp) bmp = await decodeWithReader(file);
+      if (photo && photo.bitmap && typeof photo.bitmap.close === "function") {
+        try { photo.bitmap.close(); } catch (e) {}
+      }
+      photo = { bitmap: bmp, name };
+      $("bn-photo-opts").hidden = false;
+      $("bn-photo-remove").hidden = false;
+      $("bn-photo-name").hidden = false;
+      $("bn-photo-name").textContent = "Using “" + name + "”.";
+      render();
+      say("Photo added. It stays in your browser.");
+    } catch (err) {
+      say(heic
+        ? "This browser could not read the HEIC photo. Try a PNG, JPG or WebP."
+        : "That file could not be read. Try a PNG, JPG or WebP.");
+    }
+  }
+
+  $("bn-photo").addEventListener("change", (e) => { loadPhoto(e.target.files && e.target.files[0]); });
+  $("bn-photo-remove").addEventListener("click", () => { clearPhoto("Photo removed."); render(); });
+
 
   $("bn-download").addEventListener("click", () => {
     render();
