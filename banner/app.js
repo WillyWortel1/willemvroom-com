@@ -16,7 +16,27 @@
     tagline: "Daily tools · AI bots · Building solo",
     theme: "red",
     showHook: true, showFollowers: true, showChange: true, showWho: true, showTagline: true,
-    corner: "none", cornerText: ""
+    corner: "none", cornerText: "",
+    mode: "followers", headline: "", kicker: "", attribution: ""
+  };
+  const MODE_EXAMPLES = {
+    followers: EXAMPLE,
+    bio: {
+      ...EXAMPLE, mode: "bio",
+      kicker: "About me",
+      headline: "I build small AI tools from my iPhone, and I share what I learn."
+    },
+    mission: {
+      ...EXAMPLE, mode: "mission",
+      kicker: "My mission",
+      headline: "Help more people use AI to make useful things, honestly and in the open."
+    },
+    quote: {
+      ...EXAMPLE, mode: "quote",
+      kicker: "",
+      headline: "Start with what you have, and share the work.",
+      attribution: "You"
+    }
   };
   const SAFE = { left: 60, top: 70, right: 1440, bottom: 430 };
   const PRESET_NAMES = {
@@ -48,6 +68,8 @@
     const c = (id) => $(id).checked;
     const theme = (form.elements.theme && form.elements.theme.value) || "red";
     const background = (form.elements.background && form.elements.background.value) || "black";
+    const modeRaw = (form.elements.mode && form.elements.mode.value) || "followers";
+    const mode = MODE_EXAMPLES[modeRaw] ? modeRaw : "followers";
     return {
       followers: v("bn-followers"), change: v("bn-change"), period: v("bn-period"),
       hook: v("bn-hook"), who: v("bn-who"), tagline: v("bn-tagline"),
@@ -57,7 +79,11 @@
       showWho: c("bn-show-who"), showTagline: c("bn-show-tagline"),
       corner: (form.elements.corner && form.elements.corner.value) || "none",
       cornerText: $("bn-corner").value.trim(),
-      hookScale: Math.max(0.7, Math.min(1.5, (Number($("bn-hook-size").value) || 100) / 100))
+      hookScale: Math.max(0.7, Math.min(1.5, (Number($("bn-hook-size").value) || 100) / 100)),
+      mode,
+      headline: v("bn-headline"),
+      kicker: v("bn-kicker"),
+      attribution: v("bn-attribution")
     };
   }
 
@@ -70,7 +96,12 @@
     $("bn-show-tagline").checked = s.showTagline;
     form.elements.corner.value = s.corner || "none";
     $("bn-corner").value = s.cornerText || "";
+    form.elements.mode.value = s.mode || "followers";
+    $("bn-headline").value = s.headline || "";
+    $("bn-kicker").value = s.kicker || "";
+    $("bn-attribution").value = s.attribution || "";
     syncCornerField();
+    syncMode();
   }
 
   function fmtFollowers(t) {
@@ -96,6 +127,102 @@
   function parseBold(text) {
     return text.split(/(\*[^*]+\*)/).filter(Boolean).map((p) =>
       p.length > 2 && p[0] === "*" && p.at(-1) === "*" ? { t: p.slice(1, -1), b: true } : { t: p.replace(/\*/g, ""), b: false });
+  }
+
+  function wrapWords(text, maxW, weight, size) {
+    font(weight, size);
+    const words = String(text || "").split(/\s+/).filter(Boolean);
+    const lines = [];
+    let line = "";
+    for (const w of words) {
+      const next = line ? line + " " + w : w;
+      if (line && width(next) > maxW) { lines.push(line); line = w; } else line = next;
+    }
+    if (line) lines.push(line);
+    return lines;
+  }
+
+  function fitHeadline(text, maxW, maxLines, maxSize, minSize, weight) {
+    text = String(text || "").trim();
+    if (!text) return null;
+    let size, lines, widest;
+    for (size = maxSize; size >= minSize; size -= 2) {
+      lines = wrapWords(text, maxW, weight, size);
+      font(weight, size);
+      widest = Math.max(...lines.map(width));
+      if (lines.length <= maxLines && widest <= maxW) {
+        const lh = size * 1.15;
+        const m = ctx.measureText(lines[0]);
+        const ascent = m.actualBoundingBoxAscent || size * 0.8;
+        const descent = m.actualBoundingBoxDescent || size * 0.2;
+        return { lines, size, weight, lh, width: widest, height: (lines.length - 1) * lh + ascent + descent, ascent, descent };
+      }
+    }
+    lines = wrapWords(text, maxW, weight, minSize);
+    font(weight, minSize);
+    if (lines.length > maxLines) {
+      const keep = lines.slice(0, maxLines);
+      let last = keep[maxLines - 1];
+      while (last.length > 1 && width(last + "\u2026") > maxW) last = last.slice(0, -1);
+      keep[maxLines - 1] = last + "\u2026";
+      lines = keep;
+    }
+    widest = Math.max(...lines.map((l) => { font(weight, minSize); return width(l); }));
+    const lh = minSize * 1.15;
+    font(weight, minSize);
+    const m = ctx.measureText(lines[0] || " ");
+    const ascent = m.actualBoundingBoxAscent || minSize * 0.8;
+    const descent = m.actualBoundingBoxDescent || minSize * 0.2;
+    return { lines, size: minSize, weight, lh, width: widest, height: (lines.length - 1) * lh + ascent + descent, ascent, descent };
+  }
+
+  function formatAttr(raw) {
+    let t = String(raw || "").trim();
+    if (!t) return "";
+    t = t.replace(/^[-\u2013\u2014]\s*/, "");
+    return t ? "\u2014 " + t : "";
+  }
+
+  function gapBefore(prev) {
+    if (prev === "kicker") return 12;
+    if (prev === "headline") return 20;
+    if (prev === "attr") return 24;
+    if (prev === "row") return 38;
+    return 24;
+  }
+
+  const MODE_COPY = {
+    bio: { legend: "Your bio", headline: "Bio", kicker: "Label", kickerPh: "About me", headPh: "I build small AI tools from my iPhone, and I share what I learn." },
+    mission: { legend: "Your mission", headline: "Mission", kicker: "Label", kickerPh: "My mission", headPh: "Help more people use AI to make useful things, honestly and in the open." },
+    quote: { legend: "Your quote", headline: "Quote", kicker: "Label", kickerPh: "", headPh: "Start with what you have, and share the work." }
+  };
+
+  function updateHeadlineCount() {
+    const el = $("bn-headline-count");
+    if (!el) return;
+    el.textContent = ($("bn-headline").value.length) + " / 100";
+  }
+
+  function syncMode() {
+    const modeRaw = (form.elements.mode && form.elements.mode.value) || "followers";
+    const mode = MODE_EXAMPLES[modeRaw] ? modeRaw : "followers";
+    const isFollowers = mode === "followers";
+    $("bn-numbers").hidden = !isFollowers;
+    $("bn-statement").hidden = isFollowers;
+    document.querySelectorAll(".bn-followers-only").forEach((el) => { el.hidden = !isFollowers; });
+    if (!isFollowers) {
+      const copy = MODE_COPY[mode];
+      $("bn-statement-legend").textContent = copy.legend;
+      $("bn-headline-lab").textContent = copy.headline;
+      $("bn-headline").placeholder = copy.headPh;
+      $("bn-kicker-field").hidden = mode === "quote";
+      $("bn-attr-field").hidden = mode !== "quote";
+      if (mode !== "quote") {
+        $("bn-kicker-lab").textContent = copy.kicker;
+        $("bn-kicker").placeholder = copy.kickerPh;
+      }
+    }
+    updateHeadlineCount();
   }
 
   function inkFor(bg, th) {
@@ -533,6 +660,8 @@
     cornerPos = null;
     $("bn-hook-size").value = "100";
     form.elements.background.value = "black";
+    form.elements.mode.value = "followers";
+    syncMode();
     updatePresetPressed();
   }
 
@@ -552,11 +681,16 @@
     const followers = fmtFollowers(s.followers);
     const change = fmtChange(s.change);
     const pillText = (change + " " + s.period).trim();
-    const hasNum = s.showFollowers && followers !== "";
-    const hasPill = s.showChange && change !== "";
+    const isFollowers = s.mode === "followers";
+    const hasNum = isFollowers && s.showFollowers && followers !== "";
+    const hasPill = isFollowers && s.showChange && change !== "";
     const hasWho = s.showWho && s.who !== "";
     const hasTag = s.showTagline && s.tagline !== "";
     const hasHook = s.showHook && s.hook !== "";
+    const hasKicker = !isFollowers && s.mode !== "quote" && s.kicker !== "";
+    const hasHeadline = !isFollowers && s.headline !== "";
+    const attrText = s.mode === "quote" ? formatAttr(s.attribution) : "";
+    const hasAttr = attrText !== "";
     const cornerText = formatCorner(s);
     font(600, 22);
     const metrics = measureCornerMetrics(cornerText);
@@ -587,14 +721,52 @@
       sc = 1; sideW = measureSide(1);
     }
 
+    const weight = s.mode === "mission" ? 800 : 700;
+    const maxHead = s.mode === "mission" ? 80 : (s.mode === "quote" ? 76 : 72);
+    let quoteSize = 0, quoteW = 0, quotePadTop = 0;
+    let statement = null;
+    if (hasHeadline) {
+      let textW = MAXW;
+      if (s.mode === "quote") {
+        quoteSize = Math.round(maxHead * 1.75);
+        font(600, quoteSize);
+        quoteW = width("\u201C") * 0.7;
+        font(600, Math.round(maxHead * 1.15));
+        textW = Math.max(160, MAXW - quoteW - width("\u201D") - 12);
+      }
+      statement = fitHeadline(s.headline, textW, 3, maxHead, 28, weight);
+      if (s.mode === "quote" && statement) {
+        quoteSize = Math.round(statement.size * 1.75);
+        const closeSize = Math.round(statement.size * 1.15);
+        font(600, quoteSize);
+        quoteW = width("\u201C") * 0.7;
+        font(600, closeSize);
+        const closeReserve = width("\u201D") + 12;
+        const refit = fitHeadline(s.headline, Math.max(160, MAXW - quoteW - closeReserve), 3, maxHead, 28, weight);
+        if (refit) statement = refit;
+        quotePadTop = Math.max(0, quoteSize * 0.22);
+        statement.height += quotePadTop;
+        statement.quotePadTop = quotePadTop;
+        statement.quoteW = quoteW;
+        statement.quoteSize = quoteSize;
+        statement.closeSize = closeSize;
+      }
+    }
+
     const row1H = hasNum ? numAsc : (hasPill ? 56 : 0);
-    const whoH = 26, tagH = 16;
+    const whoH = 26, tagH = 16, kickerH = 22, attrH = 24;
     const items = [];
-    if (row1H) items.push(["row", row1H]);
+    if (isFollowers) {
+      if (row1H) items.push(["row", row1H]);
+    } else {
+      if (hasKicker) items.push(["kicker", kickerH]);
+      if (hasHeadline && statement) items.push(["headline", statement.height]);
+      if (hasAttr) items.push(["attr", attrH]);
+    }
     if (hasWho) items.push(["who", whoH]);
     if (hasTag) items.push(["tag", tagH]);
     let total = 0;
-    items.forEach(([k, h], i) => { total += h; if (i) total += (items[i - 1][0] === "row" ? 38 : 24); });
+    items.forEach(([k, h], i) => { total += h; if (i) total += gapBefore(items[i - 1][0]); });
     const top = Math.min(Math.max(295 - total / 2, 86), 430 - total);
     const blockTop = top;
 
@@ -613,9 +785,77 @@
     let y = blockTop;
     const contentRect = items.length ? { left: X0, top: blockTop, right: X0, bottom: blockTop } : null;
     items.forEach(([k, h], i) => {
-      if (i) y += (items[i - 1][0] === "row" ? 38 : 24);
+      if (i) y += gapBefore(items[i - 1][0]);
       const top_ = y, bottom = y + h;
-      if (k === "row") {
+      if (k === "kicker") {
+        font(600, 20);
+        ctx.save();
+        ctx.fillStyle = ink.corner;
+        ctx.textAlign = "left";
+        ctx.textBaseline = "alphabetic";
+        const km = ctx.measureText(s.kicker);
+        const base = top_ + (km.actualBoundingBoxAscent || 16);
+        ctx.fillText(s.kicker, X0, base);
+        ctx.restore();
+        contentRect.right = Math.max(contentRect.right, X0 + width(s.kicker));
+        contentRect.bottom = Math.max(contentRect.bottom, bottom);
+        if (rowCenter === null) rowCenter = top_ + h / 2;
+      } else if (k === "headline") {
+        const headTop = top_ + (statement.quotePadTop || 0);
+        const textX = X0 + (s.mode === "quote" ? (statement.quoteW || 0) : 0);
+        if (s.mode === "quote") {
+          ctx.save();
+          font(600, statement.quoteSize);
+          ctx.fillStyle = ink.corner;
+          ctx.textAlign = "left";
+          ctx.textBaseline = "alphabetic";
+          ctx.shadowColor = "rgba(" + th.glow + ",.45)";
+          ctx.shadowBlur = 18;
+          const openBase = headTop + statement.ascent + statement.size * 0.1;
+          ctx.fillText("\u201C", X0, openBase);
+          ctx.restore();
+        }
+        ctx.save();
+        font(statement.weight, statement.size);
+        ctx.fillStyle = ink.number;
+        ctx.textAlign = "left";
+        ctx.textBaseline = "alphabetic";
+        ctx.shadowColor = "rgba(" + th.glow + ",.4)";
+        ctx.shadowBlur = 20;
+        statement.lines.forEach((line, li) => {
+          ctx.fillText(line, textX, headTop + statement.ascent + li * statement.lh);
+        });
+        let lastW = 0;
+        font(statement.weight, statement.size);
+        lastW = width(statement.lines[statement.lines.length - 1]);
+        if (s.mode === "quote") {
+          const closeSize = statement.closeSize || Math.round(statement.size * 1.15);
+          font(600, closeSize);
+          ctx.fillStyle = ink.corner;
+          ctx.shadowColor = "rgba(" + th.glow + ",.45)";
+          ctx.shadowBlur = 14;
+          const lastBase = headTop + statement.ascent + (statement.lines.length - 1) * statement.lh;
+          const closeX = Math.min(textX + lastW + 8, SAFE.right - width("\u201D") - 2);
+          ctx.fillText("\u201D", closeX, lastBase);
+          contentRect.right = Math.max(contentRect.right, closeX + width("\u201D"));
+        } else {
+          contentRect.right = Math.max(contentRect.right, textX + statement.width);
+        }
+        ctx.restore();
+        contentRect.bottom = Math.max(contentRect.bottom, bottom);
+        rowCenter = headTop + statement.height / 2;
+      } else if (k === "attr") {
+        font(500, 22);
+        ctx.save();
+        ctx.fillStyle = ink.tagline;
+        ctx.textAlign = "left";
+        ctx.textBaseline = "alphabetic";
+        const am = ctx.measureText(attrText);
+        ctx.fillText(attrText, X0, top_ + (am.actualBoundingBoxAscent || 18));
+        ctx.restore();
+        contentRect.right = Math.max(contentRect.right, X0 + width(attrText));
+        contentRect.bottom = Math.max(contentRect.bottom, bottom);
+      } else if (k === "row") {
         rowCenter = top_ + h / 2;
         if (hasNum) {
           ctx.save();
@@ -699,6 +939,9 @@
     syncLabelHandle(corner);
 
     const bits = [];
+    if (hasKicker) bits.push(s.kicker);
+    if (hasHeadline) bits.push(s.headline);
+    if (hasAttr) bits.push(attrText);
     if (hasNum) bits.push(followers + " followers");
     if (hasPill) bits.push(pillText);
     if (hasWho) bits.push(s.who.replace(/\*/g, ""));
@@ -707,7 +950,8 @@
     if (corner) bits.push(corner.text);
     if (pBox) bits.push("photo on the right");
     if (s.background === "white") bits.push("white background");
-    canvas.setAttribute("aria-label", "Banner preview, 1500 by 500 pixels. " + (bits.join(". ") || "Empty banner."));
+    const spoken = bits.join(". ").replace(/\.(?=\.)/g, "");
+    canvas.setAttribute("aria-label", "Banner preview, 1500 by 500 pixels. " + (spoken || "Empty banner."));
   }
 
   let queued = false;
@@ -724,9 +968,11 @@
       cornerPos = { x: Number($("bn-corner-x").value), y: Number($("bn-corner-y").value) };
       updatePresetPressed();
     }
+    if (t && t.id === "bn-headline") updateHeadlineCount();
     schedule();
   });
   form.addEventListener("change", (e) => {
+    if (e.target && e.target.name === "mode") syncMode();
     if (e.target && e.target.name === "corner") syncCornerField({ focus: true });
     if (e.target && (e.target.id === "bn-corner-x" || e.target.id === "bn-corner-y")) {
       announceMove("Label moved.");
@@ -798,11 +1044,15 @@
   }
 
   $("bn-example").addEventListener("click", () => {
-    clearPhoto(); resetPhotoControls(); resetDefaults(); write(EXAMPLE); render(); say("Loaded Willem’s example.");
+    const current = (form.elements.mode && form.elements.mode.value) || "followers";
+    clearPhoto(); resetPhotoControls(); resetDefaults();
+    write(MODE_EXAMPLES[current] || EXAMPLE);
+    render();
+    say(current === "followers" ? "Loaded Willem’s example." : "Loaded the example for this banner type.");
   });
   $("bn-clear").addEventListener("click", () => {
     clearPhoto(); resetPhotoControls(); resetDefaults();
-    write({ ...EXAMPLE, followers: "", change: "", hook: "", who: "", tagline: "", corner: "none", cornerText: "" });
+    write({ ...EXAMPLE, followers: "", change: "", hook: "", who: "", tagline: "", corner: "none", cornerText: "", headline: "", kicker: "", attribution: "" });
     render(); $("bn-followers").focus(); say("Cleared. Type your own values.");
   });
 

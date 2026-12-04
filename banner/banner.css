@@ -12,7 +12,7 @@
 .bn-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border:0;border-radius:10px;background:#d62828;color:#fff;font:inherit;font-size:.9rem;font-weight:600;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .bn-btn:hover{opacity:.8}
 .bn-btn.bn-ghost{background:none;color:var(--color-fg);border:1px solid var(--color-line);font-weight:500}
-.bn-btn:focus-visible,.bn-form input:focus-visible,.bn-form select:focus-visible,.bn-file:focus-visible+label{outline:3px solid #ff2a3a;outline-offset:2px}
+.bn-btn:focus-visible,.bn-form input:focus-visible,.bn-form select:focus-visible,.bn-form textarea:focus-visible,.bn-file:focus-visible+label{outline:3px solid #ff2a3a;outline-offset:2px}
 .bn-check{display:inline-flex;align-items:center;gap:10px;min-height:44px;font-size:.9rem;color:var(--color-fg);cursor:pointer}
 .bn-check input{width:20px;height:20px;margin:0;accent-color:#d62828;flex:none}
 .bn-legend{display:flex;flex-wrap:wrap;gap:4px 18px;margin:2px 0 0;padding:0;list-style:none;font-size:.8rem;color:var(--color-subtle-text,#6e6e76);line-height:1.4}
@@ -30,6 +30,9 @@
 .bn-field label{font-size:.875rem;font-weight:600;color:var(--color-fg)}
 .bn-field input[type=text]{width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--color-line);border-radius:10px;background:var(--color-bg);color:var(--color-fg);font:inherit;font-size:1rem}
 html.dark .bn-field input[type=text]{background:#0b0b0b}
+.bn-card[hidden],.bn-followers-only[hidden]{display:none}
+.bn-field textarea{width:100%;min-height:88px;padding:10px 12px;border:1px solid var(--color-line);border-radius:10px;background:var(--color-bg);color:var(--color-fg);font:inherit;font-size:1rem;line-height:1.4;resize:vertical}
+html.dark .bn-field textarea{background:#0b0b0b}
 .bn-hint{margin:0;font-size:.8rem;color:var(--color-subtle-text,#6e6e76);line-height:1.4}
 .bn-themes{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .bn-themes input{position:absolute;clip-path:inset(50%);width:1px;height:1px;margin:-1px;overflow:hidden;white-space:nowrap}
