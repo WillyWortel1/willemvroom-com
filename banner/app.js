@@ -61,10 +61,12 @@
   const zone = $("bn-zone");
   const preview = canvas.parentElement;
   const handle = $("bn-label-handle");
+  const photoHandle = $("bn-photo-handle");
   const hasLetterSpacing = "letterSpacing" in ctx;
   let photo = null;
   let cornerPreset = "bottom-right";
   let cornerPos = null;
+  let photoPos = null;
   let lastLayout = { content: null, photo: null, taglineBottom: null, contentLeft: 472 };
   let syncingSliders = false;
   let announceTimer = 0;
@@ -555,7 +557,13 @@
     ctx.restore();
   }
 
-  function layoutPhoto(want) {
+  function clampPhotoPos(x, y, size) {
+    const minX = SAFE.left, maxX = Math.max(SAFE.left, SAFE.right - size);
+    const minY = SAFE.top, maxY = Math.max(SAFE.top, SAFE.bottom - size);
+    return { x: Math.max(minX, Math.min(x, maxX)), y: Math.max(minY, Math.min(y, maxY)) };
+  }
+
+  function defaultPhotoBox(want) {
     const reserve = 36;
     const availTop = SAFE.top;
     const availBottom = SAFE.bottom - reserve;
@@ -564,6 +572,21 @@
     const left = SAFE.right - size;
     const top = availTop + (availH - size) / 2;
     return { left, top, size, right: SAFE.right, bottom: top + size };
+  }
+
+  function layoutPhoto(want) {
+    const maxSize = Math.max(80, SAFE.bottom - SAFE.top);
+    const size = Math.min(want, maxSize);
+    if (!photoPos) return defaultPhotoBox(want);
+    const p = clampPhotoPos(photoPos.x, photoPos.y, size);
+    photoPos = p;
+    return { left: p.x, top: p.y, size, right: p.x + size, bottom: p.y + size };
+  }
+
+  function textRight(pBox, X0) {
+    if (!pBox) return 1440;
+    if (pBox.left >= X0) return Math.max(X0 + 200, pBox.left - 36);
+    return 1440;
   }
 
   function drawPhoto(th, img, box, shape) {
@@ -660,6 +683,56 @@
     syncingSliders = false;
   }
 
+  function syncPhotoSliders(box) {
+    const x = $("bn-photo-x"), y = $("bn-photo-y");
+    if (!x || !y) return;
+    syncingSliders = true;
+    if (!box) {
+      x.disabled = true; y.disabled = true;
+      syncingSliders = false;
+      return;
+    }
+    x.disabled = false; y.disabled = false;
+    const maxX = Math.max(SAFE.left, SAFE.right - box.size);
+    const maxY = Math.max(SAFE.top, SAFE.bottom - box.size);
+    x.min = String(SAFE.left); x.max = String(maxX);
+    y.min = String(SAFE.top); y.max = String(maxY);
+    x.value = String(Math.round(box.left));
+    y.value = String(Math.round(box.top));
+    syncingSliders = false;
+  }
+
+  function syncPhotoHandle(box) {
+    if (!photoHandle) return;
+    if (!box) { photoHandle.hidden = true; return; }
+    photoHandle.hidden = false;
+    const cw = preview.clientWidth, ch = preview.clientHeight;
+    const scaleX = cw / W, scaleY = ch / H;
+    const cssW = Math.max(44, box.size * scaleX);
+    const cssH = Math.max(44, box.size * scaleY);
+    const cx = (box.left + box.size / 2) * scaleX;
+    const cy = (box.top + box.size / 2) * scaleY;
+    let left = cx - cssW / 2, top = cy - cssH / 2;
+    left = Math.max(0, Math.min(left, cw - cssW));
+    top = Math.max(0, Math.min(top, ch - cssH));
+    photoHandle.style.left = left + "px";
+    photoHandle.style.top = top + "px";
+    photoHandle.style.width = cssW + "px";
+    photoHandle.style.height = cssH + "px";
+    photoHandle.setAttribute("aria-label", "Move the photo. Drag, or use arrow keys.");
+  }
+
+  function setPhotoWarn(textHit, hookHit) {
+    const el = $("bn-photo-warn");
+    if (!el) return;
+    let msg = "";
+    if (textHit && hookHit) msg = "This overlaps the main text and the hook.";
+    else if (textHit) msg = "This overlaps the main text.";
+    else if (hookHit) msg = "This overlaps the hook.";
+    el.textContent = msg;
+    el.hidden = !msg;
+  }
+
   function syncLabelHandle(box) {
     if (!handle) return;
     if (!box) { handle.hidden = true; return; }
@@ -705,6 +778,8 @@
   function resetDefaults() {
     cornerPreset = "bottom-right";
     cornerPos = null;
+    photoPos = null;
+    $("bn-photo-size").value = "200";
     $("bn-hook-size").value = "100";
     form.elements.background.value = "black";
     form.elements.mode.value = "followers";
@@ -749,7 +824,7 @@
     const want = Math.max(140, Math.min(280, Number($("bn-photo-size").value) || 200));
     const pBox = photo ? layoutPhoto(want) : null;
 
-    const X0 = 472, RIGHT = pBox ? pBox.left - 36 : 1440, MAXW = Math.max(200, RIGHT - X0);
+    const X0 = 472, RIGHT = textRight(pBox, X0), MAXW = Math.max(200, RIGHT - X0);
     let numSize = 180, numW = 0, numAsc = 0, sc = 1, sideW = 0;
     const measureSide = (k) => {
       let w = 0;
@@ -1044,6 +1119,9 @@
     setCornerWarn(overlaps(corner, pBox), overlaps(corner, contentRect));
     syncCornerSliders(corner);
     syncLabelHandle(corner);
+    setPhotoWarn(overlaps(pBox, contentRect), overlaps(pBox, lastLayout.hook));
+    syncPhotoSliders(pBox);
+    syncPhotoHandle(pBox);
 
     const bits = [];
     if (hasKicker) bits.push(s.kicker);
@@ -1059,7 +1137,7 @@
     if (hasTag) bits.push(s.tagline);
     if (hasHook) bits.push("hook: " + s.hook);
     if (corner) bits.push(corner.text);
-    if (pBox) bits.push("photo on the right");
+    if (pBox) bits.push(photoPos ? "photo" : "photo on the right");
     if (s.background === "white") bits.push("white background");
     const spoken = bits.join(". ").replace(/\.(?=\.)/g, "");
     canvas.setAttribute("aria-label", "Banner preview, 1500 by 500 pixels. " + (spoken || "Empty banner."));
@@ -1079,6 +1157,9 @@
       cornerPos = { x: Number($("bn-corner-x").value), y: Number($("bn-corner-y").value) };
       updatePresetPressed();
     }
+    if (t && (t.id === "bn-photo-x" || t.id === "bn-photo-y") && !syncingSliders) {
+      photoPos = { x: Number($("bn-photo-x").value), y: Number($("bn-photo-y").value) };
+    }
     if (t && t.id === "bn-headline") updateHeadlineCount();
     schedule();
   });
@@ -1087,6 +1168,9 @@
     if (e.target && e.target.name === "corner") syncCornerField({ focus: true });
     if (e.target && (e.target.id === "bn-corner-x" || e.target.id === "bn-corner-y")) {
       announceMove("Label moved.");
+    }
+    if (e.target && (e.target.id === "bn-photo-x" || e.target.id === "bn-photo-y")) {
+      announceMove("Photo moved.");
     }
   });
   form.addEventListener("submit", (e) => e.preventDefault());
@@ -1105,7 +1189,7 @@
     resetDefaults();
     render();
     announceMove("Label moved to bottom right.");
-    say("Reset to the default position, bubble size and black background.");
+    say("Reset to the default label and photo positions, bubble size and black background.");
   });
 
   let drag = null;
@@ -1114,11 +1198,11 @@
     const pt = canvasPointFromEvent(e);
     const box = lastLayout.corner;
     if (!box) return;
-    drag = { dx: pt.x - box.left, dy: pt.y - box.top };
+    drag = { kind: "label", dx: pt.x - box.left, dy: pt.y - box.top };
     handle.setPointerCapture(e.pointerId);
   });
   handle.addEventListener("pointermove", (e) => {
-    if (!handle.hasPointerCapture(e.pointerId) || !drag) return;
+    if (!handle.hasPointerCapture(e.pointerId) || !drag || drag.kind !== "label") return;
     handle.classList.add("is-dragging");
     const pt = canvasPointFromEvent(e);
     const box = lastLayout.corner;
@@ -1150,8 +1234,50 @@
     announceMove("Label moved.");
   });
 
+  if (photoHandle) {
+    photoHandle.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0 || photoHandle.hidden) return;
+      const pt = canvasPointFromEvent(e);
+      const box = lastLayout.photo;
+      if (!box) return;
+      drag = { kind: "photo", dx: pt.x - box.left, dy: pt.y - box.top };
+      photoHandle.setPointerCapture(e.pointerId);
+    });
+    photoHandle.addEventListener("pointermove", (e) => {
+      if (!photoHandle.hasPointerCapture(e.pointerId) || !drag || drag.kind !== "photo") return;
+      photoHandle.classList.add("is-dragging");
+      const pt = canvasPointFromEvent(e);
+      const box = lastLayout.photo;
+      if (!box) return;
+      photoPos = { x: pt.x - drag.dx, y: pt.y - drag.dy };
+      render();
+    });
+    photoHandle.addEventListener("lostpointercapture", () => {
+      photoHandle.classList.remove("is-dragging");
+      drag = null;
+      if (lastLayout.photo) announceMove("Photo moved.");
+    });
+    photoHandle.addEventListener("keydown", (e) => {
+      const keys = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+      const dir = keys[e.key];
+      if (!dir || photoHandle.hidden) return;
+      e.preventDefault();
+      const box = lastLayout.photo;
+      if (!box) return;
+      const rect = canvas.getBoundingClientRect();
+      const scale = Math.min(rect.width / W, rect.height / H);
+      const step = (e.shiftKey ? 40 : 12) / Math.max(0.15, scale);
+      photoPos = { x: box.left + dir[0] * step, y: box.top + dir[1] * step };
+      render();
+      announceMove("Photo moved.");
+    });
+  }
+
   if (typeof ResizeObserver === "function") {
-    new ResizeObserver(() => { if (lastLayout.corner) syncLabelHandle(lastLayout.corner); }).observe(preview);
+    new ResizeObserver(() => {
+      if (lastLayout.corner) syncLabelHandle(lastLayout.corner);
+      if (lastLayout.photo) syncPhotoHandle(lastLayout.photo);
+    }).observe(preview);
   }
 
   $("bn-example").addEventListener("click", () => {
@@ -1174,6 +1300,7 @@
   function resetPhotoControls() {
     form.elements["photo-shape"].value = "rounded";
     $("bn-photo-size").value = "200";
+    photoPos = null;
   }
 
   function clearPhoto(msg) {
@@ -1181,6 +1308,7 @@
       try { photo.bitmap.close(); } catch (e) {}
     }
     photo = null;
+    photoPos = null;
     $("bn-photo").value = "";
     $("bn-photo-opts").hidden = true;
     $("bn-photo-remove").hidden = true;

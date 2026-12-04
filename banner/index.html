@@ -11,7 +11,7 @@
 <script src="/textsize.js?v=4"></script>
 <link rel="stylesheet" href="/styles.css?v=20261115-nofonts">
 <link rel="stylesheet" href="/site.css?v=20261125-contact-dm">
-<link rel="stylesheet" href="/banner/banner.css?v=20261204-list2">
+<link rel="stylesheet" href="/banner/banner.css?v=20261204-photomove">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="en_US">
 <meta property="og:site_name" content="Willem Vroom">
@@ -46,7 +46,8 @@
 <div class="bn-stage">
 <div class="bn-preview">
 <canvas id="bn-canvas" width="1500" height="500" role="img" aria-label="Banner preview, 1500 by 500 pixels."></canvas>
-<button type="button" id="bn-label-handle" class="bn-label-handle" hidden aria-label="Move the label. Drag, or use arrow keys."></button>
+<button type="button" id="bn-photo-handle" class="bn-drag-handle bn-photo-handle" hidden aria-label="Move the photo. Drag, or use arrow keys."></button>
+<button type="button" id="bn-label-handle" class="bn-drag-handle bn-label-handle" hidden aria-label="Move the label. Drag, or use arrow keys."></button>
 <svg id="bn-zone" class="bn-zone" viewBox="0 0 1500 500" preserveAspectRatio="none" aria-hidden="true" focusable="false" hidden>
 <circle cx="207" cy="500" r="167" fill="rgba(251,191,36,.30)" stroke="#fbbf24" stroke-width="3" vector-effect="non-scaling-stroke"/>
 <rect x="60" y="70" width="1380" height="360" fill="none" stroke="#22d3ee" stroke-width="2" stroke-dasharray="8 6" vector-effect="non-scaling-stroke"/>
@@ -163,7 +164,7 @@
 </div>
 </fieldset>
 <fieldset class="bn-card"><legend>Photo</legend>
-<p class="bn-hint">Optional. A picture on the right of the banner, inside the safe zone. It stays in your browser and is never uploaded.</p>
+<p class="bn-hint">Optional. A picture on the right of the banner by default, inside the safe zone. Drag it on the preview to move it. It stays in your browser and is never uploaded.</p>
 <div class="bn-photo-actions">
 <input type="file" id="bn-photo" class="bn-file" accept="image/png,image/jpeg,image/webp,image/heic,image/heif,.png,.jpg,.jpeg,.webp,.heic,.heif" aria-describedby="bn-photo-h">
 <label for="bn-photo" class="bn-btn bn-ghost">Add image or photo</label>
@@ -185,6 +186,12 @@
 <label for="bn-photo-size">Size</label>
 <input type="range" id="bn-photo-size" name="photo-size" min="140" max="280" value="200" step="4">
 </div>
+<p class="bn-hint">Drag the photo on the preview. When it is focused, the arrow keys move it too.</p>
+<div class="bn-grid two bn-photo-sliders">
+<div class="bn-field"><label for="bn-photo-x">Horizontal</label><input type="range" id="bn-photo-x" name="photo-x" min="0" max="1500" value="1240" step="1"></div>
+<div class="bn-field"><label for="bn-photo-y">Vertical</label><input type="range" id="bn-photo-y" name="photo-y" min="0" max="500" value="92" step="1"></div>
+</div>
+<p class="bn-hint" id="bn-photo-warn" hidden></p>
 </div>
 </fieldset>
 <fieldset class="bn-card"><legend>Background</legend>
@@ -231,7 +238,7 @@
 <article class="bn-card">
 <ol class="bn-steps" style="margin-top:0">
 <li><strong>Pick a banner type.</strong> Followers shows your count and what changed today. Bio, Mission or Quote make a short statement the main thing. List shows a short title and a few items. You can still add a hook, a who-I-am line and a tagline.</li>
-<li><strong>Pick a colour and a black or white background</strong>, add an optional handle, website or photo, and hide anything you do not need. Drag the label or change the bubble size if you like.</li>
+<li><strong>Pick a colour and a black or white background</strong>, add an optional handle, website or photo, and hide anything you do not need. Drag the label or the photo, or change the bubble size if you like.</li>
 <li><strong>Check the safe zone</strong> so nothing sits under your profile picture or gets cropped.</li>
 <li><strong>Download the PNG.</strong> It is exactly 1500×500 pixels.</li>
 <li><strong>Upload it on X:</strong> use “Open your X profile”, then choose Edit header and upload the PNG.</li>
@@ -270,6 +277,6 @@
 </footer>
 </div>
 <script src="/site.js?v=20261020-n2"></script>
-<script src="/banner/app.js?v=20261204-list2" defer></script>
+<script src="/banner/app.js?v=20261204-photomove" defer></script>
 </body>
 </html>

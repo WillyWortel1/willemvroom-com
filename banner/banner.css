@@ -68,10 +68,14 @@ html.dark .bn-seg label{background:#0b0b0b}
 .bn-card p+p{margin-top:10px}
 .bn-card a:not(.bn-cta){color:var(--accent);text-decoration:underline;text-underline-offset:.15em}
 .bn-vh{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
-.bn-label-handle{position:absolute;z-index:2;margin:0;padding:0;border:0;border-radius:6px;background:transparent;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
-.bn-label-handle.is-dragging{cursor:grabbing}
-.bn-label-handle:focus-visible{outline:3px solid #ff2a3a;outline-offset:2px}
-.bn-label-handle[hidden]{display:none}
+.bn-drag-handle{position:absolute;margin:0;padding:0;border:0;border-radius:6px;background:transparent;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.bn-drag-handle.is-dragging{cursor:grabbing}
+.bn-drag-handle:focus-visible{outline:3px solid #ff2a3a;outline-offset:2px}
+.bn-drag-handle[hidden]{display:none}
+.bn-photo-handle{z-index:2;border-radius:12px}
+.bn-label-handle{z-index:3}
+.bn-photo-sliders{margin-top:8px}
+#bn-photo-warn:not([hidden]){color:var(--color-fg)}
 .bn-presets{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0}
 .bn-preset{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;border:1px solid var(--color-line);border-radius:10px;background:var(--color-bg);color:var(--color-fg);font:inherit;font-size:.9rem;cursor:pointer;-webkit-tap-highlight-color:transparent}
 html.dark .bn-preset{background:#0b0b0b}
