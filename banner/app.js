@@ -17,7 +17,8 @@
     theme: "red",
     showHook: true, showFollowers: true, showChange: true, showWho: true, showTagline: true,
     corner: "none", cornerText: "",
-    mode: "followers", headline: "", kicker: "", attribution: ""
+    mode: "followers", headline: "", kicker: "", attribution: "",
+    listTitle: "", listItems: ["", "", "", ""]
   };
   const MODE_EXAMPLES = {
     followers: EXAMPLE,
@@ -36,6 +37,11 @@
       kicker: "",
       headline: "Start with what you have, and share the work.",
       attribution: "You"
+    },
+    list: {
+      ...EXAMPLE, mode: "list",
+      listTitle: "What I build",
+      listItems: ["Tax helper", "Bitcoin dashboard", "X banner maker", "Breathing app"]
     }
   };
   const SAFE = { left: 60, top: 70, right: 1440, bottom: 430 };
@@ -83,7 +89,9 @@
       mode,
       headline: v("bn-headline"),
       kicker: v("bn-kicker"),
-      attribution: v("bn-attribution")
+      attribution: v("bn-attribution"),
+      listTitle: v("bn-list-title"),
+      listItems: [1, 2, 3, 4].map((n) => v("bn-list-" + n))
     };
   }
 
@@ -100,6 +108,9 @@
     $("bn-headline").value = s.headline || "";
     $("bn-kicker").value = s.kicker || "";
     $("bn-attribution").value = s.attribution || "";
+    $("bn-list-title").value = s.listTitle || "";
+    const items = s.listItems || [];
+    for (let n = 1; n <= 4; n++) $("bn-list-" + n).value = items[n - 1] || "";
     syncCornerField();
     syncMode();
   }
@@ -183,10 +194,44 @@
     return t ? "\u2014 " + t : "";
   }
 
+  function fitList(title, items, maxW, maxH) {
+    title = String(title || "").trim();
+    items = (items || []).map((t) => String(t || "").trim()).filter(Boolean).slice(0, 4);
+    if (!title && !items.length) return null;
+    maxH = Math.max(80, maxH || 280);
+
+    function layout(titleMax, itemMax) {
+      const markerR = Math.max(4, Math.round(itemMax * 0.2));
+      const markerGap = Math.max(10, Math.round(itemMax * 0.42));
+      const textW = Math.max(80, maxW - markerR * 2 - markerGap);
+      const titleFit = title ? fitHeadline(title, maxW, 2, titleMax, 22, 700) : null;
+      const rows = [];
+      for (const t of items) {
+        const fit = fitHeadline(t, textW, 2, itemMax, 18, 600);
+        if (fit) rows.push(fit);
+      }
+      const gapTitle = titleFit && rows.length ? 16 : 0;
+      const gapItem = Math.max(8, Math.round(itemMax * 0.38));
+      let height = titleFit ? titleFit.height : 0;
+      height += gapTitle;
+      rows.forEach((r, i) => { if (i) height += gapItem; height += r.height; });
+      return { title: titleFit, rows, markerR, markerGap, gapTitle, gapItem, height };
+    }
+
+    for (let titleMax = 52; titleMax >= 24; titleMax -= 2) {
+      for (let itemMax = 38; itemMax >= 20; itemMax -= 2) {
+        const L = layout(titleMax, itemMax);
+        if (L.height <= maxH) return L;
+      }
+    }
+    return layout(24, 20);
+  }
+
   function gapBefore(prev) {
     if (prev === "kicker") return 12;
     if (prev === "headline") return 20;
     if (prev === "attr") return 24;
+    if (prev === "list") return 24;
     if (prev === "row") return 38;
     return 24;
   }
@@ -207,10 +252,12 @@
     const modeRaw = (form.elements.mode && form.elements.mode.value) || "followers";
     const mode = MODE_EXAMPLES[modeRaw] ? modeRaw : "followers";
     const isFollowers = mode === "followers";
+    const isList = mode === "list";
     $("bn-numbers").hidden = !isFollowers;
-    $("bn-statement").hidden = isFollowers;
+    $("bn-statement").hidden = isFollowers || isList;
+    $("bn-list").hidden = !isList;
     document.querySelectorAll(".bn-followers-only").forEach((el) => { el.hidden = !isFollowers; });
-    if (!isFollowers) {
+    if (!isFollowers && !isList) {
       const copy = MODE_COPY[mode];
       $("bn-statement-legend").textContent = copy.legend;
       $("bn-headline-lab").textContent = copy.headline;
@@ -687,10 +734,14 @@
     const hasWho = s.showWho && s.who !== "";
     const hasTag = s.showTagline && s.tagline !== "";
     const hasHook = s.showHook && s.hook !== "";
-    const hasKicker = !isFollowers && s.mode !== "quote" && s.kicker !== "";
-    const hasHeadline = !isFollowers && s.headline !== "";
+    const isList = s.mode === "list";
+    const hasKicker = !isFollowers && !isList && s.mode !== "quote" && s.kicker !== "";
+    const hasHeadline = !isFollowers && !isList && s.headline !== "";
     const attrText = s.mode === "quote" ? formatAttr(s.attribution) : "";
     const hasAttr = attrText !== "";
+    const listEntries = isList ? (s.listItems || []).map((t) => String(t || "").trim()).filter(Boolean).slice(0, 4) : [];
+    const listTitle = isList ? s.listTitle : "";
+    const hasList = isList && (listTitle !== "" || listEntries.length > 0);
     const cornerText = formatCorner(s);
     font(600, 22);
     const metrics = measureCornerMetrics(cornerText);
@@ -725,6 +776,16 @@
     const maxHead = s.mode === "mission" ? 80 : (s.mode === "quote" ? 76 : 72);
     let quoteSize = 0, quoteW = 0, quotePadTop = 0;
     let statement = null;
+    let listBlock = null;
+    if (hasList) {
+      let reserved = 0;
+      if (hasWho) reserved += 26;
+      if (hasTag) reserved += 16;
+      if (hasWho && hasTag) reserved += 24;
+      if (hasWho || hasTag) reserved += 24;
+      const avail = Math.max(80, (SAFE.bottom - 86) - reserved);
+      listBlock = fitList(listTitle, listEntries, MAXW, avail);
+    }
     if (hasHeadline) {
       let textW = MAXW;
       if (s.mode === "quote") {
@@ -758,6 +819,8 @@
     const items = [];
     if (isFollowers) {
       if (row1H) items.push(["row", row1H]);
+    } else if (isList) {
+      if (hasList && listBlock) items.push(["list", listBlock.height]);
     } else {
       if (hasKicker) items.push(["kicker", kickerH]);
       if (hasHeadline && statement) items.push(["headline", statement.height]);
@@ -844,6 +907,50 @@
         ctx.restore();
         contentRect.bottom = Math.max(contentRect.bottom, bottom);
         rowCenter = headTop + statement.height / 2;
+      } else if (k === "list") {
+        let ly = top_;
+        if (listBlock.title) {
+          ctx.save();
+          font(listBlock.title.weight, listBlock.title.size);
+          ctx.fillStyle = ink.number;
+          ctx.textAlign = "left";
+          ctx.textBaseline = "alphabetic";
+          ctx.shadowColor = "rgba(" + th.glow + ",.35)";
+          ctx.shadowBlur = 16;
+          listBlock.title.lines.forEach((line, li) => {
+            ctx.fillText(line, X0, ly + listBlock.title.ascent + li * listBlock.title.lh);
+          });
+          ctx.restore();
+          contentRect.right = Math.max(contentRect.right, X0 + listBlock.title.width);
+          ly += listBlock.title.height + listBlock.gapTitle;
+        }
+        listBlock.rows.forEach((row, ri) => {
+          if (ri) ly += listBlock.gapItem;
+          const cx = X0 + listBlock.markerR;
+          const cy = ly + Math.max(listBlock.markerR, row.ascent - row.size * 0.32);
+          ctx.save();
+          ctx.fillStyle = ink.corner;
+          ctx.shadowColor = "rgba(" + th.glow + ",.45)";
+          ctx.shadowBlur = 10;
+          ctx.beginPath();
+          ctx.arc(cx, cy, listBlock.markerR, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+          const textX = X0 + listBlock.markerR * 2 + listBlock.markerGap;
+          ctx.save();
+          font(row.weight, row.size);
+          ctx.fillStyle = ink.number;
+          ctx.textAlign = "left";
+          ctx.textBaseline = "alphabetic";
+          row.lines.forEach((line, li) => {
+            ctx.fillText(line, textX, ly + row.ascent + li * row.lh);
+          });
+          ctx.restore();
+          contentRect.right = Math.max(contentRect.right, textX + row.width);
+          ly += row.height;
+        });
+        contentRect.bottom = Math.max(contentRect.bottom, bottom);
+        if (rowCenter === null) rowCenter = top_ + h / 2;
       } else if (k === "attr") {
         font(500, 22);
         ctx.save();
@@ -942,6 +1049,10 @@
     if (hasKicker) bits.push(s.kicker);
     if (hasHeadline) bits.push(s.headline);
     if (hasAttr) bits.push(attrText);
+    if (hasList) {
+      if (listTitle) bits.push(listTitle);
+      listEntries.forEach((t) => bits.push(t));
+    }
     if (hasNum) bits.push(followers + " followers");
     if (hasPill) bits.push(pillText);
     if (hasWho) bits.push(s.who.replace(/\*/g, ""));
@@ -1052,7 +1163,7 @@
   });
   $("bn-clear").addEventListener("click", () => {
     clearPhoto(); resetPhotoControls(); resetDefaults();
-    write({ ...EXAMPLE, followers: "", change: "", hook: "", who: "", tagline: "", corner: "none", cornerText: "", headline: "", kicker: "", attribution: "" });
+    write({ ...EXAMPLE, followers: "", change: "", hook: "", who: "", tagline: "", corner: "none", cornerText: "", headline: "", kicker: "", attribution: "", listTitle: "", listItems: ["", "", "", ""] });
     render(); $("bn-followers").focus(); say("Cleared. Type your own values.");
   });
 
