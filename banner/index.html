@@ -11,7 +11,7 @@
 <script src="/textsize.js?v=4"></script>
 <link rel="stylesheet" href="/styles.css?v=20261115-nofonts">
 <link rel="stylesheet" href="/site.css?v=20261125-contact-dm">
-<link rel="stylesheet" href="/banner/banner.css?v=20261204-modes">
+<link rel="stylesheet" href="/banner/banner.css?v=20261204-list2">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="en_US">
 <meta property="og:site_name" content="Willem Vroom">
@@ -36,7 +36,7 @@
 <section class="mx-auto grid max-w-6xl gap-12 px-5 pt-16 pb-8 sm:px-8 sm:pt-24 lg:grid-cols-12 lg:gap-8 lg:pt-28">
 <div class="lg:col-span-8">
 <h1 class="rise max-w-xl font-display text-2xl leading-snug text-fg">X Banner <span class="dot ai-glow">Marketing</span>.</h1>
-<p class="rise rise-4 mt-5 max-w-xl text-base text-muted">Your X banner is free ad space, and most people leave it empty. Turn yours into micro marketing: show your follower count, a short bio, a mission or a quote, who you are and a hook. Make it here, download a 1500×500 PNG and upload it to X. Everything runs in your browser.</p>
+<p class="rise rise-4 mt-5 max-w-xl text-base text-muted">Your X banner is free ad space, and most people leave it empty. Turn yours into micro marketing: show your follower count, a short bio, a mission, a quote or a list, who you are and a hook. Make it here, download a 1500×500 PNG and upload it to X. Everything runs in your browser.</p>
 </div>
 </section>
 
@@ -74,6 +74,8 @@
 <label for="bn-mode-mission">Mission</label>
 <input type="radio" name="mode" id="bn-mode-quote" value="quote">
 <label for="bn-mode-quote">Quote</label>
+<input type="radio" name="mode" id="bn-mode-list" value="list">
+<label for="bn-mode-list">List</label>
 </div>
 </fieldset>
 <fieldset class="bn-card" id="bn-numbers"><legend>Your numbers</legend>
@@ -101,6 +103,23 @@
 <input type="text" id="bn-attribution" name="attribution" maxlength="32" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="bn-attr-h" placeholder="You">
 <p class="bn-hint" id="bn-attr-h">Shown as — Name. Leave empty to hide it.</p>
 </div>
+</div>
+</fieldset>
+<fieldset class="bn-card" id="bn-list" hidden>
+<legend>Your list</legend>
+<div class="bn-grid">
+<div class="bn-field">
+<label for="bn-list-title">List title</label>
+<input type="text" id="bn-list-title" name="list-title" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="bn-list-title-h" placeholder="What I build">
+<p class="bn-hint" id="bn-list-title-h">A short heading above the items, up to 40 characters. Leave empty to hide it.</p>
+</div>
+<div class="bn-grid two" role="group" aria-describedby="bn-list-items-h">
+<div class="bn-field"><label for="bn-list-1">Item 1</label><input type="text" id="bn-list-1" name="list-1" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Tax helper"></div>
+<div class="bn-field"><label for="bn-list-2">Item 2</label><input type="text" id="bn-list-2" name="list-2" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Car import app"></div>
+<div class="bn-field"><label for="bn-list-3">Item 3</label><input type="text" id="bn-list-3" name="list-3" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="X banner maker"></div>
+<div class="bn-field"><label for="bn-list-4">Item 4</label><input type="text" id="bn-list-4" name="list-4" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Breathing app"></div>
+</div>
+<p class="bn-hint" id="bn-list-items-h">Up to four items, about 40 characters each. Empty items are skipped.</p>
 </div>
 </fieldset>
 <fieldset class="bn-card"><legend>Your words</legend>
@@ -211,7 +230,7 @@
 <h2 id="howto-t" class="section-title">How to use it</h2>
 <article class="bn-card">
 <ol class="bn-steps" style="margin-top:0">
-<li><strong>Pick a banner type.</strong> Followers shows your count and what changed today. Bio, Mission or Quote make a short statement the main thing. You can still add a hook, a who-I-am line and a tagline.</li>
+<li><strong>Pick a banner type.</strong> Followers shows your count and what changed today. Bio, Mission or Quote make a short statement the main thing. List shows a short title and a few items. You can still add a hook, a who-I-am line and a tagline.</li>
 <li><strong>Pick a colour and a black or white background</strong>, add an optional handle, website or photo, and hide anything you do not need. Drag the label or change the bubble size if you like.</li>
 <li><strong>Check the safe zone</strong> so nothing sits under your profile picture or gets cropped.</li>
 <li><strong>Download the PNG.</strong> It is exactly 1500×500 pixels.</li>
@@ -251,6 +270,6 @@
 </footer>
 </div>
 <script src="/site.js?v=20261020-n2"></script>
-<script src="/banner/app.js?v=20261204-modes" defer></script>
+<script src="/banner/app.js?v=20261204-list2" defer></script>
 </body>
 </html>
