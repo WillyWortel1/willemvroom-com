@@ -11,7 +11,7 @@
 <script src="/textsize.js?v=4"></script>
 <link rel="stylesheet" href="/styles.css?v=20261115-nofonts">
 <link rel="stylesheet" href="/site.css?v=20261125-contact-dm">
-<link rel="stylesheet" href="/banner/banner.css?v=20261204-photo">
+<link rel="stylesheet" href="/banner/banner.css?v=20261204-move">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="en_US">
 <meta property="og:site_name" content="Willem Vroom">
@@ -46,6 +46,7 @@
 <div class="bn-stage">
 <div class="bn-preview">
 <canvas id="bn-canvas" width="1500" height="500" role="img" aria-label="Banner preview, 1500 by 500 pixels."></canvas>
+<button type="button" id="bn-label-handle" class="bn-label-handle" hidden aria-label="Move the label. Drag, or use arrow keys."></button>
 <svg id="bn-zone" class="bn-zone" viewBox="0 0 1500 500" preserveAspectRatio="none" aria-hidden="true" focusable="false" hidden>
 <circle cx="207" cy="500" r="167" fill="rgba(251,191,36,.30)" stroke="#fbbf24" stroke-width="3" vector-effect="non-scaling-stroke"/>
 <rect x="60" y="70" width="1380" height="360" fill="none" stroke="#22d3ee" stroke-width="2" stroke-dasharray="8 6" vector-effect="non-scaling-stroke"/>
@@ -59,6 +60,7 @@
 <p class="bn-hint bn-upload-hint">Download your banner, then choose Edit header and upload the PNG.</p>
 </div>
 <p id="bn-status" class="bn-status" role="status" aria-live="polite"></p>
+<div id="bn-label-live" class="bn-vh" aria-live="polite"></div>
 
 <form id="bn-form" class="bn-form" aria-labelledby="maker-t" novalidate>
 <fieldset class="bn-card"><legend>Your numbers</legend>
@@ -69,12 +71,13 @@
 </div></fieldset>
 <fieldset class="bn-card"><legend>Your words</legend>
 <div class="bn-grid">
-<div class="bn-field"><label for="bn-hook">Hook</label><input type="text" id="bn-hook" name="hook" maxlength="48" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="How did you do that?"><p class="bn-hint" id="bn-hook-h">A short question that makes people curious. It sits in the red speech bubble.</p></div>
+<div class="bn-field"><label for="bn-hook">Hook</label><input type="text" id="bn-hook" name="hook" maxlength="48" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="How did you do that?"><p class="bn-hint" id="bn-hook-h">A short question that makes people curious. It sits in the speech bubble.</p></div>
+<div class="bn-field"><label for="bn-hook-size">Speech bubble size</label><input type="range" id="bn-hook-size" name="hook-size" min="70" max="150" value="100" step="5"><p class="bn-hint">The bubble and the text scale together. 100 is the default size.</p></div>
 <div class="bn-field"><label for="bn-who">Who I am</label><input type="text" id="bn-who" name="who" maxlength="80" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="*Gen X* solo builder with AI"><p class="bn-hint" id="bn-who-h">One line. Put *stars* around words to make them bold.</p></div>
 <div class="bn-field"><label for="bn-tagline">Tagline</label><input type="text" id="bn-tagline" name="tagline" maxlength="56" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Daily tools · AI bots · Building solo"><p class="bn-hint" id="bn-tagline-h">Small caps line, e.g. your topics separated by ·</p></div>
 </div></fieldset>
 <fieldset class="bn-card"><legend>Corner label</legend>
-<p class="bn-hint" id="bn-corner-intro">Optional. A small line in the bottom-right of the banner, in your colour, inside the safe zone.</p>
+<p class="bn-hint" id="bn-corner-intro">Optional. A small line in your colour, inside the safe zone. Drag it on the preview, or pick a place below.</p>
 <div class="bn-seg">
 <input type="radio" name="corner" id="bn-corner-none" value="none" checked>
 <label for="bn-corner-none">None</label>
@@ -87,6 +90,23 @@
 <label for="bn-corner" id="bn-corner-lab">Website or handle</label>
 <input type="text" id="bn-corner" name="corner-text" maxlength="48" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="bn-corner-h" placeholder="willemvroom.com">
 <p class="bn-hint" id="bn-corner-h">https:// and www. are removed for you.</p>
+<div id="bn-corner-pos">
+<p class="bn-hint">Drag the label on the preview. When it is focused, the arrow keys move it too.</p>
+<span class="bn-field-l" id="bn-corner-preset-l">Position</span>
+<div class="bn-presets" role="group" aria-labelledby="bn-corner-preset-l">
+<button type="button" class="bn-preset" data-preset="bottom-right" aria-pressed="true">Bottom right</button>
+<button type="button" class="bn-preset" data-preset="bottom-centre" aria-pressed="false">Bottom centre</button>
+<button type="button" class="bn-preset" data-preset="top-right" aria-pressed="false">Top right</button>
+<button type="button" class="bn-preset" data-preset="top-left" aria-pressed="false">Top left</button>
+<button type="button" class="bn-preset" data-preset="under-tagline" aria-pressed="false">Under the tagline</button>
+</div>
+<div class="bn-grid two bn-corner-sliders">
+<div class="bn-field"><label for="bn-corner-x">Horizontal</label><input type="range" id="bn-corner-x" name="corner-x" min="0" max="1000" value="1000" step="1"></div>
+<div class="bn-field"><label for="bn-corner-y">Vertical</label><input type="range" id="bn-corner-y" name="corner-y" min="0" max="1000" value="1000" step="1"></div>
+</div>
+<button type="button" id="bn-corner-reset" class="bn-btn bn-ghost">Reset to defaults</button>
+<p class="bn-hint" id="bn-corner-warn" hidden></p>
+</div>
 </div>
 </fieldset>
 <fieldset class="bn-card"><legend>Photo</legend>
@@ -112,6 +132,15 @@
 <label for="bn-photo-size">Size</label>
 <input type="range" id="bn-photo-size" name="photo-size" min="140" max="280" value="200" step="4">
 </div>
+</div>
+</fieldset>
+<fieldset class="bn-card"><legend>Background</legend>
+<p class="bn-hint">The colour behind your text. Black is the default.</p>
+<div class="bn-seg">
+<input type="radio" name="background" id="bn-bg-black" value="black" checked>
+<label for="bn-bg-black">Black</label>
+<input type="radio" name="background" id="bn-bg-white" value="white">
+<label for="bn-bg-white">White</label>
 </div>
 </fieldset>
 <fieldset class="bn-card"><legend>Colour theme</legend>
@@ -149,7 +178,7 @@
 <article class="bn-card">
 <ol class="bn-steps" style="margin-top:0">
 <li><strong>Type your real numbers.</strong> Follower count, what changed today, a line about who you are, a tagline and a hook. Honest numbers work best.</li>
-<li><strong>Pick a colour</strong>, add an optional handle, website or photo, and hide anything you do not need.</li>
+<li><strong>Pick a colour and a black or white background</strong>, add an optional handle, website or photo, and hide anything you do not need. Drag the label or change the bubble size if you like.</li>
 <li><strong>Check the safe zone</strong> so nothing sits under your profile picture or gets cropped.</li>
 <li><strong>Download the PNG.</strong> It is exactly 1500×500 pixels.</li>
 <li><strong>Upload it on X:</strong> use “Open your X profile”, then choose Edit header and upload the PNG.</li>
@@ -188,6 +217,6 @@
 </footer>
 </div>
 <script src="/site.js?v=20261020-n2"></script>
-<script src="/banner/app.js?v=20261204-photo" defer></script>
+<script src="/banner/app.js?v=20261204-move" defer></script>
 </body>
 </html>
