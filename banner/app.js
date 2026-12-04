@@ -18,6 +18,14 @@
     showHook: true, showFollowers: true, showChange: true, showWho: true, showTagline: true,
     corner: "none", cornerText: ""
   };
+  const SAFE = { left: 60, top: 70, right: 1440, bottom: 430 };
+  const PRESET_NAMES = {
+    "bottom-right": "bottom right",
+    "bottom-centre": "bottom centre",
+    "top-right": "top right",
+    "top-left": "top left",
+    "under-tagline": "under the tagline"
+  };
 
   const $ = (id) => document.getElementById(id);
   const canvas = $("bn-canvas");
@@ -25,21 +33,31 @@
   const form = $("bn-form");
   const status = $("bn-status");
   const zone = $("bn-zone");
+  const preview = canvas.parentElement;
+  const handle = $("bn-label-handle");
   const hasLetterSpacing = "letterSpacing" in ctx;
   let photo = null;
+  let cornerPreset = "bottom-right";
+  let cornerPos = null;
+  let lastLayout = { content: null, photo: null, taglineBottom: null, contentLeft: 472 };
+  let syncingSliders = false;
+  let announceTimer = 0;
 
   function read() {
     const v = (id) => $(id).value.trim();
     const c = (id) => $(id).checked;
     const theme = (form.elements.theme && form.elements.theme.value) || "red";
+    const background = (form.elements.background && form.elements.background.value) || "black";
     return {
       followers: v("bn-followers"), change: v("bn-change"), period: v("bn-period"),
       hook: v("bn-hook"), who: v("bn-who"), tagline: v("bn-tagline"),
       theme: THEMES[theme] ? theme : "red",
+      background: background === "white" ? "white" : "black",
       showHook: c("bn-show-hook"), showFollowers: c("bn-show-followers"), showChange: c("bn-show-change"),
       showWho: c("bn-show-who"), showTagline: c("bn-show-tagline"),
       corner: (form.elements.corner && form.elements.corner.value) || "none",
-      cornerText: $("bn-corner").value.trim()
+      cornerText: $("bn-corner").value.trim(),
+      hookScale: Math.max(0.7, Math.min(1.5, (Number($("bn-hook-size").value) || 100) / 100))
     };
   }
 
@@ -80,35 +98,127 @@
       p.length > 2 && p[0] === "*" && p.at(-1) === "*" ? { t: p.slice(1, -1), b: true } : { t: p.replace(/\*/g, ""), b: false });
   }
 
-  function wrapHook(text) {
-    for (let size = 40; size >= 20; size -= 2) {
+  function inkFor(bg, th) {
+    if (bg === "white") {
+      return {
+        canvas: "#ffffff",
+        number: "#0a0a0a",
+        followers: "#3f3f46",
+        who: "#3f3f46",
+        whoBold: "#0a0a0a",
+        tagline: "#52525b",
+        corner: th.accent,
+        pillFill: "rgba(" + th.glow + ",.12)",
+        pillStroke: th.accent,
+        pillText: th.accent,
+        pillNegFill: "rgba(0,0,0,.06)",
+        pillNegStroke: "rgba(0,0,0,.28)",
+        pillNegText: "#3f3f46",
+        glowCenter: 0.18,
+        glowMid: 0.07,
+        glowSide: 0.08,
+        vignette: 0
+      };
+    }
+    return {
+      canvas: "#0b0b0c",
+      number: "#fff",
+      followers: "#ececee",
+      who: "#e2e2e5",
+      whoBold: "#fff",
+      tagline: "#9b9ba3",
+      corner: th.bright,
+      pillFill: "rgba(" + th.glow + ",.20)",
+      pillStroke: "rgba(" + th.glow + ",.65)",
+      pillText: th.bright,
+      pillNegFill: "rgba(255,255,255,.08)",
+      pillNegStroke: "rgba(255,255,255,.35)",
+      pillNegText: "#d4d4d8",
+      glowCenter: 0.26,
+      glowMid: 0.08,
+      glowSide: 0.10,
+      vignette: 0.55
+    };
+  }
+
+  function wrapHook(text, scale) {
+    scale = Math.max(0.5, Math.min(1.6, scale || 1));
+    const wrapAt = 190 * scale;
+    const maxAllow = 200 * scale;
+    const start = Math.round(40 * scale);
+    const min = Math.max(12, Math.round(20 * scale));
+    const step = scale === 1 ? 2 : Math.max(1, Math.round(2 * scale));
+    for (let size = start; size >= min; size -= step) {
       font(800, size);
       const words = text.split(/\s+/).filter(Boolean);
       const lines = [];
       let line = "";
       for (const w of words) {
         const next = line ? line + " " + w : w;
-        if (line && width(next) > 190) { lines.push(line); line = w; } else line = next;
+        if (line && width(next) > wrapAt) { lines.push(line); line = w; } else line = next;
       }
       if (line) lines.push(line);
       const maxW = Math.max(...lines.map(width));
-      if (lines.length <= 3 && maxW <= 200) return { lines, size, maxW };
+      if (lines.length <= 3 && maxW <= maxAllow) return { lines, size, maxW, scale };
     }
-    font(800, 20);
-    const lines = [text.slice(0, 22) + "…"];
-    return { lines, size: 20, maxW: width(lines[0]) };
+    font(800, min);
+    const cut = Math.max(8, Math.round(22 * scale));
+    const lines = [text.slice(0, cut) + "\u2026"];
+    return { lines, size: min, maxW: width(lines[0]), scale };
   }
 
-  function drawBackground(th) {
-    ctx.fillStyle = "#0b0b0c";
+  function hookRadius(hook) {
+    const sc = hook.scale || 1;
+    return {
+      rx: hook.maxW / 2 + 26 * sc,
+      ry: hook.lines.length * hook.size * 1.12 / 2 + 24 * sc
+    };
+  }
+
+  function placeHook(text, wantScale, X0, center) {
+    let scale = wantScale;
+    let hook = wrapHook(text, scale);
+    let rx, ry, cx, cy;
+    for (let i = 0; i < 8; i++) {
+      hook = wrapHook(text, scale);
+      ({ rx, ry } = hookRadius(hook));
+      const minLeft = SAFE.left + 6;
+      const maxRight = X0 - 44;
+      const minTop = SAFE.top + 6;
+      const maxBottom = SAFE.bottom - 6;
+      const needW = 2 * rx;
+      const needH = 2 * ry + ry * 0.25;
+      let fit = true;
+      if (needW > maxRight - minLeft) {
+        scale = Math.max(0.5, scale * (maxRight - minLeft) / needW);
+        fit = false;
+      }
+      if (needH > maxBottom - minTop) {
+        scale = Math.max(0.5, scale * (maxBottom - minTop) / needH);
+        fit = false;
+      }
+      cx = Math.min(Math.max(268, 96 + rx), maxRight - rx);
+      if (cx - rx < minLeft) cx = minLeft + rx;
+      cy = Math.min(Math.max(center, minTop + ry), maxBottom - ry - ry * 0.2);
+      if (fit && cx - rx >= minLeft - 0.5 && cx + rx <= maxRight + 0.5) break;
+    }
+    ({ rx, ry } = hookRadius(hook));
+    return {
+      hook, cx, cy,
+      box: { left: cx - rx, right: cx + rx, top: cy - ry, bottom: cy + ry + ry * 0.22 }
+    };
+  }
+
+  function drawBackground(th, ink) {
+    ctx.fillStyle = ink.canvas;
     ctx.fillRect(0, 0, W, H);
     let g = ctx.createRadialGradient(1010, 250, 0, 1010, 250, 640);
-    g.addColorStop(0, "rgba(" + th.glow + ",.26)");
-    g.addColorStop(0.55, "rgba(" + th.glow + ",.08)");
+    g.addColorStop(0, "rgba(" + th.glow + "," + ink.glowCenter + ")");
+    g.addColorStop(0.55, "rgba(" + th.glow + "," + ink.glowMid + ")");
     g.addColorStop(1, "rgba(" + th.glow + ",0)");
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
     g = ctx.createRadialGradient(270, 250, 0, 270, 250, 330);
-    g.addColorStop(0, "rgba(" + th.glow + ",.10)");
+    g.addColorStop(0, "rgba(" + th.glow + "," + ink.glowSide + ")");
     g.addColorStop(1, "rgba(" + th.glow + ",0)");
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
     g = ctx.createLinearGradient(0, 0, W, 0);
@@ -116,17 +226,19 @@
     g.addColorStop(0.5, th.bright);
     g.addColorStop(1, "rgba(" + th.glow + ",0)");
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, 5);
-    g = ctx.createLinearGradient(0, 0, W, 0);
-    g.addColorStop(0, "rgba(0,0,0,.55)"); g.addColorStop(0.12, "rgba(0,0,0,0)");
-    g.addColorStop(0.88, "rgba(0,0,0,0)"); g.addColorStop(1, "rgba(0,0,0,.55)");
-    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    if (ink.vignette) {
+      g = ctx.createLinearGradient(0, 0, W, 0);
+      g.addColorStop(0, "rgba(0,0,0," + ink.vignette + ")"); g.addColorStop(0.12, "rgba(0,0,0,0)");
+      g.addColorStop(0.88, "rgba(0,0,0,0)"); g.addColorStop(1, "rgba(0,0,0," + ink.vignette + ")");
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    }
   }
 
   function drawBubble(th, hook, cx, cy) {
-    const rx = hook.maxW / 2 + 26, ry = hook.lines.length * hook.size * 1.12 / 2 + 24;
+    const { rx, ry } = hookRadius(hook);
     ctx.save();
     ctx.translate(cx, cy); ctx.rotate(-0.09);
-    ctx.shadowColor = "rgba(" + th.glow + ",.65)"; ctx.shadowBlur = 44;
+    ctx.shadowColor = "rgba(" + th.glow + ",.65)"; ctx.shadowBlur = 44 * (hook.scale || 1);
     const g = ctx.createLinearGradient(0, -ry, 0, ry);
     g.addColorStop(0, th.bright); g.addColorStop(1, th.accent);
     ctx.fillStyle = g;
@@ -146,21 +258,19 @@
     return rx;
   }
 
-  function drawPill(th, text, neg, x, y, sc) {
+  function drawPill(th, text, neg, x, y, sc, ink) {
     const h = 56 * sc, fs = 30 * sc, pad = 26 * sc;
     font(700, fs);
     const w = width(text) + pad * 2;
     ctx.save();
     ctx.beginPath(); ctx.roundRect(x, y, w, h, h / 2);
-    ctx.fillStyle = neg ? "rgba(255,255,255,.08)" : "rgba(" + th.glow + ",.20)"; ctx.fill();
-    ctx.lineWidth = 2; ctx.strokeStyle = neg ? "rgba(255,255,255,.35)" : "rgba(" + th.glow + ",.65)"; ctx.stroke();
-    ctx.fillStyle = neg ? "#d4d4d8" : th.bright; ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+    ctx.fillStyle = neg ? ink.pillNegFill : ink.pillFill; ctx.fill();
+    ctx.lineWidth = 2; ctx.strokeStyle = neg ? ink.pillNegStroke : ink.pillStroke; ctx.stroke();
+    ctx.fillStyle = neg ? ink.pillNegText : ink.pillText; ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
     ctx.fillText(text, x + pad, y + h / 2 + fs * 0.35);
     ctx.restore();
     return w;
   }
-
-  const SAFE = { left: 60, top: 70, right: 1440, bottom: 430 };
 
   function sanitizeHandle(raw) {
     let t = String(raw || "").trim();
@@ -189,7 +299,7 @@
     return "";
   }
 
-  function measureCorner(text) {
+  function measureCornerMetrics(text) {
     if (!text) return null;
     let size = 22;
     font(600, size);
@@ -205,27 +315,76 @@
     const m = ctx.measureText(draw);
     const ascent = m.actualBoundingBoxAscent || size * 0.8;
     const descent = m.actualBoundingBoxDescent || size * 0.2;
-    const baseline = SAFE.bottom - 4 - descent;
-    return { text: draw, size, x: SAFE.right, baseline, left: SAFE.right - w, right: SAFE.right, top: baseline - ascent, bottom: baseline + descent, w };
+    return { text: draw, size, w, ascent, descent, h: ascent + descent };
   }
 
-  function drawCorner(th, box) {
+  function clampCornerPos(x, y, w, h) {
+    const minX = SAFE.left, maxX = Math.max(SAFE.left, SAFE.right - w);
+    const minY = SAFE.top, maxY = Math.max(SAFE.top, SAFE.bottom - h);
+    return { x: Math.max(minX, Math.min(x, maxX)), y: Math.max(minY, Math.min(y, maxY)) };
+  }
+
+  function boxFromPos(metrics, pos) {
+    const p = clampCornerPos(pos.x, pos.y, metrics.w, metrics.h);
+    const baseline = p.y + metrics.ascent;
+    return {
+      text: metrics.text, size: metrics.size, w: metrics.w,
+      left: p.x, top: p.y, right: p.x + metrics.w, bottom: p.y + metrics.h,
+      baseline, x: p.x, pos: p
+    };
+  }
+
+  function presetPosition(name, metrics, layout) {
+    const w = metrics.w, h = metrics.h;
+    const pad = 4;
+    let x, y;
+    if (name === "bottom-centre") {
+      x = (SAFE.left + SAFE.right - w) / 2;
+      y = SAFE.bottom - pad - h;
+    } else if (name === "top-right") {
+      x = SAFE.right - w;
+      y = SAFE.top + pad;
+    } else if (name === "top-left") {
+      x = SAFE.left;
+      y = SAFE.top + pad;
+    } else if (name === "under-tagline") {
+      const left = (layout && layout.contentLeft) || 472;
+      const below = (layout && layout.taglineBottom) || (layout && layout.content && layout.content.bottom) || 360;
+      x = left;
+      y = below + 16;
+    } else {
+      x = SAFE.right - w;
+      y = SAFE.bottom - pad - h;
+    }
+    return clampCornerPos(x, y, w, h);
+  }
+
+  function placeCorner(metrics, layout) {
+    if (!metrics) return null;
+    const pos = (cornerPreset !== "custom" || !cornerPos)
+      ? presetPosition(cornerPreset === "custom" ? "bottom-right" : cornerPreset, metrics, layout)
+      : clampCornerPos(cornerPos.x, cornerPos.y, metrics.w, metrics.h);
+    if (cornerPreset !== "custom") cornerPos = pos;
+    else cornerPos = pos;
+    return boxFromPos(metrics, pos);
+  }
+
+  function drawCorner(ink, box) {
     ctx.save();
     font(600, box.size);
-    // Theme bright accent (same colour family as the chosen theme) so small type stays readable on the dark banner.
-    ctx.fillStyle = th.bright;
-    ctx.textAlign = "right";
+    ctx.fillStyle = ink.corner;
+    ctx.textAlign = "left";
     ctx.textBaseline = "alphabetic";
     ctx.shadowColor = "rgba(0,0,0,.7)";
     ctx.shadowBlur = 8;
-    ctx.fillText(box.text, box.x, box.baseline);
+    ctx.fillText(box.text, box.left, box.baseline);
     ctx.restore();
   }
 
-  function layoutPhoto(want, corner) {
-    const gap = 16;
+  function layoutPhoto(want) {
+    const reserve = 36;
     const availTop = SAFE.top;
-    const availBottom = corner ? Math.min(SAFE.bottom, corner.top - gap) : SAFE.bottom;
+    const availBottom = SAFE.bottom - reserve;
     const availH = Math.max(80, availBottom - availTop);
     const size = Math.min(want, availH);
     const left = SAFE.right - size;
@@ -272,6 +431,12 @@
     return Math.max(80, corner.left - 28 - 472);
   }
 
+  function overlaps(a, b, gap) {
+    if (!a || !b) return false;
+    const g = gap == null ? 8 : gap;
+    return a.left < b.right + g && a.right > b.left - g && a.top < b.bottom + g && a.bottom > b.top - g;
+  }
+
   function syncCornerField(opts) {
     const kind = (form.elements.corner && form.elements.corner.value) || "none";
     const field = $("bn-corner-field");
@@ -296,9 +461,94 @@
     if (opts && opts.focus && show && wasHidden) input.focus();
   }
 
+  function updatePresetPressed() {
+    document.querySelectorAll(".bn-preset").forEach((btn) => {
+      btn.setAttribute("aria-pressed", String(btn.getAttribute("data-preset") === cornerPreset));
+    });
+  }
+
+  function syncCornerSliders(box) {
+    const x = $("bn-corner-x"), y = $("bn-corner-y");
+    if (!x || !y) return;
+    syncingSliders = true;
+    if (!box) {
+      x.disabled = true; y.disabled = true;
+      syncingSliders = false;
+      return;
+    }
+    x.disabled = false; y.disabled = false;
+    const maxX = Math.max(SAFE.left, SAFE.right - box.w);
+    const maxY = Math.max(SAFE.top, SAFE.bottom - (box.bottom - box.top));
+    x.min = String(SAFE.left); x.max = String(maxX);
+    y.min = String(SAFE.top); y.max = String(maxY);
+    x.value = String(Math.round(box.left));
+    y.value = String(Math.round(box.top));
+    syncingSliders = false;
+  }
+
+  function syncLabelHandle(box) {
+    if (!handle) return;
+    if (!box) { handle.hidden = true; return; }
+    handle.hidden = false;
+    const cw = preview.clientWidth, ch = preview.clientHeight;
+    const scaleX = cw / W, scaleY = ch / H;
+    const cssW = Math.max(44, box.w * scaleX + 10);
+    const cssH = Math.max(44, (box.bottom - box.top) * scaleY + 10);
+    const cx = (box.left + box.w / 2) * scaleX;
+    const cy = ((box.top + box.bottom) / 2) * scaleY;
+    let left = cx - cssW / 2, top = cy - cssH / 2;
+    left = Math.max(0, Math.min(left, cw - cssW));
+    top = Math.max(0, Math.min(top, ch - cssH));
+    handle.style.left = left + "px";
+    handle.style.top = top + "px";
+    handle.style.width = cssW + "px";
+    handle.style.height = cssH + "px";
+    handle.setAttribute("aria-label", "Move the label \u201c" + box.text + "\u201d. Drag, or use arrow keys.");
+  }
+
+  function setCornerWarn(photoHit, textHit) {
+    const el = $("bn-corner-warn");
+    if (!el) return;
+    let msg = "";
+    if (photoHit && textHit) msg = "This overlaps the photo and the main text.";
+    else if (photoHit) msg = "This overlaps the photo.";
+    else if (textHit) msg = "This overlaps the main text.";
+    el.textContent = msg;
+    el.hidden = !msg;
+  }
+
+  function announceMove(msg) {
+    const live = $("bn-label-live");
+    if (!live) return;
+    live.textContent = "";
+    clearTimeout(announceTimer);
+    requestAnimationFrame(() => {
+      live.textContent = msg;
+      announceTimer = setTimeout(() => { live.textContent = ""; }, 1000);
+    });
+  }
+
+  function resetDefaults() {
+    cornerPreset = "bottom-right";
+    cornerPos = null;
+    $("bn-hook-size").value = "100";
+    form.elements.background.value = "black";
+    updatePresetPressed();
+  }
+
+  function canvasPointFromEvent(e) {
+    const rect = canvas.getBoundingClientRect();
+    return {
+      x: (e.clientX - rect.left) * (W / rect.width),
+      y: (e.clientY - rect.top) * (H / rect.height)
+    };
+  }
+
   function render() {
     const s = read();
     const th = THEMES[s.theme];
+    const ink = inkFor(s.background, th);
+    preview.classList.toggle("is-light", s.background === "white");
     const followers = fmtFollowers(s.followers);
     const change = fmtChange(s.change);
     const pillText = (change + " " + s.period).trim();
@@ -309,13 +559,10 @@
     const hasHook = s.showHook && s.hook !== "";
     const cornerText = formatCorner(s);
     font(600, 22);
-    const corner = measureCorner(cornerText);
+    const metrics = measureCornerMetrics(cornerText);
     const shape = (form.elements["photo-shape"] && form.elements["photo-shape"].value) || "rounded";
     const want = Math.max(140, Math.min(280, Number($("bn-photo-size").value) || 200));
-    const pBox = photo ? layoutPhoto(want, corner) : null;
-
-    drawBackground(th);
-    ctx.textBaseline = "alphabetic";
+    const pBox = photo ? layoutPhoto(want) : null;
 
     const X0 = 472, RIGHT = pBox ? pBox.left - 36 : 1440, MAXW = Math.max(200, RIGHT - X0);
     let numSize = 180, numW = 0, numAsc = 0, sc = 1, sideW = 0;
@@ -351,8 +598,20 @@
     const top = Math.min(Math.max(295 - total / 2, 86), 430 - total);
     const blockTop = top;
 
+    const preLayout = {
+      contentLeft: X0,
+      taglineBottom: items.length ? blockTop + total : 360,
+      content: items.length ? { left: X0, top: blockTop, right: X0 + MAXW, bottom: blockTop + total } : null,
+      photo: pBox
+    };
+    const corner = placeCorner(metrics, preLayout);
+
+    drawBackground(th, ink);
+    ctx.textBaseline = "alphabetic";
+
     let rowCenter = null;
     let y = blockTop;
+    const contentRect = items.length ? { left: X0, top: blockTop, right: X0, bottom: blockTop } : null;
     items.forEach(([k, h], i) => {
       if (i) y += (items[i - 1][0] === "row" ? 38 : 24);
       const top_ = y, bottom = y + h;
@@ -362,25 +621,31 @@
           ctx.save();
           font(900, numSize);
           if (hasLetterSpacing) ctx.letterSpacing = (-numSize * 0.03) + "px";
-          ctx.fillStyle = "#fff"; ctx.textAlign = "left";
+          ctx.fillStyle = ink.number; ctx.textAlign = "left";
           ctx.shadowColor = "rgba(" + th.glow + ",.55)"; ctx.shadowBlur = 36;
           ctx.fillText(followers, X0, bottom);
           ctx.restore();
           const sx = X0 + numW + 46 * sc;
           ctx.save();
-          font(600, 48 * sc); ctx.fillStyle = "#ececee"; ctx.textAlign = "left";
+          font(600, 48 * sc); ctx.fillStyle = ink.followers; ctx.textAlign = "left";
           let labelBase = bottom;
+          let rowRight = sx;
           if (hasPill) {
             const ph = 56 * sc, pTop = bottom - 6 * sc - ph;
-            drawPill(th, pillText, isNegative(change), sx, pTop, sc);
+            const pw = drawPill(th, pillText, isNegative(change), sx, pTop, sc, ink);
             labelBase = pTop - 18 * sc;
+            rowRight = sx + pw;
           }
-          font(600, 48 * sc); ctx.fillStyle = "#ececee";
+          font(600, 48 * sc); ctx.fillStyle = ink.followers;
           ctx.fillText("followers", sx, labelBase);
+          rowRight = Math.max(rowRight, sx + width("followers"));
           ctx.restore();
+          contentRect.right = Math.max(contentRect.right, rowRight);
         } else {
-          drawPill(th, pillText, isNegative(change), X0, top_, 1);
+          const pw = drawPill(th, pillText, isNegative(change), X0, top_, 1, ink);
+          contentRect.right = Math.max(contentRect.right, X0 + pw);
         }
+        contentRect.bottom = Math.max(contentRect.bottom, bottom);
       } else if (k === "who") {
         let size = 29, parts = parseBold(s.who), total_ = 0;
         const measure = () => { total_ = 0; parts.forEach((p) => { font(p.b ? 700 : 400, size); total_ += width(p.t); }); return total_; };
@@ -390,33 +655,48 @@
         ctx.save(); ctx.textAlign = "left";
         parts.forEach((p) => {
           font(p.b ? 700 : 400, size);
-          ctx.fillStyle = p.b ? "#fff" : "#e2e2e5";
+          ctx.fillStyle = p.b ? ink.whoBold : ink.who;
           ctx.fillText(p.t, x, bottom); x += width(p.t);
         });
         ctx.restore();
+        contentRect.right = Math.max(contentRect.right, x);
+        contentRect.bottom = Math.max(contentRect.bottom, bottom);
       } else if (k === "tag") {
         const text = s.tagline.toUpperCase();
         let size = 22, sp = 2.6;
         font(600, size);
         const tagMax = rowMaxW(top_, bottom, corner, MAXW);
         while (spaced(text, sp) > tagMax && size > 12) { size -= 1; font(600, size); sp = Math.max(1, sp - 0.1); }
-        ctx.save(); ctx.fillStyle = "#9b9ba3"; ctx.textAlign = "left";
+        ctx.save(); ctx.fillStyle = ink.tagline; ctx.textAlign = "left";
         drawSpaced(text, X0, bottom, sp);
         ctx.restore();
+        contentRect.right = Math.max(contentRect.right, X0 + spaced(text, sp));
+        contentRect.bottom = Math.max(contentRect.bottom, bottom);
       }
       y += h;
     });
 
     if (hasHook) {
-      const hook = wrapHook(s.hook);
       const center = rowCenter !== null ? rowCenter : (items.length ? blockTop + total / 2 : 250);
-      const rx0 = hook.maxW / 2 + 26;
-      const cx = Math.max(268, 96 + rx0);
-      drawBubble(th, hook, Math.min(cx, X0 - 44 - rx0), center);
+      const placed = placeHook(s.hook, s.hookScale, X0, center);
+      drawBubble(th, placed.hook, placed.cx, placed.cy);
+      lastLayout.hook = placed.box;
+    } else {
+      lastLayout.hook = null;
     }
 
     if (pBox) drawPhoto(th, photo.bitmap, pBox, shape);
-    if (corner) drawCorner(th, corner);
+    if (corner) drawCorner(ink, corner);
+
+    lastLayout.content = contentRect;
+    lastLayout.photo = pBox;
+    lastLayout.taglineBottom = contentRect ? contentRect.bottom : 360;
+    lastLayout.contentLeft = X0;
+    lastLayout.corner = corner;
+
+    setCornerWarn(overlaps(corner, pBox), overlaps(corner, contentRect));
+    syncCornerSliders(corner);
+    syncLabelHandle(corner);
 
     const bits = [];
     if (hasNum) bits.push(followers + " followers");
@@ -426,6 +706,7 @@
     if (hasHook) bits.push("hook: " + s.hook);
     if (corner) bits.push(corner.text);
     if (pBox) bits.push("photo on the right");
+    if (s.background === "white") bits.push("white background");
     canvas.setAttribute("aria-label", "Banner preview, 1500 by 500 pixels. " + (bits.join(". ") || "Empty banner."));
   }
 
@@ -436,17 +717,91 @@
     requestAnimationFrame(() => { queued = false; render(); });
   }
 
-  form.addEventListener("input", schedule);
+  form.addEventListener("input", (e) => {
+    const t = e.target;
+    if (t && (t.id === "bn-corner-x" || t.id === "bn-corner-y") && !syncingSliders) {
+      cornerPreset = "custom";
+      cornerPos = { x: Number($("bn-corner-x").value), y: Number($("bn-corner-y").value) };
+      updatePresetPressed();
+    }
+    schedule();
+  });
   form.addEventListener("change", (e) => {
     if (e.target && e.target.name === "corner") syncCornerField({ focus: true });
+    if (e.target && (e.target.id === "bn-corner-x" || e.target.id === "bn-corner-y")) {
+      announceMove("Label moved.");
+    }
   });
   form.addEventListener("submit", (e) => e.preventDefault());
 
+  document.querySelectorAll(".bn-preset").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      cornerPreset = btn.getAttribute("data-preset") || "bottom-right";
+      cornerPos = null;
+      updatePresetPressed();
+      render();
+      announceMove("Label moved to " + (PRESET_NAMES[cornerPreset] || cornerPreset) + ".");
+    });
+  });
+
+  $("bn-corner-reset").addEventListener("click", () => {
+    resetDefaults();
+    render();
+    announceMove("Label moved to bottom right.");
+    say("Reset to the default position, bubble size and black background.");
+  });
+
+  let drag = null;
+  handle.addEventListener("pointerdown", (e) => {
+    if (e.button !== 0 || handle.hidden) return;
+    const pt = canvasPointFromEvent(e);
+    const box = lastLayout.corner;
+    if (!box) return;
+    drag = { dx: pt.x - box.left, dy: pt.y - box.top };
+    handle.setPointerCapture(e.pointerId);
+  });
+  handle.addEventListener("pointermove", (e) => {
+    if (!handle.hasPointerCapture(e.pointerId) || !drag) return;
+    handle.classList.add("is-dragging");
+    const pt = canvasPointFromEvent(e);
+    const box = lastLayout.corner;
+    if (!box) return;
+    cornerPreset = "custom";
+    cornerPos = { x: pt.x - drag.dx, y: pt.y - drag.dy };
+    updatePresetPressed();
+    render();
+  });
+  handle.addEventListener("lostpointercapture", () => {
+    handle.classList.remove("is-dragging");
+    drag = null;
+    if (lastLayout.corner) announceMove("Label moved.");
+  });
+  handle.addEventListener("keydown", (e) => {
+    const keys = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+    const dir = keys[e.key];
+    if (!dir || handle.hidden) return;
+    e.preventDefault();
+    const box = lastLayout.corner;
+    if (!box) return;
+    const rect = canvas.getBoundingClientRect();
+    const scale = Math.min(rect.width / W, rect.height / H);
+    const step = (e.shiftKey ? 40 : 12) / Math.max(0.15, scale);
+    cornerPreset = "custom";
+    cornerPos = { x: box.left + dir[0] * step, y: box.top + dir[1] * step };
+    updatePresetPressed();
+    render();
+    announceMove("Label moved.");
+  });
+
+  if (typeof ResizeObserver === "function") {
+    new ResizeObserver(() => { if (lastLayout.corner) syncLabelHandle(lastLayout.corner); }).observe(preview);
+  }
+
   $("bn-example").addEventListener("click", () => {
-    clearPhoto(); resetPhotoControls(); write(EXAMPLE); render(); say("Loaded Willem’s example.");
+    clearPhoto(); resetPhotoControls(); resetDefaults(); write(EXAMPLE); render(); say("Loaded Willem’s example.");
   });
   $("bn-clear").addEventListener("click", () => {
-    clearPhoto(); resetPhotoControls();
+    clearPhoto(); resetPhotoControls(); resetDefaults();
     write({ ...EXAMPLE, followers: "", change: "", hook: "", who: "", tagline: "", corner: "none", cornerText: "" });
     render(); $("bn-followers").focus(); say("Cleared. Type your own values.");
   });
@@ -518,7 +873,6 @@
 
   $("bn-photo").addEventListener("change", (e) => { loadPhoto(e.target.files && e.target.files[0]); });
   $("bn-photo-remove").addEventListener("click", () => { clearPhoto("Photo removed."); render(); });
-
 
   $("bn-download").addEventListener("click", () => {
     render();
