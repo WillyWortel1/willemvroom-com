@@ -41,7 +41,7 @@
     list: {
       ...EXAMPLE, mode: "list",
       listTitle: "What I build",
-      listItems: ["Tax helper", "Bitcoin dashboard", "X banner maker", "Breathing app"]
+      listItems: ["Tax helper", "Car import app", "X banner maker", "Breathing app"]
     }
   };
   const SAFE = { left: 60, top: 70, right: 1440, bottom: 430 };
