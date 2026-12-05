@@ -50,6 +50,12 @@ html.dark .xpost-cta-primary{background:#d62828;color:#fff}
 .xpost-cta-primary:focus-visible{outline:3px solid #ff2a3a;outline-offset:2px}
 .xpost-cta{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:.875rem;font-weight:500;color:var(--color-fg)}
 @media (prefers-reduced-motion:reduce){.xpost-card{transition:none}}
+.blurpromo-title{margin:0;font-weight:750;font-size:1.35rem;letter-spacing:-.02em;color:var(--color-fg);line-height:1.3;text-wrap:balance}
+.blurpromo-lead{margin:0;max-width:40rem;color:var(--color-muted);font-size:1rem;line-height:1.6}
+.blurpromo-media{margin:0;border-radius:12px;overflow:hidden;border:1px solid var(--color-line);background:#0b0b0c;line-height:0}
+.blurpromo-media a{display:block}
+.blurpromo-media a:focus-visible{outline:3px solid #ff2a3a;outline-offset:2px}
+.blurpromo-media img{width:100%;height:auto;display:block;aspect-ratio:1200/503}
 </style>
 <script defer src="https://willem-preview.tail3d2af.ts.net/script.js" data-website-id="562652b5-26df-4166-874d-24a320b8b178" data-domains="willemvroom.com,www.willemvroom.com"></script></head>
 <body>
@@ -65,6 +71,23 @@ html.dark .xpost-cta-primary{background:#d62828;color:#fff}
 <p class="rise rise-4 mt-5 max-w-xl text-base text-muted">I’m Willem, from the Netherlands. AI made building small websites and tools fun again, so I tinker, use what I make, and share it here. I started out building <a href="https://willemvroom.nl/" class="link-line" target="_blank" rel="noopener" hreflang="nl">in Dutch</a>, and now I’m building in English too. If you also build with AI, follow or DM me on X (@willemvroom) — I follow back.</p>
 <a href="https://x.com/willemvroom" class="connect-btn press rise rise-4" target="_blank" rel="noopener" aria-label="Let’s connect on X, opens in a new tab">Let’s connect</a>
 </div>
+</section>
+
+<section class="xpost mx-auto max-w-6xl px-5 pt-6 pb-4 sm:px-8" aria-labelledby="blurpromo-t">
+<article class="xpost-card">
+<h2 id="blurpromo-t" class="blurpromo-title">Blur It: hide what you don't want to share</h2>
+<p class="blurpromo-lead">Blur, pixelate or black out parts of a screenshot. It stays in your browser.</p>
+<figure class="blurpromo-media">
+<a href="/blur/" aria-label="Open Blur It">
+<picture>
+<source type="image/avif" srcset="/blur/promo-before-after-750.avif 750w, /blur/promo-before-after-1200.avif 1200w" sizes="(max-width: 768px) calc(100vw - 64px), 1024px">
+<source type="image/webp" srcset="/blur/promo-before-after-750.webp 750w, /blur/promo-before-after-1200.webp 1200w" sizes="(max-width: 768px) calc(100vw - 64px), 1024px">
+<img src="/blur/promo-before-after-1200.jpg" width="1200" height="503" alt="A made-up sample screenshot shown before and after using Blur It. After, the name is lightly blurred, the email is darkened, and the phone, password and IBAN are hidden." decoding="async" fetchpriority="high">
+</picture>
+</a>
+</figure>
+<p class="xpost-links"><a href="/blur/" class="xpost-cta-primary press">Open Blur It →</a></p>
+</article>
 </section>
 
 <section class="xpost mx-auto max-w-6xl px-5 pt-6 pb-4 sm:px-8" aria-labelledby="xpost-author">
@@ -102,15 +125,16 @@ html.dark .xpost-cta-primary{background:#d62828;color:#fff}
 <div>
 <article class="grid gap-4 border-b border-line py-8 sm:grid-cols-12 sm:gap-6 sm:py-10">
 <div class="flex items-baseline justify-between sm:col-span-2 sm:block"><p class="werk-nr font-display text-2xl leading-none">01</p><p class="mt-2 text-sm text-subtle">2026</p></div>
+<div class="sm:col-span-7"><h3 class="font-display text-3xl leading-tight font-medium tracking-tight">Blur It</h3>
+<p class="mt-3 max-w-xl text-base text-muted">Hide parts of a screenshot before you share it. Draw boxes, then blur, pixelate or cover them. Download a PNG. Runs in your browser.</p></div>
+<div class="sm:col-span-3 sm:text-right"><a href="/blur/" aria-label="Blur It: Open the app" class="link-line press inline-flex min-h-11 items-center gap-2 text-sm font-medium">Open the app</a></div>
+</article>
+<article class="grid gap-4 border-b border-line py-8 sm:grid-cols-12 sm:gap-6 sm:py-10">
+<div class="flex items-baseline justify-between sm:col-span-2 sm:block"><p class="werk-nr font-display text-2xl leading-none">02</p><p class="mt-2 text-sm text-subtle">2026</p></div>
 <div class="sm:col-span-7"><h3 class="font-display text-3xl leading-tight font-medium tracking-tight">X Banner Marketing</h3>
 <p class="mt-3 max-w-xl text-base text-muted">Make your own X banner: your real follower count, what changed today, who you are and a hook. Pick a colour, check the safe zone and download a 1500×500 PNG. Runs in your browser.</p></div>
 <div class="sm:col-span-3 sm:text-right"><a href="/banner/" aria-label="X Banner Marketing: Create your banner" class="link-line press inline-flex min-h-11 items-center gap-2 text-sm font-medium">Create your banner</a></div>
 </article>
-<article class="grid gap-4 border-b border-line py-8 sm:grid-cols-12 sm:gap-6 sm:py-10">
-<div class="flex items-baseline justify-between sm:col-span-2 sm:block"><p class="werk-nr font-display text-2xl leading-none">02</p><p class="mt-2 text-sm text-subtle">2026</p></div>
-<div class="sm:col-span-7"><h3 class="font-display text-3xl leading-tight font-medium tracking-tight">Blur It</h3>
-<p class="mt-3 max-w-xl text-base text-muted">Hide parts of a screenshot before you share it. Draw boxes, then blur, pixelate or cover them. Download a PNG. Runs in your browser.</p></div>
-<div class="sm:col-span-3 sm:text-right"><a href="/blur/" aria-label="Blur It: Open the app" class="link-line press inline-flex min-h-11 items-center gap-2 text-sm font-medium">Open the app</a></div>
 <article class="grid gap-4 border-b border-line py-8 sm:grid-cols-12 sm:gap-6 sm:py-10">
 <div class="flex items-baseline justify-between sm:col-span-2 sm:block"><p class="werk-nr font-display text-2xl leading-none">03</p><p class="mt-2 text-sm text-subtle">2026</p></div>
 <div class="sm:col-span-7"><h3 class="font-display text-3xl leading-tight font-medium tracking-tight">Tax return (dutch)</h3>
