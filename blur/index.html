@@ -11,7 +11,7 @@
 <script src="/textsize.js?v=4"></script>
 <link rel="stylesheet" href="/styles.css?v=20261115-nofonts">
 <link rel="stylesheet" href="/site.css?v=20261125-contact-dm">
-<link rel="stylesheet" href="/blur/blur.css?v=20261205-demo">
+<link rel="stylesheet" href="/blur/blur.css?v=20261205-areas">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="en_US">
 <meta property="og:site_name" content="Willem Vroom">
@@ -62,8 +62,14 @@
 <p class="bi-hint" id="bi-file-empty-h">PNG, JPG, WebP or GIF. HEIC if your browser supports it. The image is never uploaded.</p>
 </div>
 <div id="bi-preview" class="bi-preview is-reserve">
-<canvas id="bi-canvas" width="1200" height="1020" role="img" tabindex="0" aria-label="Example screenshot with boxes already drawn. Drag to move a box, or draw a new one. Open your own image to start."></canvas>
+<canvas id="bi-canvas" width="1200" height="1020" role="img" tabindex="0" aria-label="Example screenshot with boxes already drawn. Drag to move a box, or draw a new one. Open your own image to start. Use the Areas list to select a box with the keyboard."></canvas>
 </div>
+<section id="bi-areas" class="bi-areas is-expect" aria-labelledby="bi-areas-t">
+<h3 id="bi-areas-t" class="bi-areas-title">Areas</h3>
+<p class="bi-hint" id="bi-areas-h">Select a box in this list to move or delete it with the keyboard.</p>
+<p id="bi-areas-empty" class="bi-areas-empty">No boxes yet. Draw a box on the image to add one.</p>
+<ul id="bi-areas-list" class="bi-areas-list" hidden></ul>
+</section>
 <div class="bi-bar" role="toolbar" aria-label="Image actions">
 <input type="file" id="bi-file-more" class="bi-file" accept="image/png,image/jpeg,image/webp,image/gif,image/heic,image/heif,.png,.jpg,.jpeg,.webp,.gif,.heic,.heif" aria-label="Open another image">
 <label for="bi-file-more" id="bi-open-more" class="bi-btn bi-ghost" hidden>Open another</label>
@@ -126,7 +132,7 @@
 <article class="bi-card">
 <ol class="bi-steps" style="margin-top:0">
 <li><strong>Try the example, or open your own screenshot.</strong> Use Open image, drop a file onto the page, or paste it. Opening your own image replaces the example. Use Show example to bring it back.</li>
-<li><strong>Drag to draw a box</strong> over anything you want to hide. Drag a box to move it, or use the corner handles to resize it. Undo, Clear all or Delete area if you change your mind. On the preview, the arrow keys move a selected box, and Backspace or Delete removes it.</li>
+<li><strong>Drag to draw a box</strong> over anything you want to hide. Drag a box to move it, or use the corner handles to resize it. Undo, Clear all or Delete area if you change your mind. You can also pick a box from the Areas list, then use the arrow keys to move it (Shift plus an arrow key moves it further), or Backspace or Delete to remove it. Each item in the list has a Delete button.</li>
 <li><strong>Choose an effect.</strong> Pixelate or Solid are the safe choices for passwords, names or numbers. Blur has one Strength slider: light at the low end, then a stronger blur with a dark overlay, and solid black at the high end. Each box keeps its own effect and strength. Select a box to see and change its settings. New boxes use the last settings you used.</li>
 <li><strong>Download the PNG</strong> at the original size. You can also copy the image, or share it on a phone if your browser allows it. The file is re-encoded, so metadata from the original is not kept.</li>
 </ol>
@@ -147,6 +153,6 @@
 </footer>
 </div>
 <script src="/site.js?v=20261020-n2"></script>
-<script src="/blur/app.js?v=20261205-demo" defer></script>
+<script src="/blur/app.js?v=20261205-areas" defer></script>
 </body>
 </html>

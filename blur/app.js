@@ -55,6 +55,99 @@
     return areas.find((a) => a.id === selectedId) || null;
   }
 
+  function escapeText(s) {
+    return String(s).replace(/[&<>"']/g, (ch) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[ch]));
+  }
+
+  function areaEffectLabel(a) {
+    if (a.effect === "pixelate") return "Pixelate";
+    if (a.effect === "solid") return "Solid " + (a.solid === "white" ? "white" : "black");
+    return "Blur " + Math.round(a.strength || 0) + "%";
+  }
+
+  function areaLabel(a, i) {
+    return "Area " + (i + 1) + " — " + areaEffectLabel(a);
+  }
+
+  function areaSpoken(a, i) {
+    return "Area " + (i + 1) + ", " + areaEffectLabel(a);
+  }
+
+  function syncAreaList() {
+    const panel = $("bi-areas");
+    const list = $("bi-areas-list");
+    const empty = $("bi-areas-empty");
+    if (!panel || !list || !empty) return;
+    const show = !!(image || isDemo);
+    panel.hidden = !show;
+    panel.classList.toggle("is-expect", isDemo);
+    const active = document.activeElement;
+    const focusId = active && active.getAttribute && active.getAttribute("data-area-id");
+    const focusKind = active && active.getAttribute && active.getAttribute("data-area-btn");
+    if (!areas.length) {
+      list.hidden = true;
+      list.innerHTML = "";
+      empty.hidden = false;
+      return;
+    }
+    empty.hidden = true;
+    list.hidden = false;
+    list.innerHTML = areas.map((a, i) => {
+      const label = areaLabel(a, i);
+      const pressed = a.id === selectedId;
+      return '<li class="bi-area-item' + (pressed ? " is-selected" : "") + '">' +
+        '<button type="button" class="bi-area-pick" data-area-id="' + a.id + '" data-area-btn="pick" aria-pressed="' + (pressed ? "true" : "false") + '">' + escapeText(label) + "</button>" +
+        '<button type="button" class="bi-area-del" data-area-id="' + a.id + '" data-area-btn="del" aria-label="Delete ' + escapeText(label) + '">Delete</button>' +
+        "</li>";
+    }).join("");
+    if (focusId) {
+      const next = list.querySelector('[data-area-id="' + focusId + '"][data-area-btn="' + (focusKind || "pick") + '"]');
+      if (next) next.focus({ preventScroll: true });
+    }
+  }
+
+  function selectArea(id, announce) {
+    const i = areas.findIndex((a) => a.id === id);
+    if (i < 0) return false;
+    const a = areas[i];
+    const changed = selectedId !== a.id;
+    selectedId = a.id;
+    rememberSettings(a);
+    syncForm();
+    render();
+    if (announce) say(areaSpoken(a, i) + ", selected.");
+    return changed || true;
+  }
+
+  function moveSelected(dx, dy, step) {
+    const a = selected();
+    if (!a) return false;
+    pushHistory();
+    a.x += dx * step;
+    a.y += dy * step;
+    clampArea(a);
+    render();
+    const i = areas.indexOf(a);
+    say(areaSpoken(a, i) + " moved.");
+    return true;
+  }
+
+  function focusAreaOrEmpty(id) {
+    requestAnimationFrame(() => {
+      if (id) {
+        const el = document.querySelector('.bi-area-pick[data-area-id="' + id + '"]');
+        if (el) { el.focus(); return; }
+      }
+      const empty = $("bi-areas-empty");
+      if (empty && !empty.hidden) {
+        empty.tabIndex = -1;
+        empty.focus();
+      }
+    });
+  }
+
   function settingsOf(area) {
     return area || defaults;
   }
@@ -84,6 +177,7 @@
     empty.hidden = !!image || isDemo;
     preview.hidden = !image && !isDemo;
     preview.classList.toggle("is-reserve", isDemo);
+    syncAreaList();
   }
 
   function readFormInto(target) {
@@ -124,12 +218,14 @@
   function deleteSelected() {
     const i = areas.findIndex((a) => a.id === selectedId);
     if (i < 0) return;
+    const spoken = areaSpoken(areas[i], i);
     pushHistory();
     areas.splice(i, 1);
-    selectedId = areas.length ? areas[areas.length - 1].id : null;
+    selectedId = areas.length ? areas[Math.min(i, areas.length - 1)].id : null;
     syncForm();
     render();
-    say("Box deleted.");
+    say(spoken + " deleted.");
+    focusAreaOrEmpty(selectedId);
   }
 
   function rememberSettings(s) {
@@ -472,11 +568,13 @@
     }
     const hit = hitArea(pt);
     if (hit) {
+      const was = selectedId;
       selectedId = hit.id;
       rememberSettings(hit);
       drag = { kind: "move", id: hit.id, start: pt, orig: { x: hit.x, y: hit.y, w: hit.w, h: hit.h }, dirty: false };
       syncForm();
       render();
+      if (was !== hit.id) say(areaSpoken(hit, areas.indexOf(hit)) + ", selected.");
       e.preventDefault();
       return;
     }
@@ -554,17 +652,45 @@
     }
     const keys = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
     const dir = keys[e.key];
-    const a = selected();
-    if (!dir || !a) return;
+    if (!dir || !selected()) return;
     e.preventDefault();
-    pushHistory();
-    const step = e.shiftKey ? 12 : 2;
-    a.x += dir[0] * step;
-    a.y += dir[1] * step;
-    clampArea(a);
-    render();
-    say("Box moved.");
+    moveSelected(dir[0], dir[1], e.shiftKey ? 12 : 2);
   });
+
+  const areaList = $("bi-areas-list");
+  if (areaList) {
+    areaList.addEventListener("click", (e) => {
+      const btn = e.target.closest("button");
+      if (!btn || !areaList.contains(btn)) return;
+      const id = Number(btn.getAttribute("data-area-id"));
+      if (!id) return;
+      if (btn.getAttribute("data-area-btn") === "del") {
+        selectedId = id;
+        deleteSelected();
+        return;
+      }
+      selectArea(id, true);
+    });
+    areaList.addEventListener("keydown", (e) => {
+      const btn = e.target.closest("button");
+      if (!btn || !areaList.contains(btn) || !image) return;
+      const id = Number(btn.getAttribute("data-area-id"));
+      if (!id) return;
+      if ((e.key === "Backspace" || e.key === "Delete")) {
+        e.preventDefault();
+        selectedId = id;
+        deleteSelected();
+        return;
+      }
+      if (btn.getAttribute("data-area-btn") !== "pick") return;
+      const keys = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+      const dir = keys[e.key];
+      if (!dir) return;
+      e.preventDefault();
+      if (selectedId !== id) selectArea(id, true);
+      moveSelected(dir[0], dir[1], e.shiftKey ? 12 : 2);
+    });
+  }
 
   form.addEventListener("input", (e) => {
     const t = e.target;
@@ -692,7 +818,7 @@
   async function loadExampleBitmap() {
     let lastError;
     for (const name of EXAMPLE_FILES) {
-      const url = "/blur/" + name + "?v=20261205-demo";
+      const url = "/blur/" + name + "?v=20261205-areas";
       try {
         const res = await fetch(url);
         if (!res.ok) throw new Error("HTTP " + res.status);
@@ -914,13 +1040,7 @@
       return { ...a };
     },
     select(id) {
-      const a = areas.find((x) => x.id === id);
-      if (!a) return false;
-      selectedId = a.id;
-      rememberSettings(a);
-      syncForm();
-      render();
-      return true;
+      return !!selectArea(id, false);
     },
     getAreas: () => areas.map((a) => ({ ...a })),
     render,
