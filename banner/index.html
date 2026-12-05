@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>X Banner Marketing: make your own X banner — willemvroom.com</title>
+<title>X Banner: make your own X banner — willemvroom.com</title>
 <meta name="description" content="Make your own X (Twitter) banner with your real follower count, what changed today, who you are and a hook. Pick a colour, check the safe zone and download a 1500×500 PNG. Free, runs in your browser.">
 <link rel="canonical" href="https://willemvroom.com/banner/">
 <meta name="theme-color" content="#f6f6f6">
@@ -11,19 +11,19 @@
 <script src="/textsize.js?v=4"></script>
 <link rel="stylesheet" href="/styles.css?v=20261115-nofonts">
 <link rel="stylesheet" href="/site.css?v=20261125-contact-dm">
-<link rel="stylesheet" href="/banner/banner.css?v=20261205-textstretch">
+<link rel="stylesheet" href="/banner/banner.css?v=20261205-urlsize">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="en_US">
 <meta property="og:site_name" content="Willem Vroom">
 <meta property="og:url" content="https://willemvroom.com/banner/">
-<meta property="og:title" content="X Banner Marketing: make your own X banner">
+<meta property="og:title" content="X Banner: make your own X banner">
 <meta property="og:description" content="Make your own X (Twitter) banner with your real follower count, what changed today, who you are and a hook. Pick a colour, check the safe zone and download a 1500×500 PNG. Free, runs in your browser.">
 <meta property="og:image" content="https://willemvroom.com/x-banner/banner-1500.jpg">
 <meta property="og:image:width" content="1500">
 <meta property="og:image:height" content="500">
 <meta name="twitter:card" content="summary_large_image">
 <script>(function(){try{var t=localStorage.getItem("wv-theme");if(t==="dark"||(!t&&matchMedia("(prefers-color-scheme: dark)").matches)){document.documentElement.classList.add("dark");var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content","#0b0b0b");}}catch(e){}})();</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"X Banner Marketing","url":"https://willemvroom.com/banner/","description":"Make your own X (Twitter) banner with your real follower count, what changed today, who you are and a hook. Pick a colour, check the safe zone and download a 1500×500 PNG. Free, runs in your browser.","applicationCategory":"DesignApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","inLanguage":"en","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Person","name":"Willem Vroom","url":"https://willemvroom.com/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"X Banner","url":"https://willemvroom.com/banner/","description":"Make your own X (Twitter) banner with your real follower count, what changed today, who you are and a hook. Pick a colour, check the safe zone and download a 1500×500 PNG. Free, runs in your browser.","applicationCategory":"DesignApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","inLanguage":"en","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Person","name":"Willem Vroom","url":"https://willemvroom.com/"}}</script>
 <style>.ai-glow{color:#ff2a3a;text-shadow:0 0 12px rgba(255,42,58,.55)}</style>
 <script defer src="https://willem-preview.tail3d2af.ts.net/script.js" data-website-id="562652b5-26df-4166-874d-24a320b8b178" data-domains="willemvroom.com,www.willemvroom.com"></script></head>
 <body>
@@ -35,7 +35,7 @@
 <main id="inhoud">
 <section class="mx-auto grid max-w-6xl gap-12 px-5 pt-16 pb-8 sm:px-8 sm:pt-24 lg:grid-cols-12 lg:gap-8 lg:pt-28">
 <div class="lg:col-span-8">
-<h1 class="rise max-w-xl font-display text-2xl leading-snug text-fg">X Banner <span class="dot ai-glow">Marketing</span>.</h1>
+<h1 class="rise max-w-xl font-display text-2xl leading-snug text-fg">X <span class="dot ai-glow">Banner</span>.</h1>
 <p class="rise rise-4 mt-5 max-w-xl text-base text-muted">Your X banner is free ad space, and most people leave it empty. Turn yours into micro marketing: show your follower count, a short bio, a mission, a quote, a list or a post, who you are and a hook. Make it here, download a 1500×500 PNG and upload it to X. Everything runs in your browser.</p>
 </div>
 </section>
@@ -211,6 +211,11 @@
 <label for="bn-corner" id="bn-corner-lab">Website or handle</label>
 <input type="text" id="bn-corner" name="corner-text" maxlength="48" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="bn-corner-h" placeholder="willemvroom.com">
 <p class="bn-hint" id="bn-corner-h">https:// and www. are removed for you.</p>
+<div class="bn-field" id="bn-url-size-field" hidden>
+<label for="bn-url-size">Web address size</label>
+<input type="range" id="bn-url-size" name="url-size" min="70" max="200" value="100" step="5" aria-describedby="bn-url-size-h">
+<p class="bn-hint" id="bn-url-size-h">100 is the default size. The address stays inside the safe zone.</p>
+</div>
 <div id="bn-corner-pos">
 <p class="bn-hint">Drag the label on the preview. When it is focused, the arrow keys move it too.</p>
 <span class="bn-field-l" id="bn-corner-preset-l">Position</span>
@@ -305,7 +310,7 @@
 <article class="bn-card">
 <ol class="bn-steps" style="margin-top:0">
 <li><strong>Pick a banner type.</strong> Followers shows your count and what changed today. Bio, Mission or Quote make a short statement the main thing. List shows a short title and a few items. Post places a screenshot of a post on the banner. You can still add a hook, a who-I-am line and a tagline.</li>
-<li><strong>Pick a colour and a black or white background</strong>, add an optional handle, website or photo, and hide anything you do not need. In Post you can also add a background photo behind the screenshot, and change its width and height (keep proportions, or stretch it). Drag the label, the photo, the speech bubble, the post or the main text, or change the bubble size and the text size if you like.</li>
+<li><strong>Pick a colour and a black or white background</strong>, add an optional handle, website or photo, and hide anything you do not need. In Post you can also add a background photo behind the screenshot, and change its width and height (keep proportions, or stretch it). Drag the label, the photo, the speech bubble, the post or the main text, or change the bubble size, the text size and the web address size if you like.</li>
 <li><strong>Check the safe zone</strong> so nothing sits under your profile picture or gets cropped.</li>
 <li><strong>Download the PNG.</strong> It is exactly 1500×500 pixels.</li>
 <li><strong>Upload it on X:</strong> use “Open your X profile”, then choose Edit header and upload the PNG.</li>
@@ -344,6 +349,6 @@
 </footer>
 </div>
 <script src="/site.js?v=20261020-n2"></script>
-<script src="/banner/app.js?v=20261205-textstretch" defer></script>
+<script src="/banner/app.js?v=20261205-urlsize" defer></script>
 </body>
 </html>

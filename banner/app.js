@@ -104,6 +104,7 @@
       corner: (form.elements.corner && form.elements.corner.value) || "none",
       cornerText: $("bn-corner").value.trim(),
       hookScale: Math.max(0.7, Math.min(1.5, (Number($("bn-hook-size").value) || 100) / 100)),
+      urlScale: Math.max(0.7, Math.min(2, (Number($("bn-url-size").value) || 100) / 100)),
       mode,
       headline: v("bn-headline"),
       kicker: v("bn-kicker"),
@@ -127,6 +128,7 @@
     $("bn-kicker").value = s.kicker || "";
     $("bn-attribution").value = s.attribution || "";
     $("bn-list-title").value = s.listTitle || "";
+    if ($("bn-url-size")) $("bn-url-size").value = String(Math.round(((s.urlScale == null ? 1 : s.urlScale) * 100)));
     const items = s.listItems || [];
     for (let n = 1; n <= 4; n++) $("bn-list-" + n).value = items[n - 1] || "";
     syncCornerField();
@@ -557,12 +559,19 @@
     return "";
   }
 
-  function measureCornerMetrics(text) {
+  function urlScale() {
+    const el = $("bn-url-size");
+    return Math.max(0.7, Math.min(2, (Number(el && el.value) || 100) / 100));
+  }
+
+  function measureCornerMetrics(text, scale) {
     if (!text) return null;
-    let size = 22;
+    const sc = scale == null ? 1 : scale;
+    let size = Math.round(22 * sc);
+    const minSize = Math.max(10, Math.round(14 * sc));
     font(600, size);
-    const maxW = 480;
-    while (width(text) > maxW && size > 14) { size -= 1; font(600, size); }
+    const maxW = Math.min(SAFE.right - SAFE.left, Math.round(480 * sc));
+    while (width(text) > maxW && size > minSize) { size -= 1; font(600, size); }
     let draw = text;
     if (width(draw) > maxW) {
       while (draw.length > 1 && width(draw + "\u2026") > maxW) draw = draw.slice(0, -1);
@@ -900,6 +909,10 @@
       input.setAttribute("inputmode", "url");
       hint.textContent = "https:// and www. are removed for you.";
     }
+    const sizeField = $("bn-url-size-field");
+    const sizeInput = $("bn-url-size");
+    if (sizeField) sizeField.hidden = kind !== "website";
+    if (sizeInput) sizeInput.disabled = kind !== "website";
     if (opts && opts.focus && show && wasHidden) input.focus();
   }
 
@@ -1184,6 +1197,7 @@
     $("bn-photo-size").value = "200";
     $("bn-hook-size").value = "100";
     $("bn-text-size").value = "100";
+    $("bn-url-size").value = "100";
     resetPostSize();
     $("bn-post-bg-x").value = "50";
     $("bn-post-bg-y").value = "50";
@@ -1225,8 +1239,9 @@
     const listTitle = isList ? s.listTitle : "";
     const hasList = isList && (listTitle !== "" || listEntries.length > 0);
     const cornerText = formatCorner(s);
-    font(600, 22);
-    const metrics = measureCornerMetrics(cornerText);
+    const cornerScale = s.corner === "website" ? (s.urlScale == null ? urlScale() : s.urlScale) : 1;
+    font(600, Math.round(22 * cornerScale));
+    const metrics = measureCornerMetrics(cornerText, cornerScale);
     const shape = (form.elements["photo-shape"] && form.elements["photo-shape"].value) || "rounded";
     const want = Math.max(140, Math.min(280, Number($("bn-photo-size").value) || 200));
     const pBox = photo ? layoutPhoto(want) : null;
@@ -1686,7 +1701,7 @@
     resetDefaults();
     render();
     announceMove("Label moved to bottom right.");
-    say("Reset to the default label, photo, speech bubble and main text positions, bubble size, text size and black background.");
+    say("Reset to the default label, photo, speech bubble and main text positions, bubble size, text size, web address size and black background.");
   });
 
   let drag = null;
