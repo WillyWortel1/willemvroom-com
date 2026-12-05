@@ -1,4 +1,4 @@
-/* X Banner Marketing: page-specific styles. Uses the site's shared design variables from /site.css. */
+/* X Banner: page-specific styles. Uses the site's shared design variables from /site.css. */
 .bn-section{padding-top:56px;padding-bottom:8px}
 .bn-section>h2{margin:0 0 6px}
 .bn-lead{margin:0 0 18px;max-width:40rem;color:var(--color-muted);line-height:1.6}
