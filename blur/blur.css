@@ -1,0 +1,45 @@
+/* Blur It: page-specific styles. Uses the site's shared design variables from /site.css. */
+.bi-section{padding-top:56px;padding-bottom:8px}
+.bi-section>h2{margin:0 0 6px}
+.bi-lead{margin:0 0 18px;max-width:40rem;color:var(--color-muted);line-height:1.6}
+.bi-stage{margin:0}
+.bi-empty{display:flex;flex-direction:column;align-items:flex-start;gap:14px;min-block-size:240px;padding:28px 22px;border:1px dashed var(--color-line);border-radius:16px;background:var(--card);container:empty / inline-size}
+.bi-empty p{margin:0;max-width:40rem;color:var(--color-muted);line-height:1.6}
+.bi-empty.is-drop,.bi-preview.is-drop{outline:3px solid #ff2a3a;outline-offset:2px}
+.bi-preview{position:relative;display:flex;justify-content:center;align-items:center;border-radius:12px;overflow:hidden;border:1px solid var(--color-line);background:#0b0b0c;line-height:0}
+html:not(.dark) .bi-preview{background:#f0f0f2}
+.bi-preview[hidden],.bi-empty[hidden]{display:none}
+.bi-preview canvas{display:block;max-inline-size:100%;max-block-size:min(70vh,820px);width:auto;height:auto;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;cursor:crosshair}
+.bi-preview canvas:focus-visible{outline:3px solid #ff2a3a;outline-offset:2px}
+.bi-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:8px}
+.bi-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;min-inline-size:44px;padding:0 20px;border:0;border-radius:10px;background:#d62828;color:#fff;font:inherit;font-size:.9rem;font-weight:600;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.bi-btn:hover{opacity:.8}
+.bi-btn:active{scale:.98}
+.bi-btn.bi-ghost{background:none;color:var(--color-fg);border:1px solid var(--color-line);font-weight:500}
+.bi-btn:disabled{opacity:.45;cursor:not-allowed;scale:1}
+.bi-btn:focus-visible,.bi-form input:focus-visible,.bi-file:focus-visible+label,.bi-preview canvas:focus-visible{outline:3px solid #ff2a3a;outline-offset:2px}
+.bi-photo-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.bi-file{position:absolute;clip-path:inset(50%);width:1px;height:1px;margin:-1px;overflow:hidden;white-space:nowrap}
+.bi-hint{margin:0;font-size:.8rem;color:var(--color-subtle-text,#6e6e76);line-height:1.4}
+.bi-status{min-height:1.4em;margin:6px 0 0;font-size:.85rem;color:var(--color-muted)}
+.bi-form{display:grid;gap:14px;margin-top:18px}
+.bi-card{margin:0;min-width:0;padding:18px;background:var(--card);border:1px solid var(--color-line);border-radius:16px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.bi-card legend{padding:0 6px;margin-left:-6px;font-weight:750;font-size:1.05rem;letter-spacing:-.01em;color:var(--color-fg)}
+.bi-card>.bi-hint{margin:0}
+.bi-card>.bi-hint+.bi-hint,.bi-card>.bi-hint+.bi-seg,.bi-card>.bi-hint+div{margin-top:12px}
+.bi-card p{margin:0;color:var(--color-muted);line-height:1.6}
+.bi-field{display:flex;flex-direction:column;gap:6px;min-width:0;margin-top:14px}
+.bi-field label,.bi-field-l{font-size:.875rem;font-weight:600;color:var(--color-fg)}
+.bi-field input[type=range]{width:100%;height:44px;margin:0;accent-color:#d62828}
+.bi-slider-ends{display:flex;justify-content:space-between;gap:12px;font-size:.8rem;color:var(--color-subtle-text,#6e6e76)}
+.bi-seg{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0}
+.bi-seg input{position:absolute;clip-path:inset(50%);width:1px;height:1px;margin:-1px;overflow:hidden;white-space:nowrap}
+.bi-seg label{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-inline-size:44px;padding:0 14px;border:1px solid var(--color-line);border-radius:10px;cursor:pointer;font-size:.9rem;color:var(--color-fg);background:var(--color-bg);-webkit-tap-highlight-color:transparent}
+html.dark .bi-seg label{background:#0b0b0b}
+.bi-seg input:checked+label{border-color:#d62828;box-shadow:0 0 0 1px #d62828;font-weight:600}
+.bi-seg input:focus-visible+label{outline:3px solid #ff2a3a;outline-offset:2px}
+#bi-blur-opts[hidden],#bi-pixel-opts[hidden],#bi-solid-opts[hidden]{display:none}
+.bi-steps{margin:10px 0 0;padding-left:1.3rem;display:grid;gap:10px;color:var(--color-muted);line-height:1.6;max-width:40rem}
+.bi-steps strong{color:var(--color-fg)}
+.bi-card a{color:var(--accent);text-decoration:underline;text-underline-offset:.15em}
+@media (prefers-reduced-motion:reduce){.bi-btn{transition:none;scale:1}.bi-btn:active{scale:1}}
