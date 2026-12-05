@@ -11,7 +11,7 @@
 <script src="/textsize.js?v=4"></script>
 <link rel="stylesheet" href="/styles.css?v=20261115-nofonts">
 <link rel="stylesheet" href="/site.css?v=20261125-contact-dm">
-<link rel="stylesheet" href="/banner/banner.css?v=20261205-textstretch">
+<link rel="stylesheet" href="/banner/banner.css?v=20261205-goals5k">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="en_US">
 <meta property="og:site_name" content="Willem Vroom">
@@ -36,7 +36,7 @@
 <section class="mx-auto grid max-w-6xl gap-12 px-5 pt-16 pb-8 sm:px-8 sm:pt-24 lg:grid-cols-12 lg:gap-8 lg:pt-28">
 <div class="lg:col-span-8">
 <h1 class="rise max-w-xl font-display text-2xl leading-snug text-fg">X Banner <span class="dot ai-glow">Marketing</span>.</h1>
-<p class="rise rise-4 mt-5 max-w-xl text-base text-muted">Your X banner is free ad space, and most people leave it empty. Turn yours into micro marketing: show your follower count, a short bio, a mission, a quote, a list or a post, who you are and a hook. Make it here, download a 1500×500 PNG and upload it to X. Everything runs in your browser.</p>
+<p class="rise rise-4 mt-5 max-w-xl text-base text-muted">Your X banner is free ad space, and most people leave it empty. Turn yours into micro marketing: show your follower count, a short bio, a mission, a quote, a list, your goals or a post, who you are and a hook. Make it here, download a 1500×500 PNG and upload it to X. Everything runs in your browser.</p>
 </div>
 </section>
 
@@ -80,6 +80,8 @@
 <label for="bn-mode-quote">Quote</label>
 <input type="radio" name="mode" id="bn-mode-list" value="list">
 <label for="bn-mode-list">List</label>
+<input type="radio" name="mode" id="bn-mode-goals" value="goals">
+<label for="bn-mode-goals">Goals</label>
 <input type="radio" name="mode" id="bn-mode-post" value="post">
 <label for="bn-mode-post">Post</label>
 </div>
@@ -126,6 +128,33 @@
 <div class="bn-field"><label for="bn-list-4">Item 4</label><input type="text" id="bn-list-4" name="list-4" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Breathing app"></div>
 </div>
 <p class="bn-hint" id="bn-list-items-h">Up to four items, about 40 characters each. Empty items are skipped.</p>
+</div>
+</fieldset>
+<fieldset class="bn-card" id="bn-goals" hidden>
+<legend>Your goals</legend>
+<div class="bn-grid">
+<div class="bn-field">
+<label for="bn-goals-title">Goals title</label>
+<input type="text" id="bn-goals-title" name="goals-title" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="bn-goals-title-h" placeholder="My 2027 goals">
+<p class="bn-hint" id="bn-goals-title-h">A short heading above the goals, up to 40 characters. Leave empty to hide it.</p>
+</div>
+<p class="bn-hint" id="bn-goals-items-h">Up to four goals, about 40 characters each. Empty goals are skipped. Type a number from 1 to 100 to show a progress bar. Leave it empty or 0 to hide the bar.</p>
+<div class="bn-goal-row">
+<div class="bn-field"><label for="bn-goal-1">Goal 1</label><input type="text" id="bn-goal-1" name="goal-1" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="bn-goals-items-h" placeholder="Grow to 5,000 followers"></div>
+<div class="bn-field"><label for="bn-goal-1-p">Progress %</label><input type="number" id="bn-goal-1-p" name="goal-1-p" min="0" max="100" step="1" inputmode="numeric" placeholder="0" aria-describedby="bn-goals-items-h"></div>
+</div>
+<div class="bn-goal-row">
+<div class="bn-field"><label for="bn-goal-2">Goal 2</label><input type="text" id="bn-goal-2" name="goal-2" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Ship one AI tool a month"></div>
+<div class="bn-field"><label for="bn-goal-2-p">Progress %</label><input type="number" id="bn-goal-2-p" name="goal-2-p" min="0" max="100" step="1" inputmode="numeric" placeholder="0"></div>
+</div>
+<div class="bn-goal-row">
+<div class="bn-field"><label for="bn-goal-3">Goal 3</label><input type="text" id="bn-goal-3" name="goal-3" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Move to Croatia"></div>
+<div class="bn-field"><label for="bn-goal-3-p">Progress %</label><input type="number" id="bn-goal-3-p" name="goal-3-p" min="0" max="100" step="1" inputmode="numeric" placeholder="0"></div>
+</div>
+<div class="bn-goal-row">
+<div class="bn-field"><label for="bn-goal-4">Goal 4</label><input type="text" id="bn-goal-4" name="goal-4" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Daily breathing practice"></div>
+<div class="bn-field"><label for="bn-goal-4-p">Progress %</label><input type="number" id="bn-goal-4-p" name="goal-4-p" min="0" max="100" step="1" inputmode="numeric" placeholder="0"></div>
+</div>
 </div>
 </fieldset>
 <fieldset class="bn-card" id="bn-post-fields" hidden>
@@ -304,7 +333,7 @@
 <h2 id="howto-t" class="section-title">How to use it</h2>
 <article class="bn-card">
 <ol class="bn-steps" style="margin-top:0">
-<li><strong>Pick a banner type.</strong> Followers shows your count and what changed today. Bio, Mission or Quote make a short statement the main thing. List shows a short title and a few items. Post places a screenshot of a post on the banner. You can still add a hook, a who-I-am line and a tagline.</li>
+<li><strong>Pick a banner type.</strong> Followers shows your count and what changed today. Bio, Mission or Quote make a short statement the main thing. List shows a short title and a few items. Goals shows a title and up to four goals, with an optional progress bar. Post places a screenshot of a post on the banner. You can still add a hook, a who-I-am line and a tagline.</li>
 <li><strong>Pick a colour and a black or white background</strong>, add an optional handle, website or photo, and hide anything you do not need. In Post you can also add a background photo behind the screenshot, and change its width and height (keep proportions, or stretch it). Drag the label, the photo, the speech bubble, the post or the main text, or change the bubble size and the text size if you like.</li>
 <li><strong>Check the safe zone</strong> so nothing sits under your profile picture or gets cropped.</li>
 <li><strong>Download the PNG.</strong> It is exactly 1500×500 pixels.</li>
@@ -344,6 +373,6 @@
 </footer>
 </div>
 <script src="/site.js?v=20261020-n2"></script>
-<script src="/banner/app.js?v=20261205-textstretch" defer></script>
+<script src="/banner/app.js?v=20261205-goals5k" defer></script>
 </body>
 </html>

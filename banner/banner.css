@@ -28,8 +28,10 @@
 .bn-field{display:flex;flex-direction:column;gap:6px;min-width:0}
 .bn-field[hidden]{display:none}
 .bn-field label{font-size:.875rem;font-weight:600;color:var(--color-fg)}
-.bn-field input[type=text]{width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--color-line);border-radius:10px;background:var(--color-bg);color:var(--color-fg);font:inherit;font-size:1rem}
-html.dark .bn-field input[type=text]{background:#0b0b0b}
+.bn-field input[type=text],.bn-field input[type=number]{width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--color-line);border-radius:10px;background:var(--color-bg);color:var(--color-fg);font:inherit;font-size:1rem}
+html.dark .bn-field input[type=text],html.dark .bn-field input[type=number]{background:#0b0b0b}
+.bn-goal-row{display:grid;gap:14px}
+@media(min-width:560px){.bn-goal-row{grid-template-columns:minmax(0,1fr) 7.25rem;align-items:start}}
 .bn-card[hidden],.bn-followers-only[hidden]{display:none}
 .bn-field textarea{width:100%;min-height:88px;padding:10px 12px;border:1px solid var(--color-line);border-radius:10px;background:var(--color-bg);color:var(--color-fg);font:inherit;font-size:1rem;line-height:1.4;resize:vertical}
 html.dark .bn-field textarea{background:#0b0b0b}
