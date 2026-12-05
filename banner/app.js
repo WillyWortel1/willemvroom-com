@@ -20,7 +20,8 @@
     mode: "followers", headline: "", kicker: "", attribution: "",
     listTitle: "", listItems: ["", "", "", ""]
   };
-  const POST_SIZE_MIN = 280, POST_SIZE_MAX = 900, POST_SIZE_DEFAULT = 560;
+  const POST_W_MIN = 280, POST_W_MAX = 900, POST_W_DEFAULT = 560;
+  const POST_H_MIN = 140, POST_H_MAX = 360, POST_H_DEFAULT = 360;
   const MODE_EXAMPLES = {
     followers: EXAMPLE,
     bio: {
@@ -68,6 +69,7 @@
   const photoHandle = $("bn-photo-handle");
   const hookHandle = $("bn-hook-handle");
   const postHandle = $("bn-post-handle");
+  const textHandle = $("bn-text-handle");
   const hasLetterSpacing = "letterSpacing" in ctx;
   let photo = null;
   let postShot = null;
@@ -80,6 +82,7 @@
   let photoPos = null;
   let hookPos = null;
   let postPos = null;
+  let textPos = null;
   let lastLayout = { content: null, photo: null, taglineBottom: null, contentLeft: 472, post: null };
   let syncingSliders = false;
   let announceTimer = 0;
@@ -209,20 +212,23 @@
     return t ? "\u2014 " + t : "";
   }
 
-  function fitList(title, items, maxW, maxH) {
+  function fitList(title, items, maxW, maxH, ts) {
     title = String(title || "").trim();
     items = (items || []).map((t) => String(t || "").trim()).filter(Boolean).slice(0, 4);
     if (!title && !items.length) return null;
     maxH = Math.max(80, maxH || 280);
+    ts = ts == null ? 1 : ts;
+    const titleMin = Math.max(14, Math.round(22 * ts));
+    const itemMin = Math.max(12, Math.round(18 * ts));
 
     function layout(titleMax, itemMax) {
       const markerR = Math.max(4, Math.round(itemMax * 0.2));
       const markerGap = Math.max(10, Math.round(itemMax * 0.42));
       const textW = Math.max(80, maxW - markerR * 2 - markerGap);
-      const titleFit = title ? fitHeadline(title, maxW, 2, titleMax, 22, 700) : null;
+      const titleFit = title ? fitHeadline(title, maxW, 2, titleMax, titleMin, 700) : null;
       const rows = [];
       for (const t of items) {
-        const fit = fitHeadline(t, textW, 2, itemMax, 18, 600);
+        const fit = fitHeadline(t, textW, 2, itemMax, itemMin, 600);
         if (fit) rows.push(fit);
       }
       const gapTitle = titleFit && rows.length ? 16 : 0;
@@ -233,22 +239,35 @@
       return { title: titleFit, rows, markerR, markerGap, gapTitle, gapItem, height };
     }
 
-    for (let titleMax = 52; titleMax >= 24; titleMax -= 2) {
-      for (let itemMax = 38; itemMax >= 20; itemMax -= 2) {
+    for (let titleMax = Math.round(52 * ts); titleMax >= Math.max(titleMin, Math.round(24 * ts)); titleMax -= 2) {
+      for (let itemMax = Math.round(38 * ts); itemMax >= Math.max(itemMin, Math.round(20 * ts)); itemMax -= 2) {
         const L = layout(titleMax, itemMax);
         if (L.height <= maxH) return L;
       }
     }
-    return layout(24, 20);
+    return layout(Math.max(titleMin, Math.round(24 * ts)), Math.max(itemMin, Math.round(20 * ts)));
   }
 
-  function gapBefore(prev) {
-    if (prev === "kicker") return 12;
-    if (prev === "headline") return 20;
-    if (prev === "attr") return 24;
-    if (prev === "list") return 24;
-    if (prev === "row") return 38;
-    return 24;
+  function gapBefore(prev, ts) {
+    let g = 24;
+    if (prev === "kicker") g = 12;
+    else if (prev === "headline") g = 20;
+    else if (prev === "attr") g = 24;
+    else if (prev === "list") g = 24;
+    else if (prev === "row") g = 38;
+    const scale = ts == null ? 1 : ts;
+    return Math.max(4, Math.round(g * scale));
+  }
+
+  function textScale() {
+    const el = $("bn-text-size");
+    return Math.max(0.7, Math.min(1.5, (Number(el && el.value) || 100) / 100));
+  }
+
+  function clampTextPos(x, y, w, h) {
+    const minX = SAFE.left, maxX = Math.max(SAFE.left, SAFE.right - w);
+    const minY = SAFE.top, maxY = Math.max(SAFE.top, SAFE.bottom - h);
+    return { x: Math.max(minX, Math.min(x, maxX)), y: Math.max(minY, Math.min(y, maxY)) };
   }
 
   const MODE_COPY = {
@@ -653,18 +672,63 @@
   }
 
   function postWantWidth() {
-    const el = $("bn-post-size");
-    return Math.max(POST_SIZE_MIN, Math.min(POST_SIZE_MAX, Number(el && el.value) || POST_SIZE_DEFAULT));
+    const el = $("bn-post-w");
+    return Math.max(POST_W_MIN, Math.min(POST_W_MAX, Number(el && el.value) || POST_W_DEFAULT));
   }
 
-  function postShotSize(img, wantW, maxW, maxH) {
-    const iw = img.width || img.naturalWidth || 1;
-    const ih = img.height || img.naturalHeight || 1;
-    const aspect = ih / iw;
-    let w = wantW;
-    let h = w * aspect;
-    if (h > maxH) { h = maxH; w = h / aspect; }
-    if (w > maxW) { w = maxW; h = w * aspect; }
+  function postWantHeight() {
+    const el = $("bn-post-height");
+    return Math.max(POST_H_MIN, Math.min(POST_H_MAX, Number(el && el.value) || POST_H_DEFAULT));
+  }
+
+  function postKeepRatio() {
+    const el = $("bn-post-lock");
+    return el ? el.checked : true;
+  }
+
+  function postAspect(img) {
+    const iw = (img && (img.width || img.naturalWidth)) || 1;
+    const ih = (img && (img.height || img.naturalHeight)) || 1;
+    return ih / iw;
+  }
+
+  function applyLockedSize(driver) {
+    const wEl = $("bn-post-w"), hEl = $("bn-post-height");
+    if (!wEl || !hEl) return;
+    const img = activePostShot();
+    const aspect = postAspect(img);
+    let w, h;
+    if (driver === "h") {
+      h = Number(hEl.value) || POST_H_DEFAULT;
+      w = h / aspect;
+    } else {
+      w = Number(wEl.value) || POST_W_DEFAULT;
+      h = w * aspect;
+    }
+    if (h > POST_H_MAX) { h = POST_H_MAX; w = h / aspect; }
+    if (w > POST_W_MAX) { w = POST_W_MAX; h = w * aspect; }
+    if (w < POST_W_MIN) { w = POST_W_MIN; h = w * aspect; }
+    if (h < POST_H_MIN) { h = POST_H_MIN; w = h / aspect; }
+    if (h > POST_H_MAX) { h = POST_H_MAX; w = h / aspect; }
+    if (w > POST_W_MAX) { w = POST_W_MAX; h = w * aspect; }
+    syncingSliders = true;
+    wEl.value = String(Math.round(w));
+    hEl.value = String(Math.round(h));
+    syncingSliders = false;
+  }
+
+  function postShotSize(img, maxW, maxH) {
+    let w = postWantWidth();
+    let h = postWantHeight();
+    if (postKeepRatio()) {
+      const aspect = postAspect(img);
+      h = w * aspect;
+      if (h > maxH) { h = maxH; w = h / aspect; }
+      if (w > maxW) { w = maxW; h = w * aspect; }
+    } else {
+      if (w > maxW) w = maxW;
+      if (h > maxH) h = maxH;
+    }
     return { w: Math.max(80, w), h: Math.max(80, h) };
   }
 
@@ -678,7 +742,7 @@
     const right = textRight(pBox, 472);
     const maxW = Math.max(80, Math.min(SAFE.right - SAFE.left, right - 472));
     const maxH = Math.max(80, (reservedBottom || SAFE.bottom) - SAFE.top);
-    const { w, h } = postShotSize(img, postWantWidth(), maxW, maxH);
+    const { w, h } = postShotSize(img, maxW, maxH);
     const left = 472;
     const availBottom = reservedBottom || SAFE.bottom;
     const top = SAFE.top + Math.max(0, (availBottom - SAFE.top - h) / 2);
@@ -688,7 +752,7 @@
   function layoutPostShot(img, pBox, reservedBottom) {
     const maxW = SAFE.right - SAFE.left;
     const maxH = SAFE.bottom - SAFE.top;
-    const { w, h } = postShotSize(img, postWantWidth(), maxW, maxH);
+    const { w, h } = postShotSize(img, maxW, maxH);
     if (!postPos) return defaultPostBox(img, pBox, reservedBottom);
     const p = clampPostPos(postPos.x, postPos.y, w, h);
     postPos = p;
@@ -802,10 +866,11 @@
     ctx.restore();
   }
 
-  function rowMaxW(top, bottom, corner, base) {
+  function rowMaxW(top, bottom, corner, base, originX) {
     if (!corner) return base;
     if (bottom < corner.top - 12 || top > corner.bottom + 12) return base;
-    return Math.max(80, corner.left - 28 - 472);
+    const left = originX == null ? 472 : originX;
+    return Math.max(80, corner.left - 28 - left);
   }
 
   function overlaps(a, b, gap) {
@@ -1022,6 +1087,59 @@
     postHandle.setAttribute("aria-label", "Move the post. Drag, or use arrow keys.");
   }
 
+  function syncTextSliders(box) {
+    const x = $("bn-text-x"), y = $("bn-text-y");
+    if (!x || !y) return;
+    syncingSliders = true;
+    if (!box) {
+      x.disabled = true; y.disabled = true;
+      syncingSliders = false;
+      return;
+    }
+    x.disabled = false; y.disabled = false;
+    const w = Math.max(40, box.right - box.left);
+    const h = Math.max(20, box.bottom - box.top);
+    const maxX = Math.max(SAFE.left, SAFE.right - w);
+    const maxY = Math.max(SAFE.top, SAFE.bottom - h);
+    x.min = String(SAFE.left); x.max = String(maxX);
+    y.min = String(SAFE.top); y.max = String(maxY);
+    x.value = String(Math.round(box.left));
+    y.value = String(Math.round(box.top));
+    syncingSliders = false;
+  }
+
+  function syncTextHandle(box) {
+    if (!textHandle) return;
+    if (!box) { textHandle.hidden = true; return; }
+    textHandle.hidden = false;
+    const cw = preview.clientWidth, ch = preview.clientHeight;
+    const scaleX = cw / W, scaleY = ch / H;
+    const cssW = Math.max(44, (box.right - box.left) * scaleX);
+    const cssH = Math.max(44, (box.bottom - box.top) * scaleY);
+    const cx = ((box.left + box.right) / 2) * scaleX;
+    const cy = ((box.top + box.bottom) / 2) * scaleY;
+    let left = cx - cssW / 2, top = cy - cssH / 2;
+    left = Math.max(0, Math.min(left, cw - cssW));
+    top = Math.max(0, Math.min(top, ch - cssH));
+    textHandle.style.left = left + "px";
+    textHandle.style.top = top + "px";
+    textHandle.style.width = cssW + "px";
+    textHandle.style.height = cssH + "px";
+    textHandle.setAttribute("aria-label", "Move the main text. Drag, or use arrow keys.");
+  }
+
+  function setTextWarn(hookHit, photoHit, postHit) {
+    const el = $("bn-text-warn");
+    if (!el) return;
+    const hits = [];
+    if (hookHit) hits.push("the hook");
+    if (photoHit) hits.push("the photo");
+    if (postHit) hits.push("the post");
+    const msg = hits.length ? "This overlaps " + (hits.length === 1 ? hits[0] : hits.slice(0, -1).join(", ") + " and " + hits[hits.length - 1]) + "." : "";
+    el.textContent = msg;
+    el.hidden = !msg;
+  }
+
   function setPostWarn(textHit, hookHit, photoHit) {
     const el = $("bn-post-warn");
     if (!el) return;
@@ -1062,9 +1180,11 @@
     photoPos = null;
     hookPos = null;
     postPos = null;
+    textPos = null;
     $("bn-photo-size").value = "200";
     $("bn-hook-size").value = "100";
-    $("bn-post-size").value = String(POST_SIZE_DEFAULT);
+    $("bn-text-size").value = "100";
+    resetPostSize();
     $("bn-post-bg-x").value = "50";
     $("bn-post-bg-y").value = "50";
     form.elements.background.value = "black";
@@ -1112,7 +1232,8 @@
     const pBox = photo ? layoutPhoto(want) : null;
 
     const X0 = 472, RIGHT = textRight(pBox, X0), MAXW = Math.max(200, RIGHT - X0);
-    let numSize = 180, numW = 0, numAsc = 0, sc = 1, sideW = 0;
+    const ts = textScale();
+    let numSize = Math.round(180 * ts), numW = 0, numAsc = 0, sc = ts, sideW = 0;
     const measureSide = (k) => {
       let w = 0;
       if (hasNum) { font(600, 48 * k); w = Math.max(w, width("followers")); }
@@ -1120,7 +1241,7 @@
       return w;
     };
     if (hasNum) {
-      for (numSize = 180; numSize >= 56; numSize -= 4) {
+      for (numSize = Math.round(180 * ts); numSize >= Math.max(24, Math.round(56 * ts)); numSize -= 4) {
         font(900, numSize);
         if (hasLetterSpacing) ctx.letterSpacing = (-numSize * 0.03) + "px";
         numW = width(followers);
@@ -1131,22 +1252,23 @@
         if (numW + (sideW ? 46 * sc + sideW : 0) <= MAXW) break;
       }
     } else if (hasPill) {
-      sc = 1; sideW = measureSide(1);
+      sc = ts; sideW = measureSide(sc);
     }
 
     const weight = s.mode === "mission" ? 800 : 700;
-    const maxHead = s.mode === "mission" ? 80 : (s.mode === "quote" ? 76 : 72);
+    const maxHead = (s.mode === "mission" ? 80 : (s.mode === "quote" ? 76 : 72)) * ts;
+    const minHead = Math.max(16, Math.round(28 * ts));
     let quoteSize = 0, quoteW = 0, quotePadTop = 0;
     let statement = null;
     let listBlock = null;
     if (hasList) {
       let reserved = 0;
-      if (hasWho) reserved += 26;
-      if (hasTag) reserved += 16;
-      if (hasWho && hasTag) reserved += 24;
-      if (hasWho || hasTag) reserved += 24;
+      if (hasWho) reserved += Math.round(26 * ts);
+      if (hasTag) reserved += Math.round(16 * ts);
+      if (hasWho && hasTag) reserved += gapBefore("who", ts);
+      if (hasWho || hasTag) reserved += gapBefore("list", ts);
       const avail = Math.max(80, (SAFE.bottom - 86) - reserved);
-      listBlock = fitList(listTitle, listEntries, MAXW, avail);
+      listBlock = fitList(listTitle, listEntries, MAXW, avail, ts);
     }
     if (hasHeadline) {
       let textW = MAXW;
@@ -1157,7 +1279,7 @@
         font(600, Math.round(maxHead * 1.15));
         textW = Math.max(160, MAXW - quoteW - width("\u201D") - 12);
       }
-      statement = fitHeadline(s.headline, textW, 3, maxHead, 28, weight);
+      statement = fitHeadline(s.headline, textW, 3, maxHead, minHead, weight);
       if (s.mode === "quote" && statement) {
         quoteSize = Math.round(statement.size * 1.75);
         const closeSize = Math.round(statement.size * 1.15);
@@ -1165,7 +1287,7 @@
         quoteW = width("\u201C") * 0.7;
         font(600, closeSize);
         const closeReserve = width("\u201D") + 12;
-        const refit = fitHeadline(s.headline, Math.max(160, MAXW - quoteW - closeReserve), 3, maxHead, 28, weight);
+        const refit = fitHeadline(s.headline, Math.max(160, MAXW - quoteW - closeReserve), 3, maxHead, minHead, weight);
         if (refit) statement = refit;
         quotePadTop = Math.max(0, quoteSize * 0.22);
         statement.height += quotePadTop;
@@ -1176,8 +1298,8 @@
       }
     }
 
-    const row1H = hasNum ? numAsc : (hasPill ? 56 : 0);
-    const whoH = 26, tagH = 16, kickerH = 22, attrH = 24;
+    const row1H = hasNum ? numAsc : (hasPill ? Math.round(56 * ts) : 0);
+    const whoH = Math.round(26 * ts), tagH = Math.round(16 * ts), kickerH = Math.round(22 * ts), attrH = Math.round(24 * ts);
     const items = [];
     if (isFollowers) {
       if (row1H) items.push(["row", row1H]);
@@ -1191,10 +1313,50 @@
     if (hasWho) items.push(["who", whoH]);
     if (hasTag) items.push(["tag", tagH]);
     let total = 0;
-    items.forEach(([k, h], i) => { total += h; if (i) total += gapBefore(items[i - 1][0]); });
+    items.forEach(([k, h], i) => { total += h; if (i) total += gapBefore(items[i - 1][0], ts); });
     let top = Math.min(Math.max(295 - total / 2, 86), 430 - total);
     if (isPost && items.length) top = SAFE.bottom - total;
     const blockTop = top;
+    let textWEst = 80;
+    if (hasNum) textWEst = Math.max(textWEst, numW + (sideW ? 46 * sc + sideW : 0));
+    else if (hasPill) textWEst = Math.max(textWEst, sideW);
+    if (hasKicker) { font(600, Math.round(20 * ts)); textWEst = Math.max(textWEst, width(s.kicker)); }
+    if (statement) {
+      let extra = statement.quoteW || 0;
+      if (s.mode === "quote") {
+        font(600, statement.closeSize || statement.size);
+        extra += width("\u201D") + 12;
+      }
+      textWEst = Math.max(textWEst, extra + statement.width);
+    }
+    if (hasAttr) { font(500, Math.round(22 * ts)); textWEst = Math.max(textWEst, width(attrText)); }
+    if (listBlock) {
+      if (listBlock.title) textWEst = Math.max(textWEst, listBlock.title.width);
+      (listBlock.rows || []).forEach((row) => {
+        textWEst = Math.max(textWEst, listBlock.markerR * 2 + listBlock.markerGap + row.width);
+      });
+    }
+    if (hasWho) {
+      let size = Math.round(29 * ts), parts = parseBold(s.who), tw = 0;
+      const measure = () => { tw = 0; parts.forEach((p) => { font(p.b ? 700 : 400, size); tw += width(p.t); }); return tw; };
+      while (measure() > MAXW && size > Math.max(12, Math.round(16 * ts))) size -= 1;
+      textWEst = Math.max(textWEst, tw);
+    }
+    if (hasTag) {
+      const tagText = s.tagline.toUpperCase();
+      let size = Math.round(22 * ts), sp = 2.6;
+      font(600, size);
+      while (spaced(tagText, sp) > MAXW && size > Math.max(10, Math.round(12 * ts))) { size -= 1; font(600, size); sp = Math.max(1, sp - 0.1); }
+      textWEst = Math.max(textWEst, spaced(tagText, sp));
+    }
+    textWEst = Math.max(80, Math.min(MAXW, Math.ceil(textWEst)));
+    let ox = X0, oy = blockTop;
+    if (items.length && textPos) {
+      const p = clampTextPos(textPos.x, textPos.y, textWEst, total);
+      textPos = p;
+      ox = p.x;
+      oy = p.y;
+    }
     const postImg = isPost ? activePostShot() : null;
     const postReserved = isPost && items.length ? blockTop - 16 : SAFE.bottom;
     const postBox = postImg ? layoutPostShot(postImg, pBox, postReserved) : null;
@@ -1202,9 +1364,9 @@
     if (hasPostBg) ink = inkFor("black", th);
 
     const preLayout = {
-      contentLeft: X0,
-      taglineBottom: items.length ? blockTop + total : 360,
-      content: items.length ? { left: X0, top: blockTop, right: X0 + MAXW, bottom: blockTop + total } : null,
+      contentLeft: ox,
+      taglineBottom: items.length ? oy + total : 360,
+      content: items.length ? { left: ox, top: oy, right: ox + textWEst, bottom: oy + total } : null,
       photo: pBox
     };
     const corner = placeCorner(metrics, preLayout);
@@ -1217,27 +1379,27 @@
     ctx.textBaseline = "alphabetic";
 
     let rowCenter = null;
-    let y = blockTop;
-    const contentRect = items.length ? { left: X0, top: blockTop, right: X0, bottom: blockTop } : null;
+    let y = oy;
+    const contentRect = items.length ? { left: ox, top: oy, right: ox, bottom: oy } : null;
     items.forEach(([k, h], i) => {
-      if (i) y += gapBefore(items[i - 1][0]);
+      if (i) y += gapBefore(items[i - 1][0], ts);
       const top_ = y, bottom = y + h;
       if (k === "kicker") {
-        font(600, 20);
+        font(600, Math.round(20 * ts));
         ctx.save();
         ctx.fillStyle = ink.corner;
         ctx.textAlign = "left";
         ctx.textBaseline = "alphabetic";
         const km = ctx.measureText(s.kicker);
         const base = top_ + (km.actualBoundingBoxAscent || 16);
-        ctx.fillText(s.kicker, X0, base);
+        ctx.fillText(s.kicker, ox, base);
         ctx.restore();
-        contentRect.right = Math.max(contentRect.right, X0 + width(s.kicker));
+        contentRect.right = Math.max(contentRect.right, ox + width(s.kicker));
         contentRect.bottom = Math.max(contentRect.bottom, bottom);
         if (rowCenter === null) rowCenter = top_ + h / 2;
       } else if (k === "headline") {
         const headTop = top_ + (statement.quotePadTop || 0);
-        const textX = X0 + (s.mode === "quote" ? (statement.quoteW || 0) : 0);
+        const textX = ox + (s.mode === "quote" ? (statement.quoteW || 0) : 0);
         if (s.mode === "quote") {
           ctx.save();
           font(600, statement.quoteSize);
@@ -1247,7 +1409,7 @@
           ctx.shadowColor = "rgba(" + th.glow + ",.45)";
           ctx.shadowBlur = 18;
           const openBase = headTop + statement.ascent + statement.size * 0.1;
-          ctx.fillText("\u201C", X0, openBase);
+          ctx.fillText("\u201C", ox, openBase);
           ctx.restore();
         }
         ctx.save();
@@ -1290,15 +1452,15 @@
           ctx.shadowColor = "rgba(" + th.glow + ",.35)";
           ctx.shadowBlur = 16;
           listBlock.title.lines.forEach((line, li) => {
-            ctx.fillText(line, X0, ly + listBlock.title.ascent + li * listBlock.title.lh);
+            ctx.fillText(line, ox, ly + listBlock.title.ascent + li * listBlock.title.lh);
           });
           ctx.restore();
-          contentRect.right = Math.max(contentRect.right, X0 + listBlock.title.width);
+          contentRect.right = Math.max(contentRect.right, ox + listBlock.title.width);
           ly += listBlock.title.height + listBlock.gapTitle;
         }
         listBlock.rows.forEach((row, ri) => {
           if (ri) ly += listBlock.gapItem;
-          const cx = X0 + listBlock.markerR;
+          const cx = ox + listBlock.markerR;
           const cy = ly + Math.max(listBlock.markerR, row.ascent - row.size * 0.32);
           ctx.save();
           ctx.fillStyle = ink.corner;
@@ -1308,7 +1470,7 @@
           ctx.arc(cx, cy, listBlock.markerR, 0, Math.PI * 2);
           ctx.fill();
           ctx.restore();
-          const textX = X0 + listBlock.markerR * 2 + listBlock.markerGap;
+          const textX = ox + listBlock.markerR * 2 + listBlock.markerGap;
           ctx.save();
           font(row.weight, row.size);
           ctx.fillStyle = ink.number;
@@ -1324,15 +1486,15 @@
         contentRect.bottom = Math.max(contentRect.bottom, bottom);
         if (rowCenter === null) rowCenter = top_ + h / 2;
       } else if (k === "attr") {
-        font(500, 22);
+        font(500, Math.round(22 * ts));
         ctx.save();
         ctx.fillStyle = ink.tagline;
         ctx.textAlign = "left";
         ctx.textBaseline = "alphabetic";
         const am = ctx.measureText(attrText);
-        ctx.fillText(attrText, X0, top_ + (am.actualBoundingBoxAscent || 18));
+        ctx.fillText(attrText, ox, top_ + (am.actualBoundingBoxAscent || 18));
         ctx.restore();
-        contentRect.right = Math.max(contentRect.right, X0 + width(attrText));
+        contentRect.right = Math.max(contentRect.right, ox + width(attrText));
         contentRect.bottom = Math.max(contentRect.bottom, bottom);
       } else if (k === "row") {
         rowCenter = top_ + h / 2;
@@ -1342,9 +1504,9 @@
           if (hasLetterSpacing) ctx.letterSpacing = (-numSize * 0.03) + "px";
           ctx.fillStyle = ink.number; ctx.textAlign = "left";
           ctx.shadowColor = "rgba(" + th.glow + ",.55)"; ctx.shadowBlur = 36;
-          ctx.fillText(followers, X0, bottom);
+          ctx.fillText(followers, ox, bottom);
           ctx.restore();
-          const sx = X0 + numW + 46 * sc;
+          const sx = ox + numW + 46 * sc;
           ctx.save();
           font(600, 48 * sc); ctx.fillStyle = ink.followers; ctx.textAlign = "left";
           let labelBase = bottom;
@@ -1361,16 +1523,16 @@
           ctx.restore();
           contentRect.right = Math.max(contentRect.right, rowRight);
         } else {
-          const pw = drawPill(th, pillText, isNegative(change), X0, top_, 1, ink);
-          contentRect.right = Math.max(contentRect.right, X0 + pw);
+          const pw = drawPill(th, pillText, isNegative(change), ox, top_, sc, ink);
+          contentRect.right = Math.max(contentRect.right, ox + pw);
         }
         contentRect.bottom = Math.max(contentRect.bottom, bottom);
       } else if (k === "who") {
-        let size = 29, parts = parseBold(s.who), total_ = 0;
+        let size = Math.round(29 * ts), parts = parseBold(s.who), total_ = 0;
         const measure = () => { total_ = 0; parts.forEach((p) => { font(p.b ? 700 : 400, size); total_ += width(p.t); }); return total_; };
-        const whoMax = rowMaxW(top_, bottom, corner, MAXW);
-        while (measure() > whoMax && size > 16) size -= 1;
-        let x = X0;
+        const whoMax = rowMaxW(top_, bottom, corner, MAXW, ox);
+        while (measure() > whoMax && size > Math.max(12, Math.round(16 * ts))) size -= 1;
+        let x = ox;
         ctx.save(); ctx.textAlign = "left";
         parts.forEach((p) => {
           font(p.b ? 700 : 400, size);
@@ -1382,21 +1544,21 @@
         contentRect.bottom = Math.max(contentRect.bottom, bottom);
       } else if (k === "tag") {
         const text = s.tagline.toUpperCase();
-        let size = 22, sp = 2.6;
+        let size = Math.round(22 * ts), sp = 2.6;
         font(600, size);
-        const tagMax = rowMaxW(top_, bottom, corner, MAXW);
-        while (spaced(text, sp) > tagMax && size > 12) { size -= 1; font(600, size); sp = Math.max(1, sp - 0.1); }
+        const tagMax = rowMaxW(top_, bottom, corner, MAXW, ox);
+        while (spaced(text, sp) > tagMax && size > Math.max(10, Math.round(12 * ts))) { size -= 1; font(600, size); sp = Math.max(1, sp - 0.1); }
         ctx.save(); ctx.fillStyle = ink.tagline; ctx.textAlign = "left";
-        drawSpaced(text, X0, bottom, sp);
+        drawSpaced(text, ox, bottom, sp);
         ctx.restore();
-        contentRect.right = Math.max(contentRect.right, X0 + spaced(text, sp));
+        contentRect.right = Math.max(contentRect.right, ox + spaced(text, sp));
         contentRect.bottom = Math.max(contentRect.bottom, bottom);
       }
       y += h;
     });
 
     if (hasHook) {
-      const center = rowCenter !== null ? rowCenter : (items.length ? blockTop + total / 2 : (postBox ? (postBox.top + postBox.bottom) / 2 : 250));
+      const center = rowCenter !== null ? rowCenter : (items.length ? oy + total / 2 : (postBox ? (postBox.top + postBox.bottom) / 2 : 250));
       const placed = placeHook(s.hook, s.hookScale, X0, center);
       drawBubble(th, placed.hook, placed.cx, placed.cy);
       lastLayout.hook = placed.box;
@@ -1412,7 +1574,7 @@
     lastLayout.photo = pBox;
     lastLayout.post = postBox;
     lastLayout.taglineBottom = contentRect ? contentRect.bottom : 360;
-    lastLayout.contentLeft = X0;
+    lastLayout.contentLeft = ox;
     lastLayout.corner = corner;
 
     const warnContent = unionRect(contentRect, postBox);
@@ -1428,6 +1590,9 @@
     setPostWarn(overlaps(postBox, contentRect), overlaps(postBox, lastLayout.hook), overlaps(postBox, pBox));
     syncPostSliders(postBox);
     syncPostHandle(postBox);
+    setTextWarn(overlaps(contentRect, lastLayout.hook), overlaps(contentRect, pBox), overlaps(contentRect, postBox));
+    syncTextSliders(contentRect);
+    syncTextHandle(contentRect);
 
     const bits = [];
     if (hasKicker) bits.push(s.kicker);
@@ -1444,6 +1609,8 @@
     if (hasHook) bits.push("hook: " + s.hook);
     if (corner) bits.push(corner.text);
     if (pBox) bits.push(photoPos ? "photo" : "photo on the right");
+    if (ts !== 1) bits.push("text size " + Math.round(ts * 100) + " percent");
+    if (textPos) bits.push("moved text");
     if (postBox) bits.push(postShot ? "post screenshot" : "example post");
     if (hasPostBg) bits.push("background photo");
     if (s.background === "white" && !hasPostBg) bits.push("white background");
@@ -1474,6 +1641,13 @@
     if (t && (t.id === "bn-post-x" || t.id === "bn-post-y") && !syncingSliders) {
       postPos = { x: Number($("bn-post-x").value), y: Number($("bn-post-y").value) };
     }
+    if (t && (t.id === "bn-text-x" || t.id === "bn-text-y") && !syncingSliders) {
+      textPos = { x: Number($("bn-text-x").value), y: Number($("bn-text-y").value) };
+    }
+    if (t && (t.id === "bn-post-w" || t.id === "bn-post-height") && !syncingSliders && postKeepRatio()) {
+      applyLockedSize(t.id === "bn-post-height" ? "h" : "w");
+    }
+    if (t && t.id === "bn-post-lock" && t.checked) applyLockedSize("w");
     if (t && t.id === "bn-headline") updateHeadlineCount();
     schedule();
   });
@@ -1492,6 +1666,9 @@
     if (e.target && (e.target.id === "bn-post-x" || e.target.id === "bn-post-y")) {
       announceMove("Post moved.");
     }
+    if (e.target && (e.target.id === "bn-text-x" || e.target.id === "bn-text-y")) {
+      announceMove("Main text moved.");
+    }
   });
   form.addEventListener("submit", (e) => e.preventDefault());
 
@@ -1509,7 +1686,7 @@
     resetDefaults();
     render();
     announceMove("Label moved to bottom right.");
-    say("Reset to the default label, photo and speech bubble positions, bubble size and black background.");
+    say("Reset to the default label, photo, speech bubble and main text positions, bubble size, text size and black background.");
   });
 
   let drag = null;
@@ -1679,12 +1856,60 @@
     });
   }
 
+  if (textHandle) {
+    textHandle.addEventListener("pointerdown", (e) => {
+      if (e.button != null && e.button !== 0) return;
+      const box = lastLayout.content;
+      if (!box) return;
+      e.preventDefault();
+      textHandle.focus();
+      textHandle.classList.add("is-dragging");
+      const pt = canvasPointFromEvent(e);
+      drag = { kind: "text", pointerId: e.pointerId, dx: pt.x - box.left, dy: pt.y - box.top };
+      textHandle.setPointerCapture(e.pointerId);
+    });
+    textHandle.addEventListener("pointermove", (e) => {
+      if (!textHandle.hasPointerCapture(e.pointerId) || !drag || drag.kind !== "text") return;
+      e.preventDefault();
+      const box = lastLayout.content;
+      if (!box) return;
+      const pt = canvasPointFromEvent(e);
+      textPos = { x: pt.x - drag.dx, y: pt.y - drag.dy };
+      render();
+    });
+    const endTextDrag = () => {
+      if (drag && drag.kind === "text") {
+        textHandle.classList.remove("is-dragging");
+        drag = null;
+        if (lastLayout.content) announceMove("Main text moved.");
+      }
+    };
+    textHandle.addEventListener("pointerup", endTextDrag);
+    textHandle.addEventListener("pointercancel", endTextDrag);
+    textHandle.addEventListener("lostpointercapture", endTextDrag);
+    textHandle.addEventListener("keydown", (e) => {
+      const keys = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+      const dir = keys[e.key];
+      if (!dir || textHandle.hidden) return;
+      e.preventDefault();
+      const box = lastLayout.content;
+      if (!box) return;
+      const rect = canvas.getBoundingClientRect();
+      const scale = Math.min(rect.width / W, rect.height / H);
+      const step = (e.shiftKey ? 40 : 12) / Math.max(0.15, scale);
+      textPos = { x: box.left + dir[0] * step, y: box.top + dir[1] * step };
+      render();
+      announceMove("Main text moved.");
+    });
+  }
+
   if (typeof ResizeObserver === "function") {
     new ResizeObserver(() => {
       if (lastLayout.corner) syncLabelHandle(lastLayout.corner);
       if (lastLayout.photo) syncPhotoHandle(lastLayout.photo);
       if (lastLayout.hook) syncHookHandle(lastLayout.hook);
       if (lastLayout.post) syncPostHandle(lastLayout.post);
+      if (lastLayout.content) syncTextHandle(lastLayout.content);
     }).observe(preview);
   }
 
@@ -1802,9 +2027,16 @@
     $("bn-post-bg-name").textContent = has ? "Using “" + postBg.name + "” behind the post." : "";
   }
 
+  function resetPostSize() {
+    const lock = $("bn-post-lock");
+    if (lock) lock.checked = true;
+    $("bn-post-w").value = String(POST_W_DEFAULT);
+    applyLockedSize("w");
+  }
+
   function resetPostControls() {
     postPos = null;
-    $("bn-post-size").value = String(POST_SIZE_DEFAULT);
+    resetPostSize();
     $("bn-post-bg-x").value = "50";
     $("bn-post-bg-y").value = "50";
   }
@@ -1840,9 +2072,9 @@
   }
 
   function ensureExamplePost() {
-    if (postShot && postShot.bitmap) { syncPostShotUi(); return; }
+    if (postShot && postShot.bitmap) { syncPostShotUi(); if (postKeepRatio()) applyLockedSize("w"); return; }
     if (postExampleOff) { syncPostShotUi(); return; }
-    if (postExample) { syncPostShotUi(); render(); return; }
+    if (postExample) { syncPostShotUi(); if (postKeepRatio()) applyLockedSize("w"); render(); return; }
     if (postExampleLoading) return;
     postExampleLoading = true;
     const img = new Image();
@@ -1850,6 +2082,7 @@
       postExample = img;
       postExampleLoading = false;
       syncPostShotUi();
+      if (postKeepRatio()) applyLockedSize("w");
       render();
     };
     img.onerror = () => { postExampleLoading = false; };
@@ -1886,6 +2119,7 @@
     postExampleOff = false;
     postPos = null;
     syncPostShotUi();
+    if (postKeepRatio()) applyLockedSize("w");
     render();
     say("Screenshot added. It stays in your browser.");
   });
