@@ -30,6 +30,17 @@
   let queued = false;
   let sliderHist = false;
   let sayTimer = 0;
+  let isDemo = true;
+  let loadGen = 0;
+
+  const EXAMPLE_FILES = ["example.avif", "example.webp"];
+  const EXAMPLE_AREAS = [
+    { x: 134, y: 408, w: 932, h: 48, effect: "blur", strength: 12 },
+    { x: 134, y: 506, w: 932, h: 48, effect: "blur", strength: 50 },
+    { x: 134, y: 604, w: 932, h: 48, effect: "solid", solid: "black" },
+    { x: 134, y: 702, w: 932, h: 48, effect: "pixelate", block: 18 },
+    { x: 134, y: 800, w: 932, h: 48, effect: "solid", solid: "black" }
+  ];
 
   function say(msg) {
     status.textContent = "";
@@ -67,9 +78,12 @@
     $("bi-copy").disabled = !image;
     $("bi-share").disabled = !image;
     $("bi-remove").hidden = !image;
-    $("bi-open-more").hidden = !image;
-    empty.hidden = !!image;
-    preview.hidden = !image;
+    $("bi-open-more").hidden = !image || isDemo;
+    $("bi-show-example").hidden = isDemo;
+    $("bi-demo-bar").hidden = !isDemo;
+    empty.hidden = !!image || isDemo;
+    preview.hidden = !image && !isDemo;
+    preview.classList.toggle("is-reserve", isDemo);
   }
 
   function readFormInto(target) {
@@ -356,6 +370,7 @@
   function ariaForImage() {
     if (!image) return "No image yet.";
     const bits = [image.w + " by " + image.h + " pixels"];
+    if (isDemo) bits.unshift("Example screenshot with made-up data");
     if (!areas.length) bits.push("No boxes yet. Drag to draw a box.");
     else bits.push(areas.length + (areas.length === 1 ? " box" : " boxes") + ": " + areas.map((a) => {
       if (a.effect === "pixelate") return "pixelate";
@@ -612,6 +627,39 @@
     }
   }
 
+  function demoAreas() {
+    return EXAMPLE_AREAS.map((spec) => clampArea({
+      id: nextId++,
+      x: spec.x,
+      y: spec.y,
+      w: spec.w,
+      h: spec.h,
+      effect: spec.effect || "pixelate",
+      strength: spec.strength == null ? 50 : spec.strength,
+      block: spec.block == null ? 16 : spec.block,
+      solid: spec.solid || "black"
+    }));
+  }
+
+  function applyBitmap(bmp, opts) {
+    const w = bmp.width, h = bmp.height;
+    sourceCanvas.width = w;
+    sourceCanvas.height = h;
+    workCanvas.width = w;
+    workCanvas.height = h;
+    sourceCtx.drawImage(bmp, 0, 0);
+    closeBitmap(bmp);
+    image = { w, h };
+    isDemo = !!(opts && opts.demo);
+    fileName = isDemo ? "blur-it-example.png" : ((opts && opts.name) || "image.png").replace(/\.[^.]+$/, "") + "-blur.png";
+    areas = isDemo ? demoAreas() : [];
+    selectedId = null;
+    history = [];
+    drag = null;
+    syncForm();
+    render();
+  }
+
   async function loadFile(file) {
     if (!file) return;
     const type = (file.type || "").toLowerCase();
@@ -619,11 +667,16 @@
       say("Please choose an image file.");
       return;
     }
+    const gen = ++loadGen;
     let bmp;
     try {
       bmp = await bitmapFromFile(file);
     } catch (e) {
       say("Sorry, this image could not be opened. Try a PNG, JPG or WebP.");
+      return;
+    }
+    if (gen !== loadGen) {
+      closeBitmap(bmp);
       return;
     }
     const w = bmp.width, h = bmp.height;
@@ -632,21 +685,49 @@
       say("Sorry, this image could not be opened.");
       return;
     }
-    sourceCanvas.width = w;
-    sourceCanvas.height = h;
-    workCanvas.width = w;
-    workCanvas.height = h;
-    sourceCtx.drawImage(bmp, 0, 0);
-    closeBitmap(bmp);
-    image = { w, h };
-    fileName = (file.name || "image.png").replace(/\.[^.]+$/, "") + "-blur.png";
-    areas = [];
-    selectedId = null;
-    history = [];
-    drag = null;
-    syncForm();
-    render();
+    applyBitmap(bmp, { name: file.name || "image.png", demo: false });
     say("Image opened, " + w + " by " + h + " pixels. It stays in your browser. Drag to draw a box.");
+  }
+
+  async function loadExampleBitmap() {
+    let lastError;
+    for (const name of EXAMPLE_FILES) {
+      const url = "/blur/" + name + "?v=20261205-demo";
+      try {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const blob = await res.blob();
+        if (typeof createImageBitmap === "function") {
+          try { return await createImageBitmap(blob); } catch (e) { lastError = e; continue; }
+        }
+        const file = new File([blob], name, { type: blob.type || "image/webp" });
+        return await bitmapFromFile(file);
+      } catch (e) {
+        lastError = e;
+      }
+    }
+    throw lastError || new Error("Could not load the example.");
+  }
+
+  async function showExample() {
+    const gen = ++loadGen;
+    try {
+      const bmp = await loadExampleBitmap();
+      if (gen !== loadGen) {
+        closeBitmap(bmp);
+        return;
+      }
+      applyBitmap(bmp, { demo: true });
+      say("This is an example with made-up data. Try the boxes, or open your own screenshot to start.");
+    } catch (e) {
+      if (gen !== loadGen) return;
+      isDemo = false;
+      image = null;
+      areas = [];
+      selectedId = null;
+      syncForm();
+      say("Sorry, the example could not be loaded. Open your own screenshot to start.");
+    }
   }
 
   function onFiles(files) {
@@ -770,6 +851,8 @@
   });
 
   $("bi-remove").addEventListener("click", () => {
+    loadGen += 1;
+    isDemo = false;
     image = null;
     areas = [];
     selectedId = null;
@@ -782,15 +865,25 @@
     $("bi-file").focus();
   });
 
+  function onShowExample(e) {
+    if (e) e.preventDefault();
+    showExample();
+  }
+  $("bi-show-example").addEventListener("click", onShowExample);
+  $("bi-show-example-empty").addEventListener("click", onShowExample);
+
   if (typeof ResizeObserver === "function") {
     new ResizeObserver(() => { if (image) schedule(); }).observe(preview);
   }
   window.addEventListener("resize", () => { if (image) schedule(); });
 
   syncForm();
+  showExample();
 
   window.__blurIt = {
     loadFile,
+    showExample,
+    isDemo: () => isDemo,
     async loadUrl(url, name) {
       const res = await fetch(url);
       const blob = await res.blob();
