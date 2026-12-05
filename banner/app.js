@@ -20,6 +20,7 @@
     mode: "followers", headline: "", kicker: "", attribution: "",
     listTitle: "", listItems: ["", "", "", ""]
   };
+  const POST_SIZE_MIN = 280, POST_SIZE_MAX = 900, POST_SIZE_DEFAULT = 560;
   const MODE_EXAMPLES = {
     followers: EXAMPLE,
     bio: {
@@ -42,6 +43,9 @@
       ...EXAMPLE, mode: "list",
       listTitle: "What I build",
       listItems: ["Tax helper", "Car import app", "X banner maker", "Breathing app"]
+    },
+    post: {
+      ...EXAMPLE, mode: "post"
     }
   };
   const SAFE = { left: 60, top: 70, right: 1440, bottom: 430 };
@@ -63,13 +67,20 @@
   const handle = $("bn-label-handle");
   const photoHandle = $("bn-photo-handle");
   const hookHandle = $("bn-hook-handle");
+  const postHandle = $("bn-post-handle");
   const hasLetterSpacing = "letterSpacing" in ctx;
   let photo = null;
+  let postShot = null;
+  let postBg = null;
+  let postExample = null;
+  let postExampleOff = false;
+  let postExampleLoading = false;
   let cornerPreset = "bottom-right";
   let cornerPos = null;
   let photoPos = null;
   let hookPos = null;
-  let lastLayout = { content: null, photo: null, taglineBottom: null, contentLeft: 472 };
+  let postPos = null;
+  let lastLayout = { content: null, photo: null, taglineBottom: null, contentLeft: 472, post: null };
   let syncingSliders = false;
   let announceTimer = 0;
 
@@ -257,11 +268,14 @@
     const mode = MODE_EXAMPLES[modeRaw] ? modeRaw : "followers";
     const isFollowers = mode === "followers";
     const isList = mode === "list";
+    const isPost = mode === "post";
     $("bn-numbers").hidden = !isFollowers;
-    $("bn-statement").hidden = isFollowers || isList;
+    $("bn-statement").hidden = isFollowers || isList || isPost;
     $("bn-list").hidden = !isList;
+    $("bn-post-fields").hidden = !isPost;
     document.querySelectorAll(".bn-followers-only").forEach((el) => { el.hidden = !isFollowers; });
-    if (!isFollowers && !isList) {
+    if (isPost) ensureExamplePost();
+    if (!isFollowers && !isList && !isPost) {
       const copy = MODE_COPY[mode];
       $("bn-statement-legend").textContent = copy.legend;
       $("bn-headline-lab").textContent = copy.headline;
@@ -638,6 +652,123 @@
     return 1440;
   }
 
+  function postWantWidth() {
+    const el = $("bn-post-size");
+    return Math.max(POST_SIZE_MIN, Math.min(POST_SIZE_MAX, Number(el && el.value) || POST_SIZE_DEFAULT));
+  }
+
+  function postShotSize(img, wantW, maxW, maxH) {
+    const iw = img.width || img.naturalWidth || 1;
+    const ih = img.height || img.naturalHeight || 1;
+    const aspect = ih / iw;
+    let w = wantW;
+    let h = w * aspect;
+    if (h > maxH) { h = maxH; w = h / aspect; }
+    if (w > maxW) { w = maxW; h = w * aspect; }
+    return { w: Math.max(80, w), h: Math.max(80, h) };
+  }
+
+  function clampPostPos(x, y, w, h) {
+    const minX = SAFE.left, maxX = Math.max(SAFE.left, SAFE.right - w);
+    const minY = SAFE.top, maxY = Math.max(SAFE.top, SAFE.bottom - h);
+    return { x: Math.max(minX, Math.min(x, maxX)), y: Math.max(minY, Math.min(y, maxY)) };
+  }
+
+  function defaultPostBox(img, pBox, reservedBottom) {
+    const right = textRight(pBox, 472);
+    const maxW = Math.max(80, Math.min(SAFE.right - SAFE.left, right - 472));
+    const maxH = Math.max(80, (reservedBottom || SAFE.bottom) - SAFE.top);
+    const { w, h } = postShotSize(img, postWantWidth(), maxW, maxH);
+    const left = 472;
+    const availBottom = reservedBottom || SAFE.bottom;
+    const top = SAFE.top + Math.max(0, (availBottom - SAFE.top - h) / 2);
+    return { left, top, w, h, right: left + w, bottom: top + h };
+  }
+
+  function layoutPostShot(img, pBox, reservedBottom) {
+    const maxW = SAFE.right - SAFE.left;
+    const maxH = SAFE.bottom - SAFE.top;
+    const { w, h } = postShotSize(img, postWantWidth(), maxW, maxH);
+    if (!postPos) return defaultPostBox(img, pBox, reservedBottom);
+    const p = clampPostPos(postPos.x, postPos.y, w, h);
+    postPos = p;
+    return { left: p.x, top: p.y, w, h, right: p.x + w, bottom: p.y + h };
+  }
+
+  function activePostShot() {
+    if (postShot && postShot.bitmap) return postShot.bitmap;
+    if (!postExampleOff && postExample) return postExample;
+    return null;
+  }
+
+  function postBgPos() {
+    const x = $("bn-post-bg-x"), y = $("bn-post-bg-y");
+    return {
+      x: Math.max(0, Math.min(100, x ? Number(x.value) : 50)),
+      y: Math.max(0, Math.min(100, y ? Number(y.value) : 50))
+    };
+  }
+
+  function drawCoverImage(img, posX, posY) {
+    const iw = img.width || img.naturalWidth, ih = img.height || img.naturalHeight;
+    if (!iw || !ih) return;
+    const ir = iw / ih, cr = W / H;
+    let dw, dh, dx, dy;
+    if (ir > cr) {
+      dh = H; dw = H * ir;
+      dx = (W - dw) * ((posX == null ? 50 : posX) / 100);
+      dy = 0;
+    } else {
+      dw = W; dh = W / ir;
+      dx = 0;
+      dy = (H - dh) * ((posY == null ? 50 : posY) / 100);
+    }
+    ctx.drawImage(img, dx, dy, dw, dh);
+  }
+
+  function drawPostBackdrop(img, posX, posY) {
+    ctx.save();
+    drawCoverImage(img, posX, posY);
+    ctx.fillStyle = "rgba(0,0,0,0.22)";
+    ctx.fillRect(0, 0, W, H);
+    const g = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.2, W / 2, H / 2, Math.max(W, H) * 0.72);
+    g.addColorStop(0, "rgba(0,0,0,0)");
+    g.addColorStop(1, "rgba(0,0,0,0.38)");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+    ctx.restore();
+  }
+
+  function drawPostShot(img, box) {
+    const r = Math.max(14, Math.min(28, Math.round(Math.min(box.w, box.h) * 0.06)));
+    ctx.save();
+    ctx.shadowColor = "rgba(0,0,0,0.35)";
+    ctx.shadowBlur = 28;
+    ctx.shadowOffsetY = 8;
+    ctx.fillStyle = "#fff";
+    ctx.beginPath();
+    ctx.roundRect(box.left, box.top, box.w, box.h, r);
+    ctx.fill();
+    ctx.restore();
+    ctx.save();
+    ctx.beginPath();
+    ctx.roundRect(box.left, box.top, box.w, box.h, r);
+    ctx.clip();
+    ctx.drawImage(img, box.left, box.top, box.w, box.h);
+    ctx.restore();
+  }
+
+  function unionRect(a, b) {
+    if (!a) return b;
+    if (!b) return a;
+    return {
+      left: Math.min(a.left, b.left),
+      top: Math.min(a.top, b.top),
+      right: Math.max(a.right, b.right),
+      bottom: Math.max(a.bottom, b.bottom)
+    };
+  }
+
   function drawPhoto(th, img, box, shape) {
     const { left, top, size } = box;
     const radius = shape === "circle" ? size / 2 : Math.max(18, size * 0.18);
@@ -852,6 +983,57 @@
     el.hidden = !msg;
   }
 
+  function syncPostSliders(box) {
+    const x = $("bn-post-x"), y = $("bn-post-y");
+    if (!x || !y) return;
+    syncingSliders = true;
+    if (!box) {
+      x.disabled = true; y.disabled = true;
+      syncingSliders = false;
+      return;
+    }
+    x.disabled = false; y.disabled = false;
+    const maxX = Math.max(SAFE.left, SAFE.right - box.w);
+    const maxY = Math.max(SAFE.top, SAFE.bottom - box.h);
+    x.min = String(SAFE.left); x.max = String(maxX);
+    y.min = String(SAFE.top); y.max = String(maxY);
+    x.value = String(Math.round(box.left));
+    y.value = String(Math.round(box.top));
+    syncingSliders = false;
+  }
+
+  function syncPostHandle(box) {
+    if (!postHandle) return;
+    if (!box) { postHandle.hidden = true; return; }
+    postHandle.hidden = false;
+    const cw = preview.clientWidth, ch = preview.clientHeight;
+    const scaleX = cw / W, scaleY = ch / H;
+    const cssW = Math.max(44, box.w * scaleX);
+    const cssH = Math.max(44, box.h * scaleY);
+    const cx = (box.left + box.w / 2) * scaleX;
+    const cy = (box.top + box.h / 2) * scaleY;
+    let left = cx - cssW / 2, top = cy - cssH / 2;
+    left = Math.max(0, Math.min(left, cw - cssW));
+    top = Math.max(0, Math.min(top, ch - cssH));
+    postHandle.style.left = left + "px";
+    postHandle.style.top = top + "px";
+    postHandle.style.width = cssW + "px";
+    postHandle.style.height = cssH + "px";
+    postHandle.setAttribute("aria-label", "Move the post. Drag, or use arrow keys.");
+  }
+
+  function setPostWarn(textHit, hookHit, photoHit) {
+    const el = $("bn-post-warn");
+    if (!el) return;
+    const hits = [];
+    if (textHit) hits.push("the main text");
+    if (hookHit) hits.push("the hook");
+    if (photoHit) hits.push("the photo");
+    const msg = hits.length ? "This overlaps " + (hits.length === 1 ? hits[0] : hits.slice(0, -1).join(", ") + " and " + hits[hits.length - 1]) + "." : "";
+    el.textContent = msg;
+    el.hidden = !msg;
+  }
+
   function setCornerWarn(photoHit, textHit) {
     const el = $("bn-corner-warn");
     if (!el) return;
@@ -879,8 +1061,12 @@
     cornerPos = null;
     photoPos = null;
     hookPos = null;
+    postPos = null;
     $("bn-photo-size").value = "200";
     $("bn-hook-size").value = "100";
+    $("bn-post-size").value = String(POST_SIZE_DEFAULT);
+    $("bn-post-bg-x").value = "50";
+    $("bn-post-bg-y").value = "50";
     form.elements.background.value = "black";
     form.elements.mode.value = "followers";
     syncMode();
@@ -898,20 +1084,21 @@
   function render() {
     const s = read();
     const th = THEMES[s.theme];
-    const ink = inkFor(s.background, th);
+    let ink = inkFor(s.background, th);
     preview.classList.toggle("is-light", s.background === "white");
     const followers = fmtFollowers(s.followers);
     const change = fmtChange(s.change);
     const pillText = (change + " " + s.period).trim();
     const isFollowers = s.mode === "followers";
+    const isPost = s.mode === "post";
     const hasNum = isFollowers && s.showFollowers && followers !== "";
     const hasPill = isFollowers && s.showChange && change !== "";
     const hasWho = s.showWho && s.who !== "";
     const hasTag = s.showTagline && s.tagline !== "";
     const hasHook = s.showHook && s.hook !== "";
     const isList = s.mode === "list";
-    const hasKicker = !isFollowers && !isList && s.mode !== "quote" && s.kicker !== "";
-    const hasHeadline = !isFollowers && !isList && s.headline !== "";
+    const hasKicker = !isFollowers && !isList && !isPost && s.mode !== "quote" && s.kicker !== "";
+    const hasHeadline = !isFollowers && !isList && !isPost && s.headline !== "";
     const attrText = s.mode === "quote" ? formatAttr(s.attribution) : "";
     const hasAttr = attrText !== "";
     const listEntries = isList ? (s.listItems || []).map((t) => String(t || "").trim()).filter(Boolean).slice(0, 4) : [];
@@ -996,7 +1183,7 @@
       if (row1H) items.push(["row", row1H]);
     } else if (isList) {
       if (hasList && listBlock) items.push(["list", listBlock.height]);
-    } else {
+    } else if (!isPost) {
       if (hasKicker) items.push(["kicker", kickerH]);
       if (hasHeadline && statement) items.push(["headline", statement.height]);
       if (hasAttr) items.push(["attr", attrH]);
@@ -1005,8 +1192,14 @@
     if (hasTag) items.push(["tag", tagH]);
     let total = 0;
     items.forEach(([k, h], i) => { total += h; if (i) total += gapBefore(items[i - 1][0]); });
-    const top = Math.min(Math.max(295 - total / 2, 86), 430 - total);
+    let top = Math.min(Math.max(295 - total / 2, 86), 430 - total);
+    if (isPost && items.length) top = SAFE.bottom - total;
     const blockTop = top;
+    const postImg = isPost ? activePostShot() : null;
+    const postReserved = isPost && items.length ? blockTop - 16 : SAFE.bottom;
+    const postBox = postImg ? layoutPostShot(postImg, pBox, postReserved) : null;
+    const hasPostBg = isPost && postBg && postBg.bitmap;
+    if (hasPostBg) ink = inkFor("black", th);
 
     const preLayout = {
       contentLeft: X0,
@@ -1017,6 +1210,10 @@
     const corner = placeCorner(metrics, preLayout);
 
     drawBackground(th, ink);
+    if (hasPostBg) {
+      const bgp = postBgPos();
+      drawPostBackdrop(postBg.bitmap, bgp.x, bgp.y);
+    }
     ctx.textBaseline = "alphabetic";
 
     let rowCenter = null;
@@ -1199,7 +1396,7 @@
     });
 
     if (hasHook) {
-      const center = rowCenter !== null ? rowCenter : (items.length ? blockTop + total / 2 : 250);
+      const center = rowCenter !== null ? rowCenter : (items.length ? blockTop + total / 2 : (postBox ? (postBox.top + postBox.bottom) / 2 : 250));
       const placed = placeHook(s.hook, s.hookScale, X0, center);
       drawBubble(th, placed.hook, placed.cx, placed.cy);
       lastLayout.hook = placed.box;
@@ -1207,24 +1404,30 @@
       lastLayout.hook = null;
     }
 
+    if (postBox) drawPostShot(postImg, postBox);
     if (pBox) drawPhoto(th, photo.bitmap, pBox, shape);
     if (corner) drawCorner(ink, corner);
 
     lastLayout.content = contentRect;
     lastLayout.photo = pBox;
+    lastLayout.post = postBox;
     lastLayout.taglineBottom = contentRect ? contentRect.bottom : 360;
     lastLayout.contentLeft = X0;
     lastLayout.corner = corner;
 
-    setCornerWarn(overlaps(corner, pBox), overlaps(corner, contentRect));
+    const warnContent = unionRect(contentRect, postBox);
+    setCornerWarn(overlaps(corner, pBox), overlaps(corner, warnContent));
     syncCornerSliders(corner);
     syncLabelHandle(corner);
-    setPhotoWarn(overlaps(pBox, contentRect), overlaps(pBox, lastLayout.hook));
+    setPhotoWarn(overlaps(pBox, warnContent), overlaps(pBox, lastLayout.hook));
     syncPhotoSliders(pBox);
     syncPhotoHandle(pBox);
-    setHookWarn(overlaps(lastLayout.hook, contentRect), overlaps(lastLayout.hook, pBox));
+    setHookWarn(overlaps(lastLayout.hook, warnContent), overlaps(lastLayout.hook, pBox));
     syncHookSliders(lastLayout.hook);
     syncHookHandle(lastLayout.hook);
+    setPostWarn(overlaps(postBox, contentRect), overlaps(postBox, lastLayout.hook), overlaps(postBox, pBox));
+    syncPostSliders(postBox);
+    syncPostHandle(postBox);
 
     const bits = [];
     if (hasKicker) bits.push(s.kicker);
@@ -1241,7 +1444,9 @@
     if (hasHook) bits.push("hook: " + s.hook);
     if (corner) bits.push(corner.text);
     if (pBox) bits.push(photoPos ? "photo" : "photo on the right");
-    if (s.background === "white") bits.push("white background");
+    if (postBox) bits.push(postShot ? "post screenshot" : "example post");
+    if (hasPostBg) bits.push("background photo");
+    if (s.background === "white" && !hasPostBg) bits.push("white background");
     const spoken = bits.join(". ").replace(/\.(?=\.)/g, "");
     canvas.setAttribute("aria-label", "Banner preview, 1500 by 500 pixels. " + (spoken || "Empty banner."));
   }
@@ -1266,6 +1471,9 @@
     if (t && (t.id === "bn-hook-x" || t.id === "bn-hook-y") && !syncingSliders) {
       hookPos = { x: Number($("bn-hook-x").value), y: Number($("bn-hook-y").value) };
     }
+    if (t && (t.id === "bn-post-x" || t.id === "bn-post-y") && !syncingSliders) {
+      postPos = { x: Number($("bn-post-x").value), y: Number($("bn-post-y").value) };
+    }
     if (t && t.id === "bn-headline") updateHeadlineCount();
     schedule();
   });
@@ -1280,6 +1488,9 @@
     }
     if (e.target && (e.target.id === "bn-hook-x" || e.target.id === "bn-hook-y")) {
       announceMove("Speech bubble moved.");
+    }
+    if (e.target && (e.target.id === "bn-post-x" || e.target.id === "bn-post-y")) {
+      announceMove("Post moved.");
     }
   });
   form.addEventListener("submit", (e) => e.preventDefault());
@@ -1421,23 +1632,76 @@
     });
   }
 
+  if (postHandle) {
+    postHandle.addEventListener("pointerdown", (e) => {
+      if (e.button != null && e.button !== 0) return;
+      const box = lastLayout.post;
+      if (!box) return;
+      e.preventDefault();
+      postHandle.focus();
+      postHandle.classList.add("is-dragging");
+      const pt = canvasPointFromEvent(e);
+      drag = { kind: "post", pointerId: e.pointerId, dx: pt.x - box.left, dy: pt.y - box.top };
+      postHandle.setPointerCapture(e.pointerId);
+    });
+    postHandle.addEventListener("pointermove", (e) => {
+      if (!postHandle.hasPointerCapture(e.pointerId) || !drag || drag.kind !== "post") return;
+      e.preventDefault();
+      const box = lastLayout.post;
+      if (!box) return;
+      const pt = canvasPointFromEvent(e);
+      postPos = { x: pt.x - drag.dx, y: pt.y - drag.dy };
+      render();
+    });
+    const endPostDrag = (e) => {
+      if (drag && drag.kind === "post") {
+        postHandle.classList.remove("is-dragging");
+        drag = null;
+        if (lastLayout.post) announceMove("Post moved.");
+      }
+    };
+    postHandle.addEventListener("pointerup", endPostDrag);
+    postHandle.addEventListener("pointercancel", endPostDrag);
+    postHandle.addEventListener("lostpointercapture", endPostDrag);
+    postHandle.addEventListener("keydown", (e) => {
+      const keys = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+      const dir = keys[e.key];
+      if (!dir || postHandle.hidden) return;
+      e.preventDefault();
+      const box = lastLayout.post;
+      if (!box) return;
+      const rect = canvas.getBoundingClientRect();
+      const scale = Math.min(rect.width / W, rect.height / H);
+      const step = (e.shiftKey ? 40 : 12) / Math.max(0.15, scale);
+      postPos = { x: box.left + dir[0] * step, y: box.top + dir[1] * step };
+      render();
+      announceMove("Post moved.");
+    });
+  }
+
   if (typeof ResizeObserver === "function") {
     new ResizeObserver(() => {
       if (lastLayout.corner) syncLabelHandle(lastLayout.corner);
       if (lastLayout.photo) syncPhotoHandle(lastLayout.photo);
       if (lastLayout.hook) syncHookHandle(lastLayout.hook);
+      if (lastLayout.post) syncPostHandle(lastLayout.post);
     }).observe(preview);
   }
 
   $("bn-example").addEventListener("click", () => {
     const current = (form.elements.mode && form.elements.mode.value) || "followers";
-    clearPhoto(); resetPhotoControls(); resetDefaults();
+    clearPhoto(); resetPhotoControls(); clearPostMedia(); resetPostControls();
+    postExampleOff = false;
+    resetDefaults();
     write(MODE_EXAMPLES[current] || EXAMPLE);
+    if (current === "post") ensureExamplePost();
     render();
     say(current === "followers" ? "Loaded Willem’s example." : "Loaded the example for this banner type.");
   });
   $("bn-clear").addEventListener("click", () => {
-    clearPhoto(); resetPhotoControls(); resetDefaults();
+    clearPhoto(); resetPhotoControls(); clearPostMedia(); resetPostControls();
+    postExampleOff = true;
+    resetDefaults();
     write({ ...EXAMPLE, followers: "", change: "", hook: "", who: "", tagline: "", corner: "none", cornerText: "", headline: "", kicker: "", attribution: "", listTitle: "", listItems: ["", "", "", ""] });
     render(); $("bn-followers").focus(); say("Cleared. Type your own values.");
   });
@@ -1511,6 +1775,132 @@
 
   $("bn-photo").addEventListener("change", (e) => { loadPhoto(e.target.files && e.target.files[0]); });
   $("bn-photo-remove").addEventListener("click", () => { clearPhoto("Photo removed."); render(); });
+
+  function closeBitmap(obj) {
+    if (obj && obj.bitmap && typeof obj.bitmap.close === "function") {
+      try { obj.bitmap.close(); } catch (e) {}
+    }
+  }
+
+  function syncPostShotUi() {
+    const user = !!(postShot && postShot.bitmap);
+    const example = !user && !postExampleOff && !!postExample;
+    const has = user || example;
+    $("bn-post-opts").hidden = !has;
+    $("bn-post-remove").hidden = !user;
+    $("bn-post-name").hidden = !has;
+    $("bn-post-name").textContent = user
+      ? "Using “" + postShot.name + "”."
+      : (example ? "Using an example post. Upload your own screenshot to replace it." : "");
+  }
+
+  function syncPostBgUi() {
+    const has = !!(postBg && postBg.bitmap);
+    $("bn-post-bg-opts").hidden = !has;
+    $("bn-post-bg-remove").hidden = !has;
+    $("bn-post-bg-name").hidden = !has;
+    $("bn-post-bg-name").textContent = has ? "Using “" + postBg.name + "” behind the post." : "";
+  }
+
+  function resetPostControls() {
+    postPos = null;
+    $("bn-post-size").value = String(POST_SIZE_DEFAULT);
+    $("bn-post-bg-x").value = "50";
+    $("bn-post-bg-y").value = "50";
+  }
+
+  function clearPostShot(msg) {
+    closeBitmap(postShot);
+    postShot = null;
+    postPos = null;
+    postExampleOff = true;
+    $("bn-post-file").value = "";
+    syncPostShotUi();
+    if (msg) say(msg);
+  }
+
+  function clearPostBg(msg) {
+    closeBitmap(postBg);
+    postBg = null;
+    $("bn-post-bg").value = "";
+    syncPostBgUi();
+    if (msg) say(msg);
+  }
+
+  function clearPostMedia() {
+    closeBitmap(postShot);
+    closeBitmap(postBg);
+    postShot = null;
+    postBg = null;
+    postPos = null;
+    $("bn-post-file").value = "";
+    $("bn-post-bg").value = "";
+    syncPostShotUi();
+    syncPostBgUi();
+  }
+
+  function ensureExamplePost() {
+    if (postShot && postShot.bitmap) { syncPostShotUi(); return; }
+    if (postExampleOff) { syncPostShotUi(); return; }
+    if (postExample) { syncPostShotUi(); render(); return; }
+    if (postExampleLoading) return;
+    postExampleLoading = true;
+    const img = new Image();
+    img.onload = () => {
+      postExample = img;
+      postExampleLoading = false;
+      syncPostShotUi();
+      render();
+    };
+    img.onerror = () => { postExampleLoading = false; };
+    img.src = "/banner/example-post.png";
+  }
+
+  async function loadLocalImage(file, kind) {
+    if (!file) return null;
+    const name = file.name || kind;
+    const type = (file.type || "").toLowerCase();
+    const heic = type.includes("heic") || type.includes("heif") || /\.hei[cf]$/i.test(name);
+    if (file.size > 20 * 1024 * 1024) { say("That file is too large. Try a smaller image."); return null; }
+    try {
+      let bmp = null;
+      if (typeof createImageBitmap === "function") {
+        try { bmp = await createImageBitmap(file); } catch (e) { bmp = null; }
+      }
+      if (!bmp) bmp = await decodeWithReader(file);
+      return { bitmap: bmp, name };
+    } catch (err) {
+      say(heic
+        ? "This browser could not read the HEIC image. Try a PNG, JPG or WebP."
+        : "That file could not be read. Try a PNG, JPG or WebP.");
+      return null;
+    }
+  }
+
+  $("bn-post-file").addEventListener("change", async (e) => {
+    const file = e.target.files && e.target.files[0];
+    const loaded = await loadLocalImage(file, "screenshot");
+    if (!loaded) return;
+    closeBitmap(postShot);
+    postShot = loaded;
+    postExampleOff = false;
+    postPos = null;
+    syncPostShotUi();
+    render();
+    say("Screenshot added. It stays in your browser.");
+  });
+  $("bn-post-remove").addEventListener("click", () => { clearPostShot("Screenshot removed."); render(); });
+  $("bn-post-bg").addEventListener("change", async (e) => {
+    const file = e.target.files && e.target.files[0];
+    const loaded = await loadLocalImage(file, "background");
+    if (!loaded) return;
+    closeBitmap(postBg);
+    postBg = loaded;
+    syncPostBgUi();
+    render();
+    say("Background photo added. It stays in your browser.");
+  });
+  $("bn-post-bg-remove").addEventListener("click", () => { clearPostBg("Background photo removed."); render(); });
 
   $("bn-download").addEventListener("click", () => {
     render();
