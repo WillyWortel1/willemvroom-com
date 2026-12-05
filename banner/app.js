@@ -49,7 +49,7 @@
     goals: {
       ...EXAMPLE, mode: "goals",
       goalsTitle: "My 2027 goals",
-      goalsItems: ["Grow to 1,000 followers", "Ship one AI tool a month", "Move to Croatia", "Daily breathing practice"],
+      goalsItems: ["Grow to 5,000 followers", "Ship one AI tool a month", "Move to Croatia", "Daily breathing practice"],
       goalsProgress: ["40", "25", "10", "60"]
     },
     post: {
