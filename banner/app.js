@@ -18,7 +18,8 @@
     showHook: true, showFollowers: true, showChange: true, showWho: true, showTagline: true,
     corner: "none", cornerText: "",
     mode: "followers", headline: "", kicker: "", attribution: "",
-    listTitle: "", listItems: ["", "", "", ""]
+    listTitle: "", listItems: ["", "", "", ""],
+    goalsTitle: "", goalsItems: ["", "", "", ""], goalsProgress: ["", "", "", ""]
   };
   const POST_W_MIN = 280, POST_W_MAX = 900, POST_W_DEFAULT = 560;
   const POST_H_MIN = 140, POST_H_MAX = 360, POST_H_DEFAULT = 360;
@@ -44,6 +45,12 @@
       ...EXAMPLE, mode: "list",
       listTitle: "What I build",
       listItems: ["Tax helper", "Car import app", "X banner maker", "Breathing app"]
+    },
+    goals: {
+      ...EXAMPLE, mode: "goals",
+      goalsTitle: "My 2027 goals",
+      goalsItems: ["Grow to 1,000 followers", "Ship one AI tool a month", "Move to Croatia", "Daily breathing practice"],
+      goalsProgress: ["40", "25", "10", "60"]
     },
     post: {
       ...EXAMPLE, mode: "post"
@@ -109,7 +116,10 @@
       kicker: v("bn-kicker"),
       attribution: v("bn-attribution"),
       listTitle: v("bn-list-title"),
-      listItems: [1, 2, 3, 4].map((n) => v("bn-list-" + n))
+      listItems: [1, 2, 3, 4].map((n) => v("bn-list-" + n)),
+      goalsTitle: v("bn-goals-title"),
+      goalsItems: [1, 2, 3, 4].map((n) => v("bn-goal-" + n)),
+      goalsProgress: [1, 2, 3, 4].map((n) => $("bn-goal-" + n + "-p").value.trim())
     };
   }
 
@@ -129,6 +139,13 @@
     $("bn-list-title").value = s.listTitle || "";
     const items = s.listItems || [];
     for (let n = 1; n <= 4; n++) $("bn-list-" + n).value = items[n - 1] || "";
+    $("bn-goals-title").value = s.goalsTitle || "";
+    const goals = s.goalsItems || [];
+    const progress = s.goalsProgress || [];
+    for (let n = 1; n <= 4; n++) {
+      $("bn-goal-" + n).value = goals[n - 1] || "";
+      $("bn-goal-" + n + "-p").value = progress[n - 1] == null ? "" : String(progress[n - 1]);
+    }
     syncCornerField();
     syncMode();
   }
@@ -248,12 +265,116 @@
     return layout(Math.max(titleMin, Math.round(24 * ts)), Math.max(itemMin, Math.round(20 * ts)));
   }
 
+
+  function parseProgress(raw) {
+    const t = String(raw == null ? "" : raw).trim().replace("%", "").replace(",", ".");
+    if (t === "") return null;
+    const n = Number(t);
+    if (!Number.isFinite(n)) return null;
+    const v = Math.round(n);
+    if (v <= 0) return null;
+    return Math.min(100, v);
+  }
+
+  function collectGoals(s) {
+    const items = s.goalsItems || [];
+    const progress = s.goalsProgress || [];
+    const rows = [];
+    for (let i = 0; i < 4; i++) {
+      const text = String(items[i] || "").trim();
+      if (!text) continue;
+      rows.push({ text, progress: parseProgress(progress[i]) });
+    }
+    return rows;
+  }
+
+  function fitGoals(title, entries, maxW, maxH, ts) {
+    title = String(title || "").trim();
+    entries = entries || [];
+    if (!title && !entries.length) return null;
+    maxH = Math.max(80, maxH || 280);
+    ts = ts == null ? 1 : ts;
+    const titleMin = Math.max(14, Math.round(22 * ts));
+    const itemMin = Math.max(12, Math.round(18 * ts));
+
+    function layout(titleMax, itemMax) {
+      const titleFit = title ? fitHeadline(title, maxW, 2, titleMax, titleMin, 700) : null;
+      const pctSize = Math.max(11, Math.round(itemMax * 0.72));
+      font(600, pctSize);
+      const pctW = width("100%");
+      const checkS = Math.max(10, Math.round(itemMax * 0.7));
+      const pctGap = Math.max(8, Math.round(itemMax * 0.35));
+      const checkGap = Math.max(6, Math.round(itemMax * 0.22));
+      const barH = Math.max(5, Math.round(itemMax * 0.22));
+      const gapTextBar = Math.max(5, Math.round(itemMax * 0.2));
+      const rows = [];
+      for (const e of entries) {
+        const hasBar = e.progress != null;
+        const fit = fitHeadline(e.text, maxW, 2, itemMax, itemMin, 600);
+        if (!fit) continue;
+        const endW = hasBar ? pctW + pctGap + (e.progress === 100 ? checkS + checkGap : 0) : 0;
+        const barW = hasBar ? Math.max(80, maxW - endW) : 0;
+        const barRowH = hasBar ? Math.max(barH, pctSize) : 0;
+        const height = fit.height + (hasBar ? gapTextBar + barRowH : 0);
+        rows.push({
+          text: fit, progress: e.progress, hasBar, pctSize, pctW, checkS, pctGap, checkGap,
+          barH, barW, gapTextBar, barRowH, height, endW
+        });
+      }
+      const gapTitle = titleFit && rows.length ? 16 : 0;
+      const gapItem = Math.max(8, Math.round(itemMax * 0.38));
+      let height = titleFit ? titleFit.height : 0;
+      height += gapTitle;
+      rows.forEach((r, i) => { if (i) height += gapItem; height += r.height; });
+      return { title: titleFit, rows, gapTitle, gapItem, height, maxW };
+    }
+
+    for (let titleMax = Math.round(52 * ts); titleMax >= Math.max(titleMin, Math.round(24 * ts)); titleMax -= 2) {
+      for (let itemMax = Math.round(36 * ts); itemMax >= Math.max(itemMin, Math.round(20 * ts)); itemMax -= 2) {
+        const L = layout(titleMax, itemMax);
+        if (L.height <= maxH) return L;
+      }
+    }
+    return layout(Math.max(titleMin, Math.round(24 * ts)), Math.max(itemMin, Math.round(20 * ts)));
+  }
+
+  function drawCheckMark(x, y, size, color) {
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = Math.max(2, size * 0.18);
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + size * 0.36, y + size * 0.36);
+    ctx.lineTo(x + size * 0.88, y - size * 0.4);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawGoalBar(x, y, w, h, pct, fill, track) {
+    const r = h / 2;
+    ctx.save();
+    ctx.fillStyle = track;
+    ctx.beginPath();
+    ctx.roundRect(x, y, w, h, r);
+    ctx.fill();
+    const fw = Math.max(0, Math.min(w, w * (pct / 100)));
+    if (fw > 0) {
+      ctx.fillStyle = fill;
+      ctx.beginPath();
+      ctx.roundRect(x, y, Math.max(fw, Math.min(w, h)), h, r);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
   function gapBefore(prev, ts) {
     let g = 24;
     if (prev === "kicker") g = 12;
     else if (prev === "headline") g = 20;
     else if (prev === "attr") g = 24;
-    else if (prev === "list") g = 24;
+    else if (prev === "list" || prev === "goals") g = 24;
     else if (prev === "row") g = 38;
     const scale = ts == null ? 1 : ts;
     return Math.max(4, Math.round(g * scale));
@@ -287,14 +408,16 @@
     const mode = MODE_EXAMPLES[modeRaw] ? modeRaw : "followers";
     const isFollowers = mode === "followers";
     const isList = mode === "list";
+    const isGoals = mode === "goals";
     const isPost = mode === "post";
     $("bn-numbers").hidden = !isFollowers;
-    $("bn-statement").hidden = isFollowers || isList || isPost;
+    $("bn-statement").hidden = isFollowers || isList || isGoals || isPost;
     $("bn-list").hidden = !isList;
+    $("bn-goals").hidden = !isGoals;
     $("bn-post-fields").hidden = !isPost;
     document.querySelectorAll(".bn-followers-only").forEach((el) => { el.hidden = !isFollowers; });
     if (isPost) ensureExamplePost();
-    if (!isFollowers && !isList && !isPost) {
+    if (!isFollowers && !isList && !isGoals && !isPost) {
       const copy = MODE_COPY[mode];
       $("bn-statement-legend").textContent = copy.legend;
       $("bn-headline-lab").textContent = copy.headline;
@@ -328,7 +451,8 @@
         glowCenter: 0.18,
         glowMid: 0.07,
         glowSide: 0.08,
-        vignette: 0
+        vignette: 0,
+        track: "rgba(0,0,0,.12)"
       };
     }
     return {
@@ -348,6 +472,7 @@
       glowCenter: 0.26,
       glowMid: 0.08,
       glowSide: 0.10,
+      track: "rgba(255,255,255,.16)",
       vignette: 0.55
     };
   }
@@ -1217,13 +1342,17 @@
     const hasTag = s.showTagline && s.tagline !== "";
     const hasHook = s.showHook && s.hook !== "";
     const isList = s.mode === "list";
-    const hasKicker = !isFollowers && !isList && !isPost && s.mode !== "quote" && s.kicker !== "";
-    const hasHeadline = !isFollowers && !isList && !isPost && s.headline !== "";
+    const isGoals = s.mode === "goals";
+    const hasKicker = !isFollowers && !isList && !isGoals && !isPost && s.mode !== "quote" && s.kicker !== "";
+    const hasHeadline = !isFollowers && !isList && !isGoals && !isPost && s.headline !== "";
     const attrText = s.mode === "quote" ? formatAttr(s.attribution) : "";
     const hasAttr = attrText !== "";
     const listEntries = isList ? (s.listItems || []).map((t) => String(t || "").trim()).filter(Boolean).slice(0, 4) : [];
     const listTitle = isList ? s.listTitle : "";
     const hasList = isList && (listTitle !== "" || listEntries.length > 0);
+    const goalEntries = isGoals ? collectGoals(s) : [];
+    const goalsTitle = isGoals ? s.goalsTitle : "";
+    const hasGoals = isGoals && (String(goalsTitle || "").trim() !== "" || goalEntries.length > 0);
     const cornerText = formatCorner(s);
     font(600, 22);
     const metrics = measureCornerMetrics(cornerText);
@@ -1261,14 +1390,16 @@
     let quoteSize = 0, quoteW = 0, quotePadTop = 0;
     let statement = null;
     let listBlock = null;
-    if (hasList) {
+    let goalsBlock = null;
+    if (hasList || hasGoals) {
       let reserved = 0;
       if (hasWho) reserved += Math.round(26 * ts);
       if (hasTag) reserved += Math.round(16 * ts);
       if (hasWho && hasTag) reserved += gapBefore("who", ts);
-      if (hasWho || hasTag) reserved += gapBefore("list", ts);
+      if (hasWho || hasTag) reserved += gapBefore(hasList ? "list" : "goals", ts);
       const avail = Math.max(80, (SAFE.bottom - 86) - reserved);
-      listBlock = fitList(listTitle, listEntries, MAXW, avail, ts);
+      if (hasList) listBlock = fitList(listTitle, listEntries, MAXW, avail, ts);
+      if (hasGoals) goalsBlock = fitGoals(goalsTitle, goalEntries, MAXW, avail, ts);
     }
     if (hasHeadline) {
       let textW = MAXW;
@@ -1305,6 +1436,8 @@
       if (row1H) items.push(["row", row1H]);
     } else if (isList) {
       if (hasList && listBlock) items.push(["list", listBlock.height]);
+    } else if (isGoals) {
+      if (hasGoals && goalsBlock) items.push(["goals", goalsBlock.height]);
     } else if (!isPost) {
       if (hasKicker) items.push(["kicker", kickerH]);
       if (hasHeadline && statement) items.push(["headline", statement.height]);
@@ -1334,6 +1467,14 @@
       if (listBlock.title) textWEst = Math.max(textWEst, listBlock.title.width);
       (listBlock.rows || []).forEach((row) => {
         textWEst = Math.max(textWEst, listBlock.markerR * 2 + listBlock.markerGap + row.width);
+      });
+    }
+    if (goalsBlock) {
+      textWEst = Math.max(textWEst, goalsBlock.maxW || 0);
+      if (goalsBlock.title) textWEst = Math.max(textWEst, goalsBlock.title.width);
+      (goalsBlock.rows || []).forEach((row) => {
+        textWEst = Math.max(textWEst, row.text.width);
+        if (row.hasBar) textWEst = Math.max(textWEst, row.barW + row.endW);
       });
     }
     if (hasWho) {
@@ -1483,6 +1624,67 @@
           contentRect.right = Math.max(contentRect.right, textX + row.width);
           ly += row.height;
         });
+
+        contentRect.bottom = Math.max(contentRect.bottom, bottom);
+        if (rowCenter === null) rowCenter = top_ + h / 2;
+      } else if (k === "goals") {
+        let gy = top_;
+        if (goalsBlock.title) {
+          ctx.save();
+          font(goalsBlock.title.weight, goalsBlock.title.size);
+          ctx.fillStyle = ink.number;
+          ctx.textAlign = "left";
+          ctx.textBaseline = "alphabetic";
+          ctx.shadowColor = "rgba(" + th.glow + ",.35)";
+          ctx.shadowBlur = 16;
+          goalsBlock.title.lines.forEach((line, li) => {
+            ctx.fillText(line, ox, gy + goalsBlock.title.ascent + li * goalsBlock.title.lh);
+          });
+          ctx.restore();
+          contentRect.right = Math.max(contentRect.right, ox + goalsBlock.title.width);
+          gy += goalsBlock.title.height + goalsBlock.gapTitle;
+        }
+        goalsBlock.rows.forEach((row, ri) => {
+          if (ri) gy += goalsBlock.gapItem;
+          const fit = row.text;
+          ctx.save();
+          font(fit.weight, fit.size);
+          ctx.fillStyle = ink.number;
+          ctx.textAlign = "left";
+          ctx.textBaseline = "alphabetic";
+          ctx.shadowColor = "rgba(" + th.glow + ",.28)";
+          ctx.shadowBlur = 12;
+          fit.lines.forEach((line, li) => {
+            ctx.fillText(line, ox, gy + fit.ascent + li * fit.lh);
+          });
+          ctx.restore();
+          contentRect.right = Math.max(contentRect.right, ox + fit.width);
+          let after = gy + fit.height;
+          if (row.hasBar) {
+            const barTop = after + row.gapTextBar;
+            const mid = barTop + row.barRowH / 2;
+            drawGoalBar(ox, mid - row.barH / 2, row.barW, row.barH, row.progress, ink.corner, ink.track);
+            const pct = String(row.progress) + "%";
+            font(600, row.pctSize);
+            ctx.save();
+            ctx.fillStyle = ink.tagline;
+            ctx.textAlign = "left";
+            ctx.textBaseline = "middle";
+            const pctX = ox + row.barW + row.pctGap;
+            ctx.fillText(pct, pctX, mid);
+            ctx.restore();
+            let end = pctX + width(pct);
+            if (row.progress === 100) {
+              const cx = end + row.checkGap;
+              drawCheckMark(cx, mid, row.checkS, ink.corner);
+              end = cx + row.checkS;
+            }
+            contentRect.right = Math.max(contentRect.right, end);
+            after = barTop + row.barRowH;
+          }
+          contentRect.right = Math.max(contentRect.right, ox + (row.hasBar ? row.barW + row.endW : fit.width));
+          gy = after;
+        });
         contentRect.bottom = Math.max(contentRect.bottom, bottom);
         if (rowCenter === null) rowCenter = top_ + h / 2;
       } else if (k === "attr") {
@@ -1601,6 +1803,12 @@
     if (hasList) {
       if (listTitle) bits.push(listTitle);
       listEntries.forEach((t) => bits.push(t));
+    }
+    if (hasGoals) {
+      if (String(goalsTitle || "").trim()) bits.push(String(goalsTitle).trim());
+      goalEntries.forEach((g) => {
+        bits.push(g.progress != null ? g.text + " " + g.progress + " percent" : g.text);
+      });
     }
     if (hasNum) bits.push(followers + " followers");
     if (hasPill) bits.push(pillText);
@@ -1927,7 +2135,7 @@
     clearPhoto(); resetPhotoControls(); clearPostMedia(); resetPostControls();
     postExampleOff = true;
     resetDefaults();
-    write({ ...EXAMPLE, followers: "", change: "", hook: "", who: "", tagline: "", corner: "none", cornerText: "", headline: "", kicker: "", attribution: "", listTitle: "", listItems: ["", "", "", ""] });
+    write({ ...EXAMPLE, followers: "", change: "", hook: "", who: "", tagline: "", corner: "none", cornerText: "", headline: "", kicker: "", attribution: "", listTitle: "", listItems: ["", "", "", ""], goalsTitle: "", goalsItems: ["", "", "", ""], goalsProgress: ["", "", "", ""] });
     render(); $("bn-followers").focus(); say("Cleared. Type your own values.");
   });
 
