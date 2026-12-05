@@ -42,6 +42,19 @@ html.dark .bi-seg label{background:#0b0b0b}
 .bi-steps{margin:10px 0 0;padding-left:1.3rem;display:grid;gap:10px;color:var(--color-muted);line-height:1.6;max-width:40rem}
 .bi-steps strong{color:var(--color-fg)}
 .bi-card a{color:var(--accent);text-decoration:underline;text-underline-offset:.15em}
+.bi-card a:focus-visible{outline:3px solid #ff2a3a;outline-offset:2px;border-radius:2px}
+.bi-testers{margin:10px 0 0;padding-left:1.3rem;color:var(--color-muted);line-height:1.6;max-width:40rem;list-style:disc}
+.bi-testers>li+li{margin-top:12px}
+
+.bi-testers p{margin:0}
+.bi-feedback{margin-top:8px}
+.bi-feedback summary{cursor:pointer;display:inline-flex;align-items:center;min-height:44px;color:var(--color-fg);font:inherit;font-weight:500;line-height:1.4}
+.bi-feedback summary:focus-visible{outline:3px solid #ff2a3a;outline-offset:2px;border-radius:8px}
+.bi-quotes{margin:4px 0 0;padding:0;list-style:none;display:grid;gap:14px}
+.bi-quote{margin:0;padding:0 0 0 12px;border-left:2px solid var(--color-line);color:var(--color-muted);line-height:1.6}
+.bi-quote p{margin:0}
+.bi-card .bi-quote-meta{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin:8px 0 0;font-size:.875rem}
+
 @media (prefers-reduced-motion:reduce){.bi-btn{transition:none;scale:1}.bi-btn:active{scale:1}}
 
 .bi-demo-bar{display:flex;flex-direction:column;gap:12px;margin:0 0 12px;padding:18px 18px 16px;border:1px solid var(--color-line);border-radius:16px;background:var(--card);box-shadow:0 1px 2px rgba(0,0,0,.04)}
