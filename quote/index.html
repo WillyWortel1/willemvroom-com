@@ -27,7 +27,11 @@
 <style>
 .ai-glow{color:#ff2a3a;text-shadow:0 0 12px rgba(255,42,58,.55)}
 .qt-frame{position:relative;display:block;width:fit-content;max-inline-size:100%;margin-inline:auto;line-height:0}
-.qt-frame canvas{display:block;max-inline-size:100%;width:auto;height:auto}
+.qt-frame canvas{display:block;max-inline-size:100%;width:auto;height:auto;touch-action:pan-y;cursor:default;scroll-margin-block:24px}
+.qt-frame canvas.is-grab{cursor:grab}
+.qt-frame canvas.is-dragging{cursor:grabbing;touch-action:none}
+.qt-drag-h{margin:8px 0 0}
+.qt-vh{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
 .qt-zone{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .qt-zone[hidden]{display:none}
 .qt-check{margin-top:0}
@@ -68,7 +72,7 @@ html.dark .qt-layout input[type=range]{color-scheme:dark}
 <p class="st-hint" id="st-file-h" style="margin:0 0 10px">No image needed. Type your own text, pick a style and download the card.</p>
 <div id="st-preview" class="st-preview">
 <div class="qt-frame">
-<canvas id="st-canvas" width="1080" height="1080" role="img" tabindex="0" aria-label="Preview of your quote card."></canvas>
+<canvas id="st-canvas" width="1080" height="1080" role="img" tabindex="0" aria-label="Preview of your quote card." aria-describedby="st-drag-h"></canvas>
 <svg id="st-zone" class="qt-zone" viewBox="0 0 1500 500" preserveAspectRatio="none" aria-hidden="true" focusable="false" hidden>
 <circle cx="207" cy="500" r="167" fill="rgba(251,191,36,.30)" stroke="#fbbf24" stroke-width="3" vector-effect="non-scaling-stroke"/>
 <rect x="60" y="70" width="1380" height="360" fill="none" stroke="#22d3ee" stroke-width="2" stroke-dasharray="8 6" vector-effect="non-scaling-stroke"/>
@@ -81,6 +85,8 @@ html.dark .qt-layout input[type=range]{color-scheme:dark}
 <label class="st-check qt-check" id="st-zone-lab" hidden><input type="checkbox" id="st-zone-toggle">Safe zone</label>
 </div>
 <p id="st-status" class="st-status" role="status" aria-live="polite"></p>
+<p class="st-hint qt-drag-h" id="st-drag-h">Drag the text to move it. You can also use the sliders, including from the keyboard.</p>
+<div id="st-drag-live" class="qt-vh" role="status" aria-live="polite"></div>
 </div>
 <form id="st-form" class="st-form" aria-labelledby="maker-t" novalidate>
 <fieldset class="st-card">
@@ -137,13 +143,14 @@ html.dark .qt-layout input[type=range]{color-scheme:dark}
 </fieldset>
 <fieldset class="st-card qt-layout" id="st-layout-f">
 <legend>Text block</legend>
-<p class="st-hint" id="st-layout-h">Move, narrow or resize the quote and the name together. On an X banner the block stays inside the safe zone, clear of your profile photo.</p>
-<div id="st-layout-pos" hidden>
+<p class="st-hint" id="st-layout-h">Drag the text on the preview, or use the sliders, to move, narrow or resize the quote and the name together. On an X banner the block stays inside the safe zone; if you move it down on the left it shifts to the right of the profile photo.</p>
+<div id="st-layout-pos">
 <div class="st-field"><label for="st-shift-x">Horizontal <output id="st-shift-x-out" for="st-shift-x">Centre</output></label><input type="range" id="st-shift-x" min="0" max="100" value="50" step="1" aria-valuetext="Centre" aria-describedby="st-layout-h"></div>
 <div class="st-field"><label for="st-shift-y">Vertical <output id="st-shift-y-out" for="st-shift-y">Centre</output></label><input type="range" id="st-shift-y" min="0" max="100" value="50" step="1" aria-valuetext="Centre"></div>
 <div class="st-field"><label for="st-block-w">Width <output id="st-block-w-out" for="st-block-w">1200 px</output></label><input type="range" id="st-block-w" min="400" max="1380" value="1200" step="10" aria-valuetext="1200 px"></div>
 </div>
-<div class="st-field"><label for="st-type">Text size <output id="st-type-out" for="st-type">Auto</output></label><input type="range" id="st-type" min="16" max="80" value="60" step="1" aria-valuetext="Auto" aria-describedby="st-type-h"></div>
+<div class="st-field"><label for="st-type">Text size <output id="st-type-out" for="st-type">Auto</output></label><input type="range" id="st-type" min="16" max="200" value="60" step="1" aria-valuetext="Auto" aria-describedby="st-type-h"></div>
+<div class="st-field"><label for="st-weight">Weight <output id="st-weight-out" for="st-weight">Semibold</output></label><input type="range" id="st-weight" min="300" max="900" value="600" step="100" aria-valuetext="Semibold"></div>
 <p class="st-hint" id="st-type-h" role="status" aria-live="polite" hidden></p>
 <button type="button" id="st-layout-reset" class="st-btn st-ghost">Reset layout</button>
 </fieldset>
@@ -156,7 +163,7 @@ html.dark .qt-layout input[type=range]{color-scheme:dark}
 <article class="st-card">
 <ol class="st-steps" style="margin-top:0">
 <li><strong>Type your text</strong> and your name and handle. Use your own words, or quote someone with credit.</li>
-<li><strong>Pick a font, a background and a size.</strong> 1080 × 1080 works everywhere; 1200 × 675 fits an X post without cropping; 1500 × 500 is an X profile banner. Tick “Safe zone” on the preview to see the edges phones crop and the profile photo area; the overlay is never part of the PNG. On the X banner you can move or narrow the text block, and on every size you can change the text size; the name and handle scale with it.</li>
+<li><strong>Pick a font, a background and a size.</strong> 1080 × 1080 works everywhere; 1200 × 675 fits an X post without cropping; 1500 × 500 is an X profile banner. Tick “Safe zone” on the preview to see the edges phones crop and the profile photo area; the overlay is never part of the PNG. Drag the text on the preview to move it, or use the sliders (also with the keyboard). You can move it lower, make it larger or change the weight; the name and handle follow. On an X banner the block stays inside the safe zone and shifts right if it would sit under the profile photo.</li>
 <li><strong>Download the PNG.</strong> The card has no X logo and no verified badge, so it is clearly your image, not a screenshot of a post.</li>
 </ol>
 </article>
@@ -177,6 +184,6 @@ html.dark .qt-layout input[type=range]{color-scheme:dark}
 </div>
 <script src="/site.js?v=20261020-n2"></script>
 <script src="/studio/studio.js?v=20261206-studio" defer></script>
-<script src="/quote/app.js?v=20261206-quote-sliders" defer></script>
+<script src="/quote/app.js?v=20261206-quote-drag" defer></script>
 </body>
 </html>
