@@ -16,8 +16,8 @@ h1{font-size:clamp(2.1rem,1.6rem + 2.4vw,3rem)!important;line-height:1.08!import
 #inhoud>section:first-child dl>div:first-child{border-top:0}
 dt{font-size:.75rem!important;text-transform:uppercase;letter-spacing:.06em;font-weight:600}
 .section-title{font-weight:800!important;letter-spacing:-.03em;font-size:clamp(1.6rem,1.3rem + 1.4vw,2.1rem)!important}
-#werk>div:first-child{border-bottom:0!important;padding-bottom:8px!important}
-#werk>div:last-child{display:grid;gap:12px}
+#werk .werk-head{border-bottom:0!important;padding-bottom:8px!important}
+#werk .werk-list{display:grid;gap:12px}
 #werk article{display:grid;background:var(--card);border:1px solid var(--color-line)!important;border-radius:16px;padding:18px!important;gap:10px!important;grid-template-columns:1fr!important;box-shadow:0 1px 2px rgba(0,0,0,.04);transition:box-shadow .2s,transform .2s}
 @media (hover:hover){#werk article:hover{box-shadow:0 6px 20px rgba(0,0,0,.08);transform:translateY(-1px)}}
 #werk article>div{grid-column:auto!important;text-align:left!important}
@@ -101,3 +101,20 @@ a.connect-btn:focus-visible{outline:3px solid #ff2a3a;outline-offset:2px}
 
 /* In-hero text link to the Dutch site */
 #inhoud>section:first-child a.link-line{color:var(--accent);text-decoration:underline;text-underline-offset:.15em;text-decoration-thickness:1px}
+
+/* Collapsible Work archive on the homepage */
+#werk .werk-archive{margin-top:16px}
+#werk .werk-archive>summary{list-style:none;display:flex;align-items:center;gap:.5ch;min-height:44px;padding:8px 0;cursor:pointer;color:var(--color-fg);font-weight:800;letter-spacing:-.03em;font-size:clamp(1.15rem,1rem + .8vw,1.45rem);line-height:1.2}
+#werk .werk-archive>summary::-webkit-details-marker{display:none}
+#werk .werk-archive>summary::before{content:"";inline-size:.7em;block-size:.7em;flex-shrink:0;background-color:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23000' d='M3.2 5.4 8 10.2l4.8-4.8 1.2 1.2L8 12.6 2 6.6z'/%3E%3C/svg%3E") no-repeat center / contain;rotate:-90deg}
+#werk .werk-archive[open]>summary::before{rotate:0deg}
+#werk .werk-archive>summary .werk-archive-label{flex:1;min-width:0}
+#werk .werk-archive>summary:focus-visible{outline:3px solid #ff2a3a;outline-offset:2px;border-radius:8px}
+#werk .werk-archive-page{margin:0 0 4px}
+#werk .werk-archive-page a{color:var(--accent)}
+#werk .werk-archive::details-content{overflow:clip;contain:layout}
+#werk .werk-archive:not([open])::details-content{block-size:0}
+@media (prefers-reduced-motion:no-preference){
+#werk .werk-archive>summary::before{transition:rotate .2s}
+#werk .werk-archive::details-content{interpolate-size:allow-keywords;transition:block-size .3s ease-in-out,content-visibility .3s ease-in-out,display .3s ease-in-out;transition-behavior:allow-discrete}
+}
