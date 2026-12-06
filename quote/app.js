@@ -200,29 +200,59 @@
   function userWidth(layout) {
     return preferredW ? clamp(preferredW, layout.minW, layout.maxW) : layout.defW;
   }
-  function placeBlock(layout, wantedLeft, wantedTop, wantedW, blockH) {
+  /* Leave a little sideways room when the avatar forces the block into the remaining space,
+     so the Horizontal slider is not pinned at one end. Matches the default banner travel. */
+  var MIN_X_TRAVEL = 180;
+  function fitAvoidWidth(layout, wantedW, wantedLeft, top, blockH) {
     var width = clamp(Math.round(wantedW), layout.minW, layout.maxW);
-    var maxTop = Math.max(layout.minTop, layout.maxBottom - blockH);
-    var top = clamp(Math.round(wantedTop), layout.minTop, maxTop);
-    var left = clamp(Math.round(wantedLeft), layout.minLeft, layout.maxRight - width);
+    if (!layout.banner) return width;
+    var need = avatarClearLeft(top, blockH);
+    if (!(need > layout.minLeft)) return width;
+    var room = layout.maxRight - need;
+    if (room < layout.minW) return width;
+    width = Math.min(width, room);
+    if (room - width === 0 && room > layout.minW) {
+      var travel = Math.min(MIN_X_TRAVEL, room - layout.minW);
+      /* Snap to the width slider step so syncing the readout cannot change the value. */
+      width = Math.max(layout.minW, Math.floor((room - travel) / 10) * 10);
+    }
+    return width;
+  }
+  function xRange(layout, width, top, blockH) {
+    var minL = layout.minLeft, maxL = layout.maxRight - width;
     if (layout.banner) {
       var need = avatarClearLeft(top, blockH);
-      if (left < need) {
-        var room = layout.maxRight - need;
-        if (room >= layout.minW) {
-          width = Math.min(width, room);
-          left = clamp(need, need, layout.maxRight - width);
-        } else {
-          var maxB = avatarMaxBottom(left, width);
-          top = clamp(top, layout.minTop, Math.max(layout.minTop, maxB - blockH));
-        }
+      if (need > minL && layout.maxRight - need >= layout.minW) minL = Math.max(minL, need);
+    }
+    if (maxL < minL) maxL = minL;
+    return { minL: minL, maxL: maxL };
+  }
+  function sliderX(layout, width, top, blockH, xVal) {
+    var range = xRange(layout, width, top, blockH), span = range.maxL - range.minL;
+    if (span <= 0) return range.minL;
+    return Math.round(range.minL + span * (clamp(xVal, 0, 100) / 100));
+  }
+  function placeBlock(layout, wantedLeft, wantedTop, wantedW, blockH) {
+    var maxTop = Math.max(layout.minTop, layout.maxBottom - blockH);
+    var top = clamp(Math.round(wantedTop), layout.minTop, maxTop);
+    var width = fitAvoidWidth(layout, wantedW, wantedLeft, top, blockH);
+    if (layout.banner) {
+      var need = avatarClearLeft(top, blockH);
+      if (need > layout.minLeft && layout.maxRight - need < layout.minW) {
+        var rawLeft = clamp(Math.round(wantedLeft), layout.minLeft, layout.maxRight - width);
+        var maxB = avatarMaxBottom(rawLeft, width);
+        top = clamp(top, layout.minTop, Math.max(layout.minTop, maxB - blockH));
+        width = fitAvoidWidth(layout, wantedW, wantedLeft, top, blockH);
       }
     }
+    var range = xRange(layout, width, top, blockH);
+    var left = clamp(Math.round(wantedLeft), range.minL, range.maxL);
     return { left: left, top: top, width: width };
   }
   function wantedFromSliders(layout, blockH) {
     var width = userWidth(layout);
-    var left = Math.round(layout.minLeft + (layout.maxRight - width - layout.minLeft) * ((xTouched ? +shiftX.value : layout.defX) / 100));
+    var xVal = xTouched ? +shiftX.value : layout.defX;
+    var intendedLeft = Math.round(layout.minLeft + (layout.maxRight - width - layout.minLeft) * (xVal / 100));
     var maxTop = Math.max(layout.minTop, layout.maxBottom - blockH);
     var classic = classicTop(layout, blockH);
     var top;
@@ -239,11 +269,14 @@
     } else {
       top = Math.round(layout.minTop + (maxTop - layout.minTop) * (+shiftY.value / 100));
     }
-    return placeBlock(layout, left, top, width, blockH);
+    var box = placeBlock(layout, intendedLeft, top, width, blockH);
+    box.left = sliderX(layout, box.width, box.top, blockH, xVal);
+    return box;
   }
   function syncFromBox(box, layout, blockH) {
-    var maxLeft = layout.maxRight - box.width;
-    shiftX.value = String(Math.round(100 * (box.left - layout.minLeft) / Math.max(1, maxLeft - layout.minLeft)));
+    var range = xRange(layout, box.width, box.top, blockH);
+    var span = range.maxL - range.minL;
+    if (span > 0) shiftX.value = String(Math.round(100 * (box.left - range.minL) / span));
     var maxTop = Math.max(layout.minTop, layout.maxBottom - blockH);
     if (layout.banner) shiftY.value = String(sliderFromY(box.top, layout.minTop, maxTop, classicTop(layout, blockH)));
     else shiftY.value = String(Math.round(100 * (box.top - layout.minTop) / Math.max(1, maxTop - layout.minTop)));
@@ -452,8 +485,7 @@
       }
       box = wantedFromSliders(layout, m.blockH);
     }
-    if (!drag) syncFromBox(box, layout, m.blockH);
-    else syncFromBox(box, layout, m.blockH);
+    syncFromBox(box, layout, m.blockH);
     paintBlock(bg, font, typ, m, size, qw, nw, hw, box, W, card);
     lastBlock = { left: box.left, top: box.top, width: box.width, height: m.blockH };
     lastLayout = layout;
