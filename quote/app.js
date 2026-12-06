@@ -5,15 +5,22 @@
   var canvas = $("st-canvas"), ctx = canvas.getContext("2d");
   var q = $("st-quote"), nm = $("st-name"), hd = $("st-handle"), custom = $("st-custom"), fgPick = $("st-fg");
   var zone = $("st-zone"), zoneToggle = $("st-zone-toggle"), zoneLab = $("st-zone-lab"), contrastEl = $("st-contrast-h");
-  var shiftX = $("st-shift-x"), shiftY = $("st-shift-y"), blockW = $("st-block-w"), typo = $("st-type");
-  var shiftXOut = $("st-shift-x-out"), shiftYOut = $("st-shift-y-out"), blockWOut = $("st-block-w-out"), typoOut = $("st-type-out");
-  var typoHint = $("st-type-h"), layoutPos = $("st-layout-pos");
+  var shiftX = $("st-shift-x"), shiftY = $("st-shift-y"), blockW = $("st-block-w"), typo = $("st-type"), weightEl = $("st-weight");
+  var shiftXOut = $("st-shift-x-out"), shiftYOut = $("st-shift-y-out"), blockWOut = $("st-block-w-out"), typoOut = $("st-type-out"), weightOut = $("st-weight-out");
+  var typoHint = $("st-type-h"), layoutPos = $("st-layout-pos"), dragLive = $("st-drag-live");
   var FONTS = {
     sans: 'system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif',
     serif: 'Georgia, "Times New Roman", Times, serif',
     mono: 'ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace',
     rounded: 'ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", "Nunito", system-ui, sans-serif'
   };
+  var FONT_WEIGHTS = {
+    sans: [300, 400, 500, 600, 700, 800, 900],
+    serif: [400, 700],
+    mono: [400, 700],
+    rounded: [400, 700]
+  };
+  var WEIGHT_NAMES = { 300: "Light", 400: "Regular", 500: "Medium", 600: "Semibold", 700: "Bold", 800: "Extrabold", 900: "Black" };
   /* Existing Paper, Ink, Red, Ocean and Sunset keep the same colours. */
   var BGS = {
     paper: { fill: "#f6f3ec", fg: "#141414", mu: "#5b5b5b", ac: "#d62828" },
@@ -36,9 +43,11 @@
   /* Exact X header safe zone and profile-photo overlay from /banner/. */
   var SAFE = { left: 60, top: 70, right: 1440, bottom: 430 };
   var AVATAR = { cx: 207, cy: 500, r: 167 };
+  var CLASSIC_BOTTOM = AVATAR.cy - AVATAR.r - 16;
   var DEF = { q: q.value, n: nm.value, h: hd.value };
-  var fgTouched = false, typoTouched = false, lastFill = custom.value;
+  var fgTouched = false, typoTouched = false, xTouched = false, yTouched = false, wTouched = false, lastFill = custom.value;
   var COL_TOP = 90, BANNER_DEF = { x: 50, y: 50, w: 1200 };
+  var preferredW = 0, frozenTop = null, lastBlock = null, lastLayout = null, lastBanner = false, drag = null;
   function val(name) { return document.querySelector('input[name="' + name + '"]:checked').value; }
 
   function chan(c) {
@@ -105,6 +114,48 @@
     if (v === 50) return mid;
     return v + "%";
   }
+  function snapWeight(fontKey, requested) {
+    var avail = FONT_WEIGHTS[fontKey] || [400, 700], best = avail[0], d = 999, i, dd;
+    for (i = 0; i < avail.length; i++) {
+      dd = Math.abs(avail[i] - requested);
+      if (dd < d) { d = dd; best = avail[i]; }
+    }
+    return best;
+  }
+  function updateWeightReadout(fontKey) {
+    var used = snapWeight(fontKey, +weightEl.value);
+    var label = WEIGHT_NAMES[used] || String(used);
+    if (used !== +weightEl.value) label += " (" + used + ")";
+    weightOut.value = label;
+    weightEl.setAttribute("aria-valuetext", label);
+    return used;
+  }
+  function sizeLayout(W, H, banner) {
+    if (banner) {
+      return {
+        banner: true, W: W, H: H,
+        minLeft: SAFE.left, maxRight: SAFE.right,
+        minTop: COL_TOP, maxBottom: SAFE.bottom,
+        minW: 400, maxW: SAFE.right - SAFE.left,
+        defW: BANNER_DEF.w, defX: BANNER_DEF.x,
+        startSize: Math.round(H * 0.12),
+        autoAvail: CLASSIC_BOTTOM - COL_TOP
+      };
+    }
+    var pad = Math.round(W * 0.09), wide = W > H;
+    var quoteTop = pad + Math.round(H * (wide ? 0.1 : 0.09));
+    var footH = Math.round(H * (wide ? 0.2 : 0.16));
+    return {
+      banner: false, W: W, H: H, wide: wide, pad: pad,
+      minLeft: pad, maxRight: W - pad,
+      minTop: pad, maxBottom: H - pad,
+      classicQuoteTop: quoteTop,
+      minW: 280, maxW: W - 2 * pad,
+      defW: W - 2 * pad, defX: 0,
+      startSize: Math.round(H * (wide ? 0.095 : 0.075)),
+      autoAvail: H - quoteTop - footH - pad * 0.6
+    };
+  }
   function avatarMaxBottom(left, width) {
     var x0 = Math.max(left, AVATAR.cx - AVATAR.r);
     var x1 = Math.min(left + width, AVATAR.cx + AVATAR.r);
@@ -116,43 +167,131 @@
     }
     return maxB;
   }
-  function bannerBox() {
-    var width = clamp(Math.round(+blockW.value), 400, SAFE.right - SAFE.left);
-    var minLeft = SAFE.left, maxLeft = SAFE.right - width;
-    var left = Math.round(minLeft + (maxLeft - minLeft) * (+shiftX.value / 100));
-    return { left: left, width: width, minTop: COL_TOP, maxBottom: avatarMaxBottom(left, width) };
+  function avatarClearLeft(top, height) {
+    var y0 = Math.max(top, AVATAR.cy - AVATAR.r);
+    var y1 = Math.min(top + height, AVATAR.cy + AVATAR.r);
+    if (y0 > y1) return -Infinity;
+    var yNear = Math.max(y0, Math.min(AVATAR.cy, y1));
+    var inside = AVATAR.r * AVATAR.r - (yNear - AVATAR.cy) * (yNear - AVATAR.cy);
+    if (inside <= 0) return -Infinity;
+    return Math.ceil(AVATAR.cx + Math.sqrt(inside) + 16);
   }
-  function typoMetrics(k, H, name, handle) {
+  function classicTop(layout, blockH) {
+    if (layout.banner) {
+      var maxTop = Math.max(layout.minTop, CLASSIC_BOTTOM - blockH);
+      return Math.round(layout.minTop + (maxTop - layout.minTop) * 0.5);
+    }
+    var top = layout.classicQuoteTop;
+    if (top + blockH > layout.maxBottom) top = Math.max(layout.minTop, layout.maxBottom - blockH);
+    return top;
+  }
+  function yFromSlider(minTop, maxTop, classic) {
+    var v = +shiftY.value;
+    classic = clamp(classic, minTop, maxTop);
+    if (v === 50) return Math.round(classic);
+    if (v < 50) return Math.round(minTop + (classic - minTop) * (v / 50));
+    return Math.round(classic + (maxTop - classic) * ((v - 50) / 50));
+  }
+  function sliderFromY(top, minTop, maxTop, classic) {
+    classic = clamp(classic, minTop, maxTop);
+    if (top <= classic) return Math.round(50 * (top - minTop) / Math.max(1, classic - minTop));
+    return Math.round(50 + 50 * (top - classic) / Math.max(1, maxTop - classic));
+  }
+  function userWidth(layout) {
+    return preferredW ? clamp(preferredW, layout.minW, layout.maxW) : layout.defW;
+  }
+  function placeBlock(layout, wantedLeft, wantedTop, wantedW, blockH) {
+    var width = clamp(Math.round(wantedW), layout.minW, layout.maxW);
+    var maxTop = Math.max(layout.minTop, layout.maxBottom - blockH);
+    var top = clamp(Math.round(wantedTop), layout.minTop, maxTop);
+    var left = clamp(Math.round(wantedLeft), layout.minLeft, layout.maxRight - width);
+    if (layout.banner) {
+      var need = avatarClearLeft(top, blockH);
+      if (left < need) {
+        var room = layout.maxRight - need;
+        if (room >= layout.minW) {
+          width = Math.min(width, room);
+          left = clamp(need, need, layout.maxRight - width);
+        } else {
+          var maxB = avatarMaxBottom(left, width);
+          top = clamp(top, layout.minTop, Math.max(layout.minTop, maxB - blockH));
+        }
+      }
+    }
+    return { left: left, top: top, width: width };
+  }
+  function wantedFromSliders(layout, blockH) {
+    var width = userWidth(layout);
+    var left = Math.round(layout.minLeft + (layout.maxRight - width - layout.minLeft) * ((xTouched ? +shiftX.value : layout.defX) / 100));
+    var maxTop = Math.max(layout.minTop, layout.maxBottom - blockH);
+    var classic = classicTop(layout, blockH);
+    var top;
+    if (!yTouched) {
+      if (typoTouched && frozenTop != null) {
+        top = frozenTop;
+        if (top + blockH > layout.maxBottom) top = Math.max(layout.minTop, layout.maxBottom - blockH);
+      } else {
+        top = classic;
+        frozenTop = top;
+      }
+    } else if (layout.banner) {
+      top = yFromSlider(layout.minTop, maxTop, classic);
+    } else {
+      top = Math.round(layout.minTop + (maxTop - layout.minTop) * (+shiftY.value / 100));
+    }
+    return placeBlock(layout, left, top, width, blockH);
+  }
+  function syncFromBox(box, layout, blockH) {
+    var maxLeft = layout.maxRight - box.width;
+    shiftX.value = String(Math.round(100 * (box.left - layout.minLeft) / Math.max(1, maxLeft - layout.minLeft)));
+    var maxTop = Math.max(layout.minTop, layout.maxBottom - blockH);
+    if (layout.banner) shiftY.value = String(sliderFromY(box.top, layout.minTop, maxTop, classicTop(layout, blockH)));
+    else shiftY.value = String(Math.round(100 * (box.top - layout.minTop) / Math.max(1, maxTop - layout.minTop)));
+    blockW.min = String(layout.minW);
+    blockW.max = String(layout.maxW);
+    blockW.value = String(box.width);
+  }
+  function typoMetrics(k, H, name, handle, card) {
     k = k || 1;
-    var markSize = Math.max(16, Math.round(H * 0.14 * k));
-    var ns = Math.max(12, Math.round(H * 0.056 * k));
-    var hs = Math.max(10, Math.round(ns * 0.85));
-    var barH = Math.max(3, Math.round(H * 0.008 * Math.min(1.25, Math.max(0.75, k))));
-    var markPad = Math.round(markSize * 0.58);
-    var gap = Math.max(10, Math.round(18 * k));
-    var footH = barH + (name ? ns + 8 : 0) + (handle ? hs + 6 : 0);
+    var markSize, ns, hs, barH, markPad, gap, footH;
+    if (card) {
+      markSize = Math.round(H * (card.wide ? 0.2 : 0.16) * k);
+      ns = Math.max(12, Math.round(H * (card.wide ? 0.05 : 0.036) * k));
+      hs = Math.max(10, Math.round(ns * 0.85));
+      barH = Math.max(4, Math.round(H * 0.006));
+      markPad = 0;
+      gap = Math.max(14, Math.round(H * 0.025 * Math.min(1.25, Math.max(0.75, k))));
+    } else {
+      markSize = Math.max(16, Math.round(H * 0.14 * k));
+      ns = Math.max(12, Math.round(H * 0.056 * k));
+      hs = Math.max(10, Math.round(ns * 0.85));
+      barH = Math.max(3, Math.round(H * 0.008 * Math.min(1.25, Math.max(0.75, k))));
+      markPad = Math.round(markSize * 0.58);
+      gap = Math.max(10, Math.round(18 * k));
+    }
+    footH = barH + (name ? ns + 8 : 0) + (handle ? hs + 6 : 0);
     return { k: k, markSize: markSize, markPad: markPad, ns: ns, hs: hs, barH: barH, gap: gap, footH: footH };
   }
-  function measureQuote(text, font, size, maxW, typ) {
-    var lh = size * 1.28;
-    ctx.font = "600 " + size + "px " + font;
+  function measureQuote(text, font, size, maxW, typ, qw, lineH) {
+    var lh = size * (lineH || 1.28);
+    ctx.font = qw + " " + size + "px " + font;
     var lines = wrap(text, maxW);
     var quoteH = typ.markPad + lines.length * lh + Math.round(size * 0.25);
     return { lines: lines, lh: lh, quoteH: quoteH, blockH: quoteH + (typ.footH ? typ.gap + typ.footH : 0) };
   }
-  function autoQuoteSize(text, font, maxW, availH, H, name, handle, startSize) {
-    var typ = typoMetrics(1, H, name, handle), size = startSize, m;
+  function autoQuoteSize(text, font, maxW, availH, H, name, handle, startSize, qw, card) {
+    var typ = typoMetrics(1, H, name, handle, card), size = startSize, m;
     for (; size > 16; size -= 2) {
-      m = measureQuote(text, font, size, maxW, typ);
+      m = measureQuote(text, font, size, maxW, typ, qw, card ? 1.3 : 1.28);
       if (m.blockH <= availH) break;
     }
     return size;
   }
-  function maxQuoteSize(text, font, maxW, availH, H, name, handle, autoSize) {
-    var size = autoSize, typ, m;
-    for (size = autoSize + 2; size <= Math.min(160, Math.floor(availH)); size += 2) {
-      typ = typoMetrics(size / autoSize, H, name, handle);
-      m = measureQuote(text, font, size, maxW, typ);
+  function maxQuoteSize(text, font, maxW, availH, H, name, handle, autoSize, qw, card) {
+    var size = autoSize, typ, m, cap = Math.min(200, Math.max(autoSize, Math.floor(availH)));
+    for (size = autoSize + 2; size <= cap; size += 2) {
+      typ = typoMetrics(size / autoSize, H, name, handle, card);
+      m = measureQuote(text, font, size, maxW, typ, qw, card ? 1.3 : 1.28);
       if (m.blockH > availH) return size - 2;
     }
     return size - 2;
@@ -175,22 +314,38 @@
     typoHint.className = warn ? "st-hint st-flag" : "st-hint";
     return used;
   }
-  function updatePosReadout() {
+  function updatePosReadout(layout) {
     shiftXOut.value = posLabel(shiftX.value, "Left", "Centre", "Right");
-    shiftYOut.value = posLabel(shiftY.value, "Top", "Centre", "Bottom");
+    if (layout && !layout.banner) {
+      shiftYOut.value = !yTouched ? "Default" : posLabel(shiftY.value, "Top", "Centre", "Bottom");
+    } else {
+      shiftYOut.value = posLabel(shiftY.value, "Top", "Centre", "Bottom");
+    }
     blockWOut.value = blockW.value + " px";
     shiftX.setAttribute("aria-valuetext", shiftXOut.value);
     shiftY.setAttribute("aria-valuetext", shiftYOut.value);
     blockW.setAttribute("aria-valuetext", blockWOut.value);
   }
+  function applySliderBounds(layout) {
+    blockW.min = String(layout.minW);
+    blockW.max = String(layout.maxW);
+    if (!wTouched) {
+      preferredW = layout.defW;
+      blockW.value = String(layout.defW);
+    } else {
+      blockW.value = String(clamp(+blockW.value, layout.minW, layout.maxW));
+    }
+    if (!xTouched) shiftX.value = String(layout.defX);
+    if (!yTouched) shiftY.value = layout.banner ? "50" : "0";
+  }
   function resetLayout() {
-    shiftX.value = String(BANNER_DEF.x);
-    shiftY.value = String(BANNER_DEF.y);
-    blockW.value = String(BANNER_DEF.w);
-    typoTouched = false;
+    typoTouched = xTouched = yTouched = wTouched = false;
+    frozenTop = null;
+    preferredW = 0;
+    weightEl.value = "600";
     updatePosReadout();
     draw();
-    S.say("Layout reset to the default position, width and text size.");
+    S.say("Layout reset to the default position, width, text size and weight.");
   }
 
   function theme() {
@@ -222,65 +377,87 @@
     else contrastEl.className = "st-hint";
   }
 
-  function drawCard(W, H, wide, bg, font) {
-    var pad = Math.round(W * .09), maxW = W - pad * 2;
-    var footH = Math.round(H * (wide ? .2 : .16)), top = pad + Math.round(H * (wide ? .1 : .09)), avail = H - top - footH - pad * .6;
-    var text = (q.value || " ").trim().slice(0, 400), name = nm.value.trim(), handle = hd.value.trim();
-    var autoSize = Math.round(H * (wide ? .095 : .075)), lines, lh;
-    for (; autoSize > 18; autoSize -= 2) {
-      ctx.font = "600 " + autoSize + "px " + font; lh = autoSize * 1.3; lines = wrap(text, maxW);
-      if (lines.length * lh <= avail) break;
+  function paintBlock(bg, font, typ, m, size, qw, nw, hw, box, W, card) {
+    var left = box.left, blockTop = box.top;
+    if (card) {
+      ctx.fillStyle = bg.ac; ctx.font = "700 " + typ.markSize + "px Georgia, serif"; ctx.textBaseline = "top";
+      ctx.fillText("“", left - 6, Math.max(0, blockTop - card.H * (card.wide ? 0.13 : 0.12)));
+      ctx.fillStyle = bg.fg; ctx.textBaseline = "alphabetic";
+      ctx.font = qw + " " + size + "px " + font;
+      var y = blockTop + size;
+      m.lines.forEach(function (l) { ctx.fillText(l, left, y); y += m.lh; });
+    } else {
+      ctx.fillStyle = bg.ac; ctx.font = "700 " + typ.markSize + "px Georgia, serif"; ctx.textBaseline = "top";
+      ctx.fillText("“", left, blockTop);
+      ctx.fillStyle = bg.fg; ctx.textBaseline = "alphabetic";
+      ctx.font = qw + " " + size + "px " + font;
+      y = blockTop + typ.markPad + size;
+      m.lines.forEach(function (l) { ctx.fillText(l, left, y); y += m.lh; });
     }
-    var size = pickTypeSize(autoSize, autoSize), k = autoSize ? size / autoSize : 1;
-    ctx.font = "600 " + size + "px " + font; lh = size * 1.3; lines = wrap(text, maxW);
-    var mark = Math.round(H * (wide ? .2 : .16) * k);
-    ctx.fillStyle = bg.ac; ctx.font = "700 " + mark + "px Georgia, serif"; ctx.textBaseline = "top";
-    ctx.fillText("“", pad - 6, pad - H * .03);
-    ctx.fillStyle = bg.fg; ctx.textBaseline = "alphabetic";
-    ctx.font = "600 " + size + "px " + font;
-    var y = top + size; lines.forEach(function (l) { ctx.fillText(l, pad, y); y += lh; });
-    var fy = H - pad - Math.round(H * .02);
-    ctx.fillStyle = bg.ac; ctx.fillRect(pad, fy - Math.round(H * (wide ? .14 : .11)), Math.round(W * .06), Math.max(4, Math.round(H * .006)));
-    var ns = Math.round(H * (wide ? .05 : .036) * k);
-    ctx.font = "700 " + ns + "px " + font; ctx.fillStyle = bg.fg;
-    if (name) ctx.fillText(name.slice(0, 50), pad, fy - (handle ? ns * 1.15 : 0));
-    ctx.font = "400 " + Math.round(ns * .85) + "px " + font; ctx.fillStyle = bg.mu;
-    if (handle) ctx.fillText(handle.slice(0, 40), pad, fy);
-    return text;
-  }
-
-  function drawBanner(bg, font) {
-    var W = 1500, H = 500;
-    var text = (q.value || " ").trim().slice(0, 400), name = nm.value.trim(), handle = hd.value.trim();
-    var box = bannerBox(), avail = Math.max(24, box.maxBottom - box.minTop);
-    var autoSize = autoQuoteSize(text, font, box.width, avail, H, name, handle, Math.round(H * 0.12));
-    var maxFit = maxQuoteSize(text, font, box.width, avail, H, name, handle, autoSize);
-    var size = pickTypeSize(autoSize, maxFit);
-    var typ = typoMetrics(autoSize ? size / autoSize : 1, H, name, handle);
-    var m = measureQuote(text, font, size, box.width, typ);
-    var maxTop = Math.max(box.minTop, box.maxBottom - m.blockH);
-    var blockTop = Math.round(box.minTop + (maxTop - box.minTop) * (+shiftY.value / 100));
-    ctx.fillStyle = bg.ac; ctx.font = "700 " + typ.markSize + "px Georgia, serif"; ctx.textBaseline = "top";
-    ctx.fillText("“", box.left, blockTop);
-    ctx.fillStyle = bg.fg; ctx.textBaseline = "alphabetic";
-    ctx.font = "600 " + size + "px " + font;
-    var y = blockTop + typ.markPad + size;
-    m.lines.forEach(function (l) { ctx.fillText(l, box.left, y); y += m.lh; });
     if (typ.footH) {
-      var footBottom = blockTop + m.blockH;
+      var footBottom = blockTop + m.blockH, name = nm.value.trim(), handle = hd.value.trim();
       ctx.textBaseline = "bottom";
       if (handle) {
-        ctx.font = "400 " + typ.hs + "px " + font; ctx.fillStyle = bg.mu;
-        ctx.fillText(handle.slice(0, 40), box.left, footBottom);
+        ctx.font = hw + " " + typ.hs + "px " + font; ctx.fillStyle = bg.mu;
+        ctx.fillText(handle.slice(0, 40), left, footBottom);
       }
       if (name) {
-        ctx.font = "700 " + typ.ns + "px " + font; ctx.fillStyle = bg.fg;
-        ctx.fillText(name.slice(0, 50), box.left, footBottom - (handle ? typ.hs + 6 : 0));
+        ctx.font = nw + " " + typ.ns + "px " + font; ctx.fillStyle = bg.fg;
+        ctx.fillText(name.slice(0, 50), left, footBottom - (handle ? typ.hs + 6 : 0));
       }
       var barBottom = footBottom - (handle ? typ.hs + 6 : 0) - (name ? typ.ns + 8 : 0);
       ctx.fillStyle = bg.ac;
-      ctx.fillRect(box.left, barBottom - typ.barH, Math.round(W * 0.05 * Math.min(1.15, typ.k)), typ.barH);
+      ctx.fillRect(left, barBottom - typ.barH, Math.round(W * (card ? 0.06 : 0.05) * Math.min(1.15, typ.k)), typ.barH);
     }
+  }
+
+  function drawLayout(W, H, layout, bg, font, fontKey) {
+    var text = (q.value || " ").trim().slice(0, 400), name = nm.value.trim(), handle = hd.value.trim();
+    var qw = snapWeight(fontKey, +weightEl.value);
+    var nw = snapWeight(fontKey, Math.max(qw, 700));
+    var hw = snapWeight(fontKey, Math.min(qw, 400));
+    updateWeightReadout(fontKey);
+    applySliderBounds(layout);
+    var width = userWidth(layout);
+    var card = layout.banner ? null : layout;
+    var autoSize, maxFit, typ, m, size, box, fullAvail;
+    if (layout.banner) {
+      autoSize = autoQuoteSize(text, font, width, layout.autoAvail, H, name, handle, layout.startSize, qw, null);
+      fullAvail = layout.maxBottom - layout.minTop;
+      maxFit = maxQuoteSize(text, font, width, fullAvail, H, name, handle, autoSize, qw, null);
+      size = pickTypeSize(autoSize, maxFit);
+      typ = typoMetrics(autoSize ? size / autoSize : 1, H, name, handle, null);
+      m = measureQuote(text, font, size, width, typ, qw, 1.28);
+    } else {
+      autoSize = layout.startSize;
+      typ = typoMetrics(1, H, name, handle, card);
+      for (; autoSize > 18; autoSize -= 2) {
+        m = measureQuote(text, font, autoSize, width, typ, qw, 1.3);
+        if (m.lines.length * m.lh <= layout.autoAvail) break;
+      }
+      fullAvail = layout.maxBottom - layout.minTop;
+      maxFit = maxQuoteSize(text, font, width, fullAvail, H, name, handle, autoSize, qw, card);
+      size = pickTypeSize(autoSize, maxFit);
+      typ = typoMetrics(autoSize ? size / autoSize : 1, H, name, handle, card);
+      m = measureQuote(text, font, size, width, typ, qw, 1.3);
+    }
+    box = wantedFromSliders(layout, m.blockH);
+    if (box.width !== width) {
+      if (layout.banner) {
+        typ = typoMetrics(autoSize ? size / autoSize : 1, H, name, handle, null);
+        m = measureQuote(text, font, size, box.width, typ, qw, 1.28);
+      } else {
+        typ = typoMetrics(autoSize ? size / autoSize : 1, H, name, handle, card);
+        m = measureQuote(text, font, size, box.width, typ, qw, 1.3);
+      }
+      box = wantedFromSliders(layout, m.blockH);
+    }
+    if (!drag) syncFromBox(box, layout, m.blockH);
+    else syncFromBox(box, layout, m.blockH);
+    paintBlock(bg, font, typ, m, size, qw, nw, hw, box, W, card);
+    lastBlock = { left: box.left, top: box.top, width: box.width, height: m.blockH };
+    lastLayout = layout;
+    lastBanner = !!layout.banner;
     return text;
   }
 
@@ -288,21 +465,84 @@
     var sizeKey = val("size"), banner = sizeKey === "banner", wide = sizeKey === "wide";
     var W = banner ? 1500 : wide ? 1200 : 1080, H = banner ? 500 : wide ? 675 : 1080;
     canvas.width = W; canvas.height = H;
-    var themed = theme(), bg = themed.bg, font = FONTS[val("font")];
+    var themed = theme(), bg = themed.bg, fontKey = val("font"), font = FONTS[fontKey];
     if (bg.grad) { var g = ctx.createLinearGradient(0, 0, W, H); g.addColorStop(0, bg.grad[0]); g.addColorStop(1, bg.grad[1]); ctx.fillStyle = g; }
     else ctx.fillStyle = bg.fill;
     ctx.fillRect(0, 0, W, H);
-    var text = banner ? drawBanner(bg, font) : drawCard(W, H, wide, bg, font);
+    var layout = sizeLayout(W, H, banner);
+    var text = drawLayout(W, H, layout, bg, font, fontKey);
     var name = nm.value.trim(), handle = hd.value.trim();
     canvas.setAttribute("aria-label", "Preview of your quote card, " + W + " by " + H + " pixels: “" + text.slice(0, 120) + "”" + (name ? " — " + name : "") + (handle ? " " + handle : ""));
     $("st-custom-f").hidden = val("bg") !== "custom";
     zoneLab.hidden = !banner;
-    layoutPos.hidden = !banner;
+    layoutPos.hidden = false;
     if (!banner) zone.hidden = true;
     else zone.hidden = !zoneToggle.checked;
-    updatePosReadout();
+    updatePosReadout(layout);
     showContrast(themed.warn);
   }
+
+  function canvasPoint(e) {
+    var r = canvas.getBoundingClientRect();
+    return { x: (e.clientX - r.left) * (canvas.width / r.width), y: (e.clientY - r.top) * (canvas.height / r.height) };
+  }
+  function hitBlock(pt) {
+    if (!lastBlock) return false;
+    var pad = 32;
+    return pt.x >= lastBlock.left - pad && pt.x <= lastBlock.left + lastBlock.width + pad &&
+      pt.y >= lastBlock.top - pad && pt.y <= lastBlock.top + lastBlock.height + pad;
+  }
+  function applyWanted(left, top) {
+    if (!lastBlock || !lastLayout) return;
+    xTouched = true; yTouched = true;
+    var box = placeBlock(lastLayout, left, top, userWidth(lastLayout), lastBlock.height);
+    syncFromBox(box, lastLayout, lastBlock.height);
+    draw();
+  }
+  function endDrag(e) {
+    if (!drag) return;
+    if (e && e.pointerId != null && drag.id !== e.pointerId) return;
+    drag = null;
+    canvas.classList.remove("is-dragging");
+    if (dragLive) dragLive.textContent = "Text moved.";
+  }
+
+  canvas.addEventListener("pointerdown", function (e) {
+    if (e.button !== 0) return;
+    var pt = canvasPoint(e);
+    if (!hitBlock(pt)) return;
+    e.preventDefault();
+    try { canvas.focus({ preventScroll: true }); } catch (err) { /* ignore */ }
+    canvas.setPointerCapture(e.pointerId);
+    canvas.classList.add("is-dragging");
+    canvas.classList.remove("is-grab");
+    drag = { id: e.pointerId, ox: pt.x - lastBlock.left, oy: pt.y - lastBlock.top };
+  });
+  canvas.addEventListener("pointermove", function (e) {
+    if (drag && e.pointerId === drag.id) {
+      e.preventDefault();
+      var pt = canvasPoint(e);
+      applyWanted(pt.x - drag.ox, pt.y - drag.oy);
+      return;
+    }
+    if (hitBlock(canvasPoint(e))) canvas.classList.add("is-grab");
+    else canvas.classList.remove("is-grab");
+  });
+  canvas.addEventListener("pointerup", endDrag);
+  canvas.addEventListener("pointercancel", endDrag);
+  canvas.addEventListener("lostpointercapture", endDrag);
+  canvas.addEventListener("keydown", function (e) {
+    var step = e.shiftKey ? 40 : 16, dx = 0, dy = 0;
+    if (e.key === "ArrowLeft") dx = -step;
+    else if (e.key === "ArrowRight") dx = step;
+    else if (e.key === "ArrowUp") dy = -step;
+    else if (e.key === "ArrowDown") dy = step;
+    else return;
+    if (!lastBlock) return;
+    e.preventDefault();
+    applyWanted(lastBlock.left + dx, lastBlock.top + dy);
+    if (dragLive) dragLive.textContent = "Text moved.";
+  });
 
   var t = 0;
   function later() { clearTimeout(t); t = setTimeout(draw, 60); }
@@ -310,7 +550,10 @@
   custom.addEventListener("input", function () { draw(); });
   fgPick.addEventListener("input", function () { fgTouched = true; draw(); });
   typo.addEventListener("input", function () { typoTouched = true; draw(); });
-  [shiftX, shiftY, blockW].forEach(function (el) { el.addEventListener("input", function () { updatePosReadout(); draw(); }); });
+  weightEl.addEventListener("input", function () { draw(); });
+  shiftX.addEventListener("input", function () { xTouched = true; updatePosReadout(lastLayout); draw(); });
+  shiftY.addEventListener("input", function () { yTouched = true; updatePosReadout(lastLayout); draw(); });
+  blockW.addEventListener("input", function () { wTouched = true; preferredW = +blockW.value; updatePosReadout(lastLayout); draw(); });
   $("st-layout-reset").addEventListener("click", resetLayout);
   zoneToggle.addEventListener("change", function () {
     zone.hidden = !zoneToggle.checked;
