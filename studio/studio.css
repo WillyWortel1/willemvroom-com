@@ -6,13 +6,15 @@
 .st-section>h2{margin:0 0 6px}
 .st-lead{margin:0 0 18px;max-width:40rem;color:var(--color-muted);line-height:1.6}
 .st-tiles{list-style:none;margin:0;padding:0;display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr))}
-.st-tile{display:flex;flex-direction:column;gap:10px;height:100%;padding:20px 18px;background:var(--card);border:1px solid var(--color-line);border-radius:16px;box-shadow:0 1px 2px rgba(0,0,0,.04);color:var(--color-fg);text-decoration:none;transition:border-color .2s,transform .2s}
+.st-tile{position:relative;display:flex;flex-direction:column;gap:10px;height:100%;padding:20px 18px;background:var(--card);border:1px solid var(--color-line);border-radius:16px;box-shadow:0 1px 2px rgba(0,0,0,.04);color:var(--color-fg);text-decoration:none;transition:border-color .2s,transform .2s}
 .st-tile:hover{border-color:#d62828;transform:translateY(-2px)}
 .st-tile svg{width:36px;height:36px;color:#d62828;flex:none}
 .st-tile-name{margin:0;font-weight:750;font-size:1.1rem;letter-spacing:-.01em}
 .st-tile-line{margin:0;color:var(--color-muted);font-size:.92rem;line-height:1.5}
 .st-tile-go{margin-top:auto;font-size:.85rem;font-weight:600;color:var(--accent)}
 .st-tile-tag{display:inline-block;margin-left:6px;padding:1px 8px;border:1px solid var(--color-line);border-radius:999px;font-size:.72rem;font-weight:600;color:var(--color-muted);vertical-align:middle}
+.st-tile-new{position:absolute;top:12px;right:12px;margin:0;display:inline-flex;align-items:center;justify-content:center;min-height:28px;padding:0 10px;width:fit-content;border-radius:999px;background:#d62828;color:#fff;font-size:.72rem;font-weight:700;letter-spacing:.08em;line-height:1}
+
 @media (prefers-reduced-motion:reduce){.st-tile{transition:none}.st-tile:hover{transform:none}}
 
 .st-work{display:grid;gap:16px;align-items:start}
