@@ -1,0 +1,21 @@
+/* Meme Maker: extras on top of /studio/studio.css. Anton: SIL Open Font License 1.1 (see OFL-Anton.txt), self-hosted. */
+@font-face{font-family:"Anton Meme";src:url("/meme/Anton-Regular-latin.woff2?v=20261206-meme") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+.mm-panel{list-style:none;display:grid;gap:8px;padding:12px;border:1px solid var(--color-line);border-radius:12px;background:var(--color-bg)}
+html.dark .mm-panel{background:#0b0b0b}
+.mm-panel .st-field{margin-top:0}
+.mm-row{display:flex;flex-wrap:wrap;gap:8px}
+.mm-small{min-height:44px;padding:0 12px;font-size:.85rem}
+.mm-sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;margin:-1px;overflow:hidden;white-space:nowrap}
+.mm-chips{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px;max-height:min(60vh,480px);overflow:auto}
+.mm-chip{display:flex;align-items:center;gap:8px;padding:8px;border:1px solid var(--color-line);border-radius:12px;background:var(--color-bg);flex-wrap:wrap}
+html.dark .mm-chip{background:#0b0b0b}
+.mm-grip{display:inline-flex;align-items:center;justify-content:center;width:28px;min-height:44px;color:var(--color-muted);cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;letter-spacing:-2px}
+.mm-thumb{flex:none;width:48px;height:48px;border-radius:6px;background:#3a3a40}
+.mm-chipname{flex:1 1 90px;min-width:0;font-size:.85rem;color:var(--color-fg);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mm-sel select{min-height:44px;max-width:150px;padding:0 8px;border:1px solid var(--color-line);border-radius:10px;background:var(--color-bg);color:var(--color-fg);font:inherit;font-size:.85rem}
+.mm-sel select:focus-visible{outline:3px solid #ff2a3a;outline-offset:2px}
+.mm-ghost{position:fixed;left:0;top:0;z-index:50;pointer-events:none;width:48px;height:48px;border-radius:8px;overflow:hidden;box-shadow:0 4px 14px rgba(0,0,0,.35);opacity:.92}
+.mm-ghost canvas{display:block;width:48px;height:48px}
+.mm-tl{display:grid;gap:0 12px;grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}
+#st-layout-d{min-height:3em}
+.mm-hook{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}

@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en-US" class="antialiased">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>GIF Maker: make a GIF from images or a video clip — willemvroom.com</title>
+<meta name="description" content="Make an animated GIF from several images or a short video clip. Reorder frames, set the delay, width, speed, loop and a caption, and see the file size. Free, runs in your browser.">
+<link rel="canonical" href="https://willemvroom.com/gif/">
+<meta name="theme-color" content="#f6f6f6">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<script src="/textsize.js?v=4"></script>
+<link rel="stylesheet" href="/styles.css?v=20261115-nofonts">
+<link rel="stylesheet" href="/site.css?v=20261125-contact-dm">
+<link rel="stylesheet" href="/studio/studio.css?v=20261206-studio">
+<link rel="stylesheet" href="/gif/gif.css?v=20261206-gif">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="Willem Vroom">
+<meta property="og:url" content="https://willemvroom.com/gif/">
+<meta property="og:title" content="GIF Maker: make a GIF from images or a video clip">
+<meta property="og:description" content="Make an animated GIF from several images or a short video clip. Reorder frames, set the delay, width, speed, loop and a caption, and see the file size. Free, runs in your browser.">
+<meta property="og:image" content="https://willemvroom.com/gif/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script>(function(){try{var t=localStorage.getItem("wv-theme");if(t==="dark"||(!t&&matchMedia("(prefers-color-scheme: dark)").matches)){document.documentElement.classList.add("dark");var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content","#0b0b0b");}}catch(e){}})();</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"GIF Maker","url":"https://willemvroom.com/gif/","description":"Make an animated GIF from several images or a short video clip. Reorder frames, set the delay, width, speed, loop and a caption, and see the file size. Free, runs in your browser.","applicationCategory":"MultimediaApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","inLanguage":"en","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"CollectionPage","name":"Image Studio","url":"https://willemvroom.com/studio/"},"author":{"@type":"Person","name":"Willem Vroom","url":"https://willemvroom.com/"}}</script>
+<style>.ai-glow{color:#ff2a3a;text-shadow:0 0 12px rgba(255,42,58,.55)}</style>
+<script defer src="https://willem-preview.tail3d2af.ts.net/script.js" data-website-id="562652b5-26df-4166-874d-24a320b8b178" data-domains="willemvroom.com,www.willemvroom.com"></script></head>
+<body>
+<div id="top" class="bg-bg text-fg">
+<a class="skip" href="#inhoud">Skip to content</a>
+<header class="wv-head"><a href="/" class="home">willemvroom.com</a><nav>
+<span id="ts" role="group" aria-label="Text size"><button type="button" data-d="-1" aria-label="Smaller text" class="ts-s">A</button><span class="ts-sep" aria-hidden="true">|</span><button type="button" data-d="1" aria-label="Larger text" class="ts-l">A</button></span><button id="thm" type="button" aria-label="Toggle theme"><svg class="moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+</nav></header>
+<main id="inhoud">
+<section class="mx-auto grid max-w-6xl gap-12 px-5 pt-16 pb-8 sm:px-8 sm:pt-24 lg:grid-cols-12 lg:gap-8 lg:pt-28">
+<div class="lg:col-span-8">
+<a href="/studio/" class="st-back rise">← Image Studio</a>
+<h1 class="rise max-w-xl font-display text-2xl leading-snug text-fg">GIF <span class="dot ai-glow">Maker</span>.</h1>
+<p class="rise rise-4 mt-5 max-w-xl text-base text-muted">Turn a few images or a short video clip into an animated GIF. Reorder the frames, choose the delay, size, speed and a caption, and see the file size before you download. It warns you when the GIF is too big for X. Everything runs in your browser. Nothing is uploaded.</p>
+</div>
+</section>
+<section id="maker" class="mx-auto max-w-6xl px-5 pb-8 sm:px-8 st-section" aria-labelledby="maker-t">
+<h2 id="maker-t" class="section-title">Make your GIF</h2>
+<p class="st-lead">An example is loaded. Add your own images or a clip to replace it.</p>
+<div class="st-work">
+<div class="st-stage">
+<input type="file" id="st-file-img" class="st-file" accept="image/png,image/jpeg,image/webp,image/gif,image/avif,image/heic,image/heif,.png,.jpg,.jpeg,.webp,.gif,.avif,.heic,.heif" multiple aria-describedby="st-file-h">
+<input type="file" id="st-file-vid" class="st-file" accept="video/*,.mp4,.mov,.m4v,.webm" aria-describedby="st-file-h">
+<div class="st-bar" style="margin:0 0 10px">
+<label for="st-file-img" class="st-btn">Add images</label>
+<label for="st-file-vid" class="st-btn">Open video</label>
+<button type="button" id="st-example" class="st-btn st-ghost">Show example</button>
+</div>
+<p class="st-hint" id="st-file-h" style="margin:0 0 10px">Add several images, or open one short video clip. You can also drop files onto the preview. Nothing is uploaded. An animated GIF used as an image counts as one frame.</p>
+<div id="st-preview" class="st-preview gif-box" style="aspect-ratio:16/9;max-width:min(100%,124vh)">
+<img id="st-gif" alt="Preview of your GIF" hidden>
+<p id="st-ph" class="gif-ph">Show the example, add images or open a video to start.</p>
+<progress id="st-prog" class="gif-prog" max="100" value="0" aria-label="Making the GIF" hidden></progress>
+</div>
+<div class="st-bar" role="toolbar" aria-label="GIF actions">
+<button type="button" id="st-download" class="st-btn" disabled>Download GIF</button>
+<button type="button" id="st-share" class="st-btn st-ghost" hidden disabled>Share</button>
+<button type="button" id="st-replay" class="st-btn st-ghost" disabled>Replay</button>
+</div>
+<div class="gif-result">
+<div class="st-stats" id="st-stats" aria-live="polite" aria-atomic="true">
+<div class="st-stat"><b id="st-s-size">–</b><span>File size</span></div>
+<div class="st-stat"><b id="st-s-dim">–</b><span>Dimensions</span></div>
+<div class="st-stat"><b id="st-s-frames">–</b><span>Frames</span></div>
+<div class="st-stat"><b id="st-s-dur">–</b><span>Length</span></div>
+</div>
+<p id="st-warn" class="gif-warn" aria-live="polite"></p>
+</div>
+<p id="st-status" class="st-status" role="status" aria-live="polite"></p>
+</div>
+<form id="st-form" class="st-form" aria-labelledby="maker-t" novalidate>
+<fieldset class="st-card">
+<legend>Source</legend>
+<p class="st-field-l" id="st-mode-l" style="margin-top:12px">What are you making it from?</p>
+<div class="st-seg" role="radiogroup" aria-labelledby="st-mode-l">
+<input type="radio" name="mode" id="st-mode-images" value="images" checked><label for="st-mode-images">Images</label>
+<input type="radio" name="mode" id="st-mode-video" value="video"><label for="st-mode-video">Video clip</label>
+</div>
+<div id="st-images-box">
+<p class="st-field-l" style="margin-top:14px" id="st-frames-l">Frames</p>
+<ol id="st-frames" class="st-list gif-frames" aria-labelledby="st-frames-l"><li class="gif-item" data-id="1"><div class="gif-row"><span class="gif-grip" aria-hidden="true" title="Drag to reorder">⋮⋮</span><canvas class="gif-thumb" width="64" height="48" aria-hidden="true"></canvas><span class="gif-name">1. Example frame 1</span></div><div class="gif-row gif-ctl"><label class="gif-delay" hidden="">Delay <input type="number" min="20" max="10000" step="10" inputmode="numeric" aria-label="Delay for frame 1 in milliseconds"> ms</label><button type="button" class="st-btn st-ghost gif-small gif-up" disabled="" aria-label="Move frame 1 up">Up</button><button type="button" class="st-btn st-ghost gif-small gif-down" aria-label="Move frame 1 down">Down</button><button type="button" class="st-btn st-ghost gif-small gif-del" aria-label="Remove frame 1 (Example frame 1)">Remove</button></div></li><li class="gif-item" data-id="2"><div class="gif-row"><span class="gif-grip" aria-hidden="true" title="Drag to reorder">⋮⋮</span><canvas class="gif-thumb" width="64" height="48" aria-hidden="true"></canvas><span class="gif-name">2. Example frame 2</span></div><div class="gif-row gif-ctl"><label class="gif-delay" hidden="">Delay <input type="number" min="20" max="10000" step="10" inputmode="numeric" aria-label="Delay for frame 2 in milliseconds"> ms</label><button type="button" class="st-btn st-ghost gif-small gif-up" aria-label="Move frame 2 up">Up</button><button type="button" class="st-btn st-ghost gif-small gif-down" aria-label="Move frame 2 down">Down</button><button type="button" class="st-btn st-ghost gif-small gif-del" aria-label="Remove frame 2 (Example frame 2)">Remove</button></div></li><li class="gif-item" data-id="3"><div class="gif-row"><span class="gif-grip" aria-hidden="true" title="Drag to reorder">⋮⋮</span><canvas class="gif-thumb" width="64" height="48" aria-hidden="true"></canvas><span class="gif-name">3. Example frame 3</span></div><div class="gif-row gif-ctl"><label class="gif-delay" hidden="">Delay <input type="number" min="20" max="10000" step="10" inputmode="numeric" aria-label="Delay for frame 3 in milliseconds"> ms</label><button type="button" class="st-btn st-ghost gif-small gif-up" aria-label="Move frame 3 up">Up</button><button type="button" class="st-btn st-ghost gif-small gif-down" aria-label="Move frame 3 down">Down</button><button type="button" class="st-btn st-ghost gif-small gif-del" aria-label="Remove frame 3 (Example frame 3)">Remove</button></div></li><li class="gif-item" data-id="4"><div class="gif-row"><span class="gif-grip" aria-hidden="true" title="Drag to reorder">⋮⋮</span><canvas class="gif-thumb" width="64" height="48" aria-hidden="true"></canvas><span class="gif-name">4. Example frame 4</span></div><div class="gif-row gif-ctl"><label class="gif-delay" hidden="">Delay <input type="number" min="20" max="10000" step="10" inputmode="numeric" aria-label="Delay for frame 4 in milliseconds"> ms</label><button type="button" class="st-btn st-ghost gif-small gif-up" aria-label="Move frame 4 up">Up</button><button type="button" class="st-btn st-ghost gif-small gif-down" aria-label="Move frame 4 down">Down</button><button type="button" class="st-btn st-ghost gif-small gif-del" aria-label="Remove frame 4 (Example frame 4)">Remove</button></div></li><li class="gif-item" data-id="5"><div class="gif-row"><span class="gif-grip" aria-hidden="true" title="Drag to reorder">⋮⋮</span><canvas class="gif-thumb" width="64" height="48" aria-hidden="true"></canvas><span class="gif-name">5. Example frame 5</span></div><div class="gif-row gif-ctl"><label class="gif-delay" hidden="">Delay <input type="number" min="20" max="10000" step="10" inputmode="numeric" aria-label="Delay for frame 5 in milliseconds"> ms</label><button type="button" class="st-btn st-ghost gif-small gif-up" aria-label="Move frame 5 up">Up</button><button type="button" class="st-btn st-ghost gif-small gif-down" aria-label="Move frame 5 down">Down</button><button type="button" class="st-btn st-ghost gif-small gif-del" aria-label="Remove frame 5 (Example frame 5)">Remove</button></div></li><li class="gif-item" data-id="6"><div class="gif-row"><span class="gif-grip" aria-hidden="true" title="Drag to reorder">⋮⋮</span><canvas class="gif-thumb" width="64" height="48" aria-hidden="true"></canvas><span class="gif-name">6. Example frame 6</span></div><div class="gif-row gif-ctl"><label class="gif-delay" hidden="">Delay <input type="number" min="20" max="10000" step="10" inputmode="numeric" aria-label="Delay for frame 6 in milliseconds"> ms</label><button type="button" class="st-btn st-ghost gif-small gif-up" aria-label="Move frame 6 up">Up</button><button type="button" class="st-btn st-ghost gif-small gif-down" aria-label="Move frame 6 down">Down</button><button type="button" class="st-btn st-ghost gif-small gif-del" aria-label="Remove frame 6 (Example frame 6)">Remove</button></div></li><li class="gif-item" data-id="7"><div class="gif-row"><span class="gif-grip" aria-hidden="true" title="Drag to reorder">⋮⋮</span><canvas class="gif-thumb" width="64" height="48" aria-hidden="true"></canvas><span class="gif-name">7. Example frame 7</span></div><div class="gif-row gif-ctl"><label class="gif-delay" hidden="">Delay <input type="number" min="20" max="10000" step="10" inputmode="numeric" aria-label="Delay for frame 7 in milliseconds"> ms</label><button type="button" class="st-btn st-ghost gif-small gif-up" aria-label="Move frame 7 up">Up</button><button type="button" class="st-btn st-ghost gif-small gif-down" aria-label="Move frame 7 down">Down</button><button type="button" class="st-btn st-ghost gif-small gif-del" aria-label="Remove frame 7 (Example frame 7)">Remove</button></div></li><li class="gif-item" data-id="8"><div class="gif-row"><span class="gif-grip" aria-hidden="true" title="Drag to reorder">⋮⋮</span><canvas class="gif-thumb" width="64" height="48" aria-hidden="true"></canvas><span class="gif-name">8. Example frame 8</span></div><div class="gif-row gif-ctl"><label class="gif-delay" hidden="">Delay <input type="number" min="20" max="10000" step="10" inputmode="numeric" aria-label="Delay for frame 8 in milliseconds"> ms</label><button type="button" class="st-btn st-ghost gif-small gif-up" aria-label="Move frame 8 up">Up</button><button type="button" class="st-btn st-ghost gif-small gif-down" disabled="" aria-label="Move frame 8 down">Down</button><button type="button" class="st-btn st-ghost gif-small gif-del" aria-label="Remove frame 8 (Example frame 8)">Remove</button></div></li></ol>
+<p id="st-frames-empty" class="st-empty" tabindex="-1" hidden>No images yet. Add images or show the example. Use the Up and Down buttons, or drag the grip, to change the order.</p>
+<div class="st-field">
+<label for="st-delay">Delay per frame <output id="st-delay-o" for="st-delay">250 ms</output></label>
+<input type="range" id="st-delay" min="100" max="2000" value="250" step="50">
+</div>
+<label class="st-check"><input type="checkbox" id="st-perframe"> Set a delay for each frame</label>
+<p class="st-field-l" id="st-fit-l" style="margin-top:12px">When images differ in shape</p>
+<div class="st-seg" role="radiogroup" aria-labelledby="st-fit-l">
+<input type="radio" name="fit" id="st-fit-fill" value="fill" checked><label for="st-fit-fill">Fill (crop)</label>
+<input type="radio" name="fit" id="st-fit-fit" value="fit"><label for="st-fit-fit">Fit (bars)</label>
+</div>
+<div class="st-field"><label for="st-bgc">Bar colour (Fit)</label><input type="color" id="st-bgc" value="#ffffff"></div>
+</div>
+<div id="st-video-box" hidden>
+<video id="st-video" class="gif-video" controls muted playsinline preload="metadata" aria-label="Your video clip. Use it to find the part you want."></video>
+<p class="st-hint" id="st-vid-h">Pick the part of the clip to use, up to 10 seconds. Frames are read in your browser.</p>
+<div class="st-field">
+<label for="st-start">Start <output id="st-start-o" for="st-start">0 s</output></label>
+<input type="range" id="st-start" min="0" max="10" value="0" step="0.1">
+</div>
+<div class="st-field">
+<label for="st-end">End <output id="st-end-o" for="st-end">5 s</output></label>
+<input type="range" id="st-end" min="0" max="10" value="5" step="0.1">
+</div>
+<div class="st-field">
+<label for="st-fps">Frames per second <output id="st-fps-o" for="st-fps">10 fps</output></label>
+<input type="range" id="st-fps" min="5" max="15" value="10" step="1" aria-describedby="st-fps-h">
+<p class="st-hint" id="st-fps-h">More frames look smoother but make the file bigger.</p>
+</div>
+</div>
+</fieldset>
+<fieldset class="st-card">
+<legend>Output</legend>
+<p class="st-field-l" id="st-width-l" style="margin-top:12px">Width</p>
+<div class="st-seg" role="radiogroup" aria-labelledby="st-width-l">
+<input type="radio" name="width" id="st-width-480" value="480" checked><label for="st-width-480">480 px</label>
+<input type="radio" name="width" id="st-width-640" value="640"><label for="st-width-640">640 px</label>
+<input type="radio" name="width" id="st-width-800" value="800"><label for="st-width-800">800 px</label>
+<input type="radio" name="width" id="st-width-custom" value="custom"><label for="st-width-custom">Custom</label>
+</div>
+<div class="st-field" id="st-cw-f" hidden><label for="st-cw">Custom width in pixels (64 to 960)</label><input type="number" id="st-cw" min="64" max="960" step="1" value="560" inputmode="numeric"></div>
+<div class="st-field">
+<label for="st-speed">Speed <output id="st-speed-o" for="st-speed">100%</output></label>
+<input type="range" id="st-speed" min="25" max="400" value="100" step="25">
+</div>
+<p class="st-field-l" id="st-loop-l" style="margin-top:12px">Looping</p>
+<div class="st-seg" role="radiogroup" aria-labelledby="st-loop-l">
+<input type="radio" name="loop" id="st-loop-forever" value="forever" checked><label for="st-loop-forever">Loop forever</label>
+<input type="radio" name="loop" id="st-loop-once" value="once"><label for="st-loop-once">Play once</label>
+</div>
+<div class="st-field"><label for="st-cap">Caption (optional)</label><input type="text" id="st-cap" maxlength="80" autocomplete="off" placeholder="Text on every frame"></div>
+<p class="st-field-l" id="st-cappos-l" style="margin-top:12px">Caption position</p>
+<div class="st-seg" role="radiogroup" aria-labelledby="st-cappos-l">
+<input type="radio" name="cappos" id="st-cappos-bottom" value="bottom" checked><label for="st-cappos-bottom">Bottom</label>
+<input type="radio" name="cappos" id="st-cappos-top" value="top"><label for="st-cappos-top">Top</label>
+</div>
+<p class="st-field-l" id="st-colors-l" style="margin-top:12px">Colours</p>
+<div class="st-seg" role="radiogroup" aria-labelledby="st-colors-l">
+<input type="radio" name="colors" id="st-colors-32" value="32"><label for="st-colors-32">32</label>
+<input type="radio" name="colors" id="st-colors-64" value="64"><label for="st-colors-64">64</label>
+<input type="radio" name="colors" id="st-colors-128" value="128" checked><label for="st-colors-128">128</label>
+<input type="radio" name="colors" id="st-colors-256" value="256"><label for="st-colors-256">256</label>
+</div>
+<label class="st-check"><input type="checkbox" id="st-dither" checked> Smooth gradients (dither)</label>
+<p class="st-hint">Fewer colours and no dithering give a smaller file. A smaller width does too.</p>
+</fieldset>
+</form>
+</div>
+<noscript><p class="st-lead">GIF Maker needs JavaScript to work with your image in the browser.</p></noscript>
+</section>
+<section id="howto" class="mx-auto max-w-6xl px-5 pb-8 sm:px-8 st-section" aria-labelledby="howto-t">
+<h2 id="howto-t" class="section-title">How to use it</h2>
+<article class="st-card">
+<ol class="st-steps" style="margin-top:0">
+<li><strong>Add frames.</strong> Add several images (drop them, or pick them), or open one short video clip.</li>
+<li><strong>Order and timing.</strong> For images, move frames with the Up and Down buttons or drag the grip, remove the ones you do not want, and set one delay for all or a delay per frame. For a video, pick the start and end (up to 10 seconds) and the frames per second.</li>
+<li><strong>Shape the GIF.</strong> Choose a width, speed, loop forever or play once, an optional caption on top or bottom, and the number of colours. The preview is the real GIF, so the file size is exact.</li>
+<li><strong>Check the size and download.</strong> X accepts GIFs up to 15 MB on the web (5 MB in the mobile app) and only animates GIFs that loop. You get a warning if you are over.</li>
+</ol>
+</article>
+</section>
+<section id="privacy" class="mx-auto max-w-6xl px-5 pb-16 sm:px-8 st-section" aria-labelledby="privacy-t">
+<h2 id="privacy-t" class="section-title">Privacy</h2>
+<article class="st-card"><p>Your images or video stay in your browser. They are read on your device and never uploaded, and the contents are not sent anywhere or used for tracking. The GIF is made on your device, in a background worker, with the open-source gifenc encoder (MIT) that is part of this site, not loaded from anywhere else. There is no account and no cost. Visits are counted anonymously with Umami, without cookies.</p></article>
+</section>
+
+</main>
+<footer class="border-t border-line">
+<div class="mx-auto flex max-w-6xl flex-col items-center gap-2 px-5 py-8 text-center text-sm text-subtle sm:px-8">
+<p>willemvroom.com</p>
+<p>© 2026</p>
+<p>Visits are counted anonymously with Umami on my own server: no cookies, no personal data.</p>
+</div>
+</footer>
+</div>
+<script src="/site.js?v=20261020-n2"></script>
+<script src="/studio/studio.js?v=20261206-studio" defer></script>
+<script src="/gif/app.js?v=20261206-gif" defer></script>
+</body>
+</html>

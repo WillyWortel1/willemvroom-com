@@ -1,0 +1,8 @@
+/* Funny: extras on top of /studio/studio.css */
+.fn-grid{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(76px,1fr))}
+.fn-pick{display:flex;align-items:center;justify-content:center;width:100%;min-height:64px;padding:6px;border:1px solid var(--color-line);border-radius:10px;background:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.fn-pick:hover{border-color:#d62828}
+.fn-pick:focus-visible{outline:3px solid #ff2a3a;outline-offset:2px}
+.fn-pick img{display:block;max-width:100%;height:auto;max-height:52px;object-fit:contain}
+html.dark .fn-pick{background:#e9eef0}
+.st-preview canvas#st-canvas{aspect-ratio:auto}
