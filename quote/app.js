@@ -3,26 +3,86 @@
   "use strict";
   var S = window.Studio, $ = S.$;
   var canvas = $("st-canvas"), ctx = canvas.getContext("2d");
-  var q = $("st-quote"), nm = $("st-name"), hd = $("st-handle"), custom = $("st-custom");
+  var q = $("st-quote"), nm = $("st-name"), hd = $("st-handle"), custom = $("st-custom"), fgPick = $("st-fg");
+  var zone = $("st-zone"), zoneToggle = $("st-zone-toggle"), zoneLab = $("st-zone-lab"), contrastEl = $("st-contrast-h");
   var FONTS = {
     sans: 'system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif',
     serif: 'Georgia, "Times New Roman", Times, serif',
     mono: 'ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace',
     rounded: 'ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", "Nunito", system-ui, sans-serif'
   };
+  /* Existing Paper, Ink, Red, Ocean and Sunset keep the same colours. */
   var BGS = {
     paper: { fill: "#f6f3ec", fg: "#141414", mu: "#5b5b5b", ac: "#d62828" },
+    snow: { fill: "#ffffff", fg: "#111111", mu: "#4b4b4b", ac: "#111111" },
+    gold: { fill: "#f3e6c4", fg: "#1a1408", mu: "#5c4a28", ac: "#1a1408" },
+    sand: { fill: "#e8dcc8", fg: "#2a2418", mu: "#5c5346", ac: "#2a2418" },
+    blush: { fill: "#f3d5d8", fg: "#3a1518", mu: "#6b3a40", ac: "#3a1518" },
+    sky: { grad: ["#7eb6d9", "#d8ecf8"], fg: "#102030", mu: "#2a3c4a", ac: "#102030" },
     ink: { fill: "#0f1115", fg: "#f5f5f5", mu: "#a1a1aa", ac: "#ff4d5a" },
+    charcoal: { fill: "#1a1a1a", fg: "#f5f5f5", mu: "#a8a8a8", ac: "#f5f5f5" },
+    slate: { fill: "#2f3a4a", fg: "#f4f6f8", mu: "#c5ccd4", ac: "#f4f6f8" },
+    wine: { fill: "#5c1220", fg: "#ffffff", mu: "#f0c4cc", ac: "#ffffff" },
     red: { fill: "#c81e2b", fg: "#ffffff", mu: "#ffd6d9", ac: "#ffffff" },
     ocean: { grad: ["#0f3d5e", "#1f7a8c"], fg: "#ffffff", mu: "#cde7ee", ac: "#9be7ff" },
-    sunset: { grad: ["#ff7a59", "#7b2ff7"], fg: "#ffffff", mu: "#ffe3f0", ac: "#ffffff" }
+    forest: { grad: ["#0b3d2e", "#1a6b4a"], fg: "#ffffff", mu: "#c6ead9", ac: "#b8f0d4" },
+    midnight: { grad: ["#0a1020", "#1e3a5f"], fg: "#ffffff", mu: "#c5d4e8", ac: "#9be7ff" },
+    sunset: { grad: ["#ff7a59", "#7b2ff7"], fg: "#ffffff", mu: "#ffe3f0", ac: "#ffffff" },
+    violet: { grad: ["#2d1b4e", "#6b3fa0"], fg: "#ffffff", mu: "#e0d0f5", ac: "#ffffff" }
   };
+  /* Exact X header safe zone and profile-photo overlay from /banner/. */
+  var SAFE = { left: 60, top: 70, right: 1440, bottom: 430 };
+  var AVATAR = { cx: 207, cy: 500, r: 167 };
   var DEF = { q: q.value, n: nm.value, h: hd.value };
+  var fgTouched = false, lastFill = custom.value;
   function val(name) { return document.querySelector('input[name="' + name + '"]:checked').value; }
 
-  function lum(hex) {
-    var n = parseInt(hex.slice(1), 16), r = (n >> 16) / 255, g = (n >> 8 & 255) / 255, b = (n & 255) / 255;
-    return .2126 * r + .7152 * g + .0722 * b;
+  function chan(c) {
+    c = c / 255;
+    return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+  }
+  function relLum(hex) {
+    var n = parseInt(hex.slice(1), 16);
+    return 0.2126 * chan(n >> 16) + 0.7152 * chan(n >> 8 & 255) + 0.0722 * chan(n & 255);
+  }
+  function contrastRatio(a, b) {
+    var L1 = relLum(a), L2 = relLum(b), hi = Math.max(L1, L2), lo = Math.min(L1, L2);
+    return (hi + 0.05) / (lo + 0.05);
+  }
+  function worstContrast(fg, bg) {
+    var stops = bg.grad || [bg.fill], i, m = Infinity, c;
+    for (i = 0; i < stops.length; i++) {
+      c = contrastRatio(fg, stops[i]);
+      if (c < m) m = c;
+    }
+    return m;
+  }
+  function bestFg(bg) {
+    var stops = bg.grad || [bg.fill], i, black = 0, white = 0;
+    for (i = 0; i < stops.length; i++) {
+      black += contrastRatio("#111111", stops[i]);
+      white += contrastRatio("#ffffff", stops[i]);
+    }
+    return black >= white ? "#111111" : "#ffffff";
+  }
+  function mutedFrom(fg, bg) {
+    var n = parseInt(fg.slice(1), 16), r = n >> 16, g = n >> 8 & 255, b = n & 255;
+    var t = 0.28, i, hex, rr, gg, bb, s, stops = bg.grad || [bg.fill];
+    for (i = 0; i < 8; i++) {
+      s = stops[0];
+      rr = Math.round(r * (1 - t) + parseInt(s.slice(1, 3), 16) * t);
+      gg = Math.round(g * (1 - t) + parseInt(s.slice(3, 5), 16) * t);
+      bb = Math.round(b * (1 - t) + parseInt(s.slice(5, 7), 16) * t);
+      hex = "#" + [rr, gg, bb].map(function (x) { return ("0" + x.toString(16)).slice(-2); }).join("");
+      if (worstContrast(hex, bg) >= 4.5) return hex;
+      t -= 0.04;
+    }
+    return fg;
+  }
+  function avatarClearX(y) {
+    var dy = y - AVATAR.cy, inside = AVATAR.r * AVATAR.r - dy * dy;
+    if (inside <= 0) return SAFE.left;
+    return Math.ceil(AVATAR.cx + Math.sqrt(inside) + 16);
   }
 
   function wrap(text, maxW) {
@@ -39,15 +99,37 @@
     return out;
   }
 
-  function draw() {
-    var wide = val("size") === "wide", W = wide ? 1200 : 1080, H = wide ? 675 : 1080;
-    canvas.width = W; canvas.height = H;
-    var key = val("bg"), bg = BGS[key];
-    if (key === "custom") { var c = custom.value, light = lum(c) > .55; bg = { fill: c, fg: light ? "#111" : "#fff", mu: light ? "#444" : "rgba(255,255,255,.78)", ac: light ? "#111" : "#fff" }; }
-    if (bg.grad) { var g = ctx.createLinearGradient(0, 0, W, H); g.addColorStop(0, bg.grad[0]); g.addColorStop(1, bg.grad[1]); ctx.fillStyle = g; }
-    else ctx.fillStyle = bg.fill;
-    ctx.fillRect(0, 0, W, H);
-    var font = FONTS[val("font")], pad = Math.round(W * .09), maxW = W - pad * 2;
+  function theme() {
+    var key = val("bg"), bg = BGS[key], warn = "";
+    if (key === "custom") {
+      var fill = custom.value, auto = bestFg({ fill: fill }), fg = fgPick.value || auto;
+      var bgChanged = fill !== lastFill;
+      lastFill = fill;
+      if (!fgTouched) {
+        fg = auto;
+        if (fgPick.value !== fg) fgPick.value = fg;
+      } else if (bgChanged && contrastRatio(fg, fill) < 4.5) {
+        fg = auto;
+        fgPick.value = fg;
+        fgTouched = false;
+        warn = "The text colour was changed so it stays readable on this background.";
+      } else if (contrastRatio(fg, fill) < 4.5) {
+        warn = "This text colour is hard to read on that background. Try a lighter or darker text colour.";
+      }
+      bg = { fill: fill, fg: fg, mu: mutedFrom(fg, { fill: fill }), ac: fg };
+    }
+    return { bg: bg, warn: warn };
+  }
+
+  function showContrast(msg) {
+    contrastEl.hidden = !msg;
+    contrastEl.textContent = msg || "";
+    if (msg) contrastEl.className = "st-hint st-flag";
+    else contrastEl.className = "st-hint";
+  }
+
+  function drawCard(W, H, wide, bg, font) {
+    var pad = Math.round(W * .09), maxW = W - pad * 2;
     var footH = Math.round(H * (wide ? .2 : .16)), top = pad + Math.round(H * (wide ? .1 : .09)), avail = H - top - footH - pad * .6;
     ctx.fillStyle = bg.ac; ctx.font = "700 " + Math.round(H * (wide ? .2 : .16)) + "px Georgia, serif"; ctx.textBaseline = "top";
     ctx.fillText("“", pad - 6, pad - H * .03);
@@ -65,14 +147,73 @@
     if (name) ctx.fillText(name.slice(0, 50), pad, fy - (handle ? ns * 1.15 : 0));
     ctx.font = "400 " + Math.round(ns * .85) + "px " + font; ctx.fillStyle = bg.mu;
     if (handle) ctx.fillText(handle.slice(0, 40), pad, fy);
+    return text;
+  }
+
+  function drawBanner(bg, font) {
+    var W = 1500, H = 500;
+    var text = (q.value || " ").trim().slice(0, 400), name = nm.value.trim(), handle = hd.value.trim();
+    var ns = Math.round(H * 0.056), hs = Math.round(ns * 0.85), barH = Math.max(3, Math.round(H * 0.008));
+    var footH = barH + (name ? ns + 8 : 0) + (handle ? hs + 6 : 0) + 8;
+    var avatarTop = AVATAR.cy - AVATAR.r;
+    var quoteBottom = Math.min(SAFE.bottom - footH - 8, avatarTop - 8);
+    var markSize = Math.round(H * 0.14);
+    var top = SAFE.top + Math.round(markSize * 0.58);
+    var avail = Math.max(24, quoteBottom - top);
+    var maxW = SAFE.right - SAFE.left;
+    ctx.fillStyle = bg.ac; ctx.font = "700 " + markSize + "px Georgia, serif"; ctx.textBaseline = "top";
+    ctx.fillText("“", SAFE.left, SAFE.top);
+    var size = Math.round(H * 0.12), lines, lh;
+    for (; size > 16; size -= 2) {
+      ctx.font = "600 " + size + "px " + font; lh = size * 1.28; lines = wrap(text, maxW);
+      if (lines.length * lh + Math.round(size * 0.25) <= avail) break;
+    }
+    ctx.fillStyle = bg.fg; ctx.textBaseline = "alphabetic";
+    var y = top + size;
+    lines.forEach(function (l) { ctx.fillText(l, SAFE.left, y); y += lh; });
+    var footLeft = avatarClearX(SAFE.bottom);
+    ctx.textBaseline = "bottom";
+    if (handle) {
+      ctx.font = "400 " + hs + "px " + font; ctx.fillStyle = bg.mu;
+      ctx.fillText(handle.slice(0, 40), footLeft, SAFE.bottom);
+    }
+    if (name) {
+      ctx.font = "700 " + ns + "px " + font; ctx.fillStyle = bg.fg;
+      ctx.fillText(name.slice(0, 50), footLeft, SAFE.bottom - (handle ? hs + 6 : 0));
+    }
+    var barBottom = SAFE.bottom - (handle ? hs + 6 : 0) - (name ? ns + 8 : 0);
+    ctx.fillStyle = bg.ac;
+    ctx.fillRect(footLeft, barBottom - barH, Math.round(W * 0.05), barH);
+    return text;
+  }
+
+  function draw() {
+    var sizeKey = val("size"), banner = sizeKey === "banner", wide = sizeKey === "wide";
+    var W = banner ? 1500 : wide ? 1200 : 1080, H = banner ? 500 : wide ? 675 : 1080;
+    canvas.width = W; canvas.height = H;
+    var themed = theme(), bg = themed.bg, font = FONTS[val("font")];
+    if (bg.grad) { var g = ctx.createLinearGradient(0, 0, W, H); g.addColorStop(0, bg.grad[0]); g.addColorStop(1, bg.grad[1]); ctx.fillStyle = g; }
+    else ctx.fillStyle = bg.fill;
+    ctx.fillRect(0, 0, W, H);
+    var text = banner ? drawBanner(bg, font) : drawCard(W, H, wide, bg, font);
+    var name = nm.value.trim(), handle = hd.value.trim();
     canvas.setAttribute("aria-label", "Preview of your quote card, " + W + " by " + H + " pixels: “" + text.slice(0, 120) + "”" + (name ? " — " + name : "") + (handle ? " " + handle : ""));
-    $("st-custom-f").hidden = key !== "custom";
+    $("st-custom-f").hidden = val("bg") !== "custom";
+    zoneLab.hidden = !banner;
+    if (!banner) zone.hidden = true;
+    else zone.hidden = !zoneToggle.checked;
+    showContrast(themed.warn);
   }
 
   var t = 0;
   function later() { clearTimeout(t); t = setTimeout(draw, 60); }
   [q, nm, hd].forEach(function (el) { el.addEventListener("input", later); });
-  custom.addEventListener("input", draw);
+  custom.addEventListener("input", function () { draw(); });
+  fgPick.addEventListener("input", function () { fgTouched = true; draw(); });
+  zoneToggle.addEventListener("change", function () {
+    zone.hidden = !zoneToggle.checked;
+    S.say(zoneToggle.checked ? "Safe zone shown on the preview, not in the download." : "Safe zone hidden.");
+  });
   document.querySelectorAll('input[name="font"],input[name="bg"],input[name="size"]').forEach(function (r) {
     r.addEventListener("change", function () { draw(); S.say(r.nextElementSibling.textContent + " selected."); });
   });
@@ -82,7 +223,9 @@
   S.wireExport({
     download: $("st-download"), share: $("st-share"), make: function () {
       draw();
-      return S.toBlob(canvas, "image/png").then(function (b) { return { blob: b, name: "quote-card-" + canvas.width + "x" + canvas.height + ".png" }; });
+      return S.toBlob(canvas, "image/png").then(function (b) {
+        return { blob: b, name: "quote-card-" + canvas.width + "x" + canvas.height + ".png" };
+      });
     }
   });
   $("st-download").disabled = false; $("st-share").disabled = false;
