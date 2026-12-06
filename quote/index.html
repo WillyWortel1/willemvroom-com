@@ -33,6 +33,10 @@
 .qt-check{margin-top:0}
 #st-custom-f input[type=color]{color-scheme:light}
 html.dark #st-custom-f input[type=color]{color-scheme:dark}
+.qt-layout .st-field label{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.qt-layout input[type=range]{color-scheme:light}
+html.dark .qt-layout input[type=range]{color-scheme:dark}
+.qt-layout .st-btn{margin-top:8px}
 @media (forced-colors:active){
   .qt-zone{forced-color-adjust:none}
   .st-seg input:checked+label{outline:3px solid CanvasText;outline-offset:2px}
@@ -131,6 +135,18 @@ html.dark #st-custom-f input[type=color]{color-scheme:dark}
 </div>
 <p class="st-hint" id="st-size-h">1080 × 1080 works everywhere. 1200 × 675 fits an X post. 1500 × 500 is an X profile banner; the quote stays inside the safe zone, clear of your profile photo.</p>
 </fieldset>
+<fieldset class="st-card qt-layout" id="st-layout-f">
+<legend>Text block</legend>
+<p class="st-hint" id="st-layout-h">Move, narrow or resize the quote and the name together. On an X banner the block stays inside the safe zone, clear of your profile photo.</p>
+<div id="st-layout-pos" hidden>
+<div class="st-field"><label for="st-shift-x">Horizontal <output id="st-shift-x-out" for="st-shift-x">Centre</output></label><input type="range" id="st-shift-x" min="0" max="100" value="50" step="1" aria-valuetext="Centre" aria-describedby="st-layout-h"></div>
+<div class="st-field"><label for="st-shift-y">Vertical <output id="st-shift-y-out" for="st-shift-y">Centre</output></label><input type="range" id="st-shift-y" min="0" max="100" value="50" step="1" aria-valuetext="Centre"></div>
+<div class="st-field"><label for="st-block-w">Width <output id="st-block-w-out" for="st-block-w">1200 px</output></label><input type="range" id="st-block-w" min="400" max="1380" value="1200" step="10" aria-valuetext="1200 px"></div>
+</div>
+<div class="st-field"><label for="st-type">Text size <output id="st-type-out" for="st-type">Auto</output></label><input type="range" id="st-type" min="16" max="80" value="60" step="1" aria-valuetext="Auto" aria-describedby="st-type-h"></div>
+<p class="st-hint" id="st-type-h" role="status" aria-live="polite" hidden></p>
+<button type="button" id="st-layout-reset" class="st-btn st-ghost">Reset layout</button>
+</fieldset>
 </form>
 </div>
 <noscript><p class="st-lead">Quote Card needs JavaScript to work with your image in the browser.</p></noscript>
@@ -140,7 +156,7 @@ html.dark #st-custom-f input[type=color]{color-scheme:dark}
 <article class="st-card">
 <ol class="st-steps" style="margin-top:0">
 <li><strong>Type your text</strong> and your name and handle. Use your own words, or quote someone with credit.</li>
-<li><strong>Pick a font, a background and a size.</strong> 1080 × 1080 works everywhere; 1200 × 675 fits an X post without cropping; 1500 × 500 is an X profile banner. Tick “Safe zone” on the preview to see the edges phones crop and the profile photo area; the overlay is never part of the PNG.</li>
+<li><strong>Pick a font, a background and a size.</strong> 1080 × 1080 works everywhere; 1200 × 675 fits an X post without cropping; 1500 × 500 is an X profile banner. Tick “Safe zone” on the preview to see the edges phones crop and the profile photo area; the overlay is never part of the PNG. On the X banner you can move or narrow the text block, and on every size you can change the text size; the name and handle scale with it.</li>
 <li><strong>Download the PNG.</strong> The card has no X logo and no verified badge, so it is clearly your image, not a screenshot of a post.</li>
 </ol>
 </article>
@@ -161,6 +177,6 @@ html.dark #st-custom-f input[type=color]{color-scheme:dark}
 </div>
 <script src="/site.js?v=20261020-n2"></script>
 <script src="/studio/studio.js?v=20261206-studio" defer></script>
-<script src="/quote/app.js?v=20261206-quote-banner-layout" defer></script>
+<script src="/quote/app.js?v=20261206-quote-sliders" defer></script>
 </body>
 </html>
