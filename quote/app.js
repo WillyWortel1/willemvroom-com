@@ -79,12 +79,6 @@
     }
     return fg;
   }
-  function avatarClearX(y) {
-    var dy = y - AVATAR.cy, inside = AVATAR.r * AVATAR.r - dy * dy;
-    if (inside <= 0) return SAFE.left;
-    return Math.ceil(AVATAR.cx + Math.sqrt(inside) + 16);
-  }
-
   function wrap(text, maxW) {
     var out = [];
     text.split(/\n/).forEach(function (para) {
@@ -153,37 +147,44 @@
   function drawBanner(bg, font) {
     var W = 1500, H = 500;
     var text = (q.value || " ").trim().slice(0, 400), name = nm.value.trim(), handle = hd.value.trim();
+    /* Centered column with generous side margins. The whole block sits
+       above the profile photo (circle top y=333) so the name can share
+       the quote's left edge without sitting under the avatar. */
+    var colLeft = 150, colRight = 1350, colTop = 90, colBottom = AVATAR.cy - AVATAR.r - 16;
     var ns = Math.round(H * 0.056), hs = Math.round(ns * 0.85), barH = Math.max(3, Math.round(H * 0.008));
-    var footH = barH + (name ? ns + 8 : 0) + (handle ? hs + 6 : 0) + 8;
-    var avatarTop = AVATAR.cy - AVATAR.r;
-    var quoteBottom = Math.min(SAFE.bottom - footH - 8, avatarTop - 8);
-    var markSize = Math.round(H * 0.14);
-    var top = SAFE.top + Math.round(markSize * 0.58);
-    var avail = Math.max(24, quoteBottom - top);
-    var maxW = SAFE.right - SAFE.left;
-    ctx.fillStyle = bg.ac; ctx.font = "700 " + markSize + "px Georgia, serif"; ctx.textBaseline = "top";
-    ctx.fillText("“", SAFE.left, SAFE.top);
-    var size = Math.round(H * 0.12), lines, lh;
+    var footH = barH + (name ? ns + 8 : 0) + (handle ? hs + 6 : 0);
+    var markSize = Math.round(H * 0.14), markPad = Math.round(markSize * 0.58), gap = 18;
+    var maxW = colRight - colLeft, size = Math.round(H * 0.12), lines, lh, quoteH, blockH;
     for (; size > 16; size -= 2) {
       ctx.font = "600 " + size + "px " + font; lh = size * 1.28; lines = wrap(text, maxW);
-      if (lines.length * lh + Math.round(size * 0.25) <= avail) break;
+      quoteH = markPad + lines.length * lh + Math.round(size * 0.25);
+      blockH = quoteH + (footH ? gap + footH : 0);
+      if (blockH <= colBottom - colTop) break;
     }
+    quoteH = markPad + lines.length * lh + Math.round(size * 0.25);
+    blockH = quoteH + (footH ? gap + footH : 0);
+    var blockTop = colTop + Math.round(Math.max(0, (colBottom - colTop - blockH) / 2));
+    ctx.fillStyle = bg.ac; ctx.font = "700 " + markSize + "px Georgia, serif"; ctx.textBaseline = "top";
+    ctx.fillText("“", colLeft, blockTop);
     ctx.fillStyle = bg.fg; ctx.textBaseline = "alphabetic";
-    var y = top + size;
-    lines.forEach(function (l) { ctx.fillText(l, SAFE.left, y); y += lh; });
-    var footLeft = avatarClearX(SAFE.bottom);
-    ctx.textBaseline = "bottom";
-    if (handle) {
-      ctx.font = "400 " + hs + "px " + font; ctx.fillStyle = bg.mu;
-      ctx.fillText(handle.slice(0, 40), footLeft, SAFE.bottom);
+    ctx.font = "600 " + size + "px " + font;
+    var y = blockTop + markPad + size;
+    lines.forEach(function (l) { ctx.fillText(l, colLeft, y); y += lh; });
+    if (footH) {
+      var footBottom = blockTop + blockH;
+      ctx.textBaseline = "bottom";
+      if (handle) {
+        ctx.font = "400 " + hs + "px " + font; ctx.fillStyle = bg.mu;
+        ctx.fillText(handle.slice(0, 40), colLeft, footBottom);
+      }
+      if (name) {
+        ctx.font = "700 " + ns + "px " + font; ctx.fillStyle = bg.fg;
+        ctx.fillText(name.slice(0, 50), colLeft, footBottom - (handle ? hs + 6 : 0));
+      }
+      var barBottom = footBottom - (handle ? hs + 6 : 0) - (name ? ns + 8 : 0);
+      ctx.fillStyle = bg.ac;
+      ctx.fillRect(colLeft, barBottom - barH, Math.round(W * 0.05), barH);
     }
-    if (name) {
-      ctx.font = "700 " + ns + "px " + font; ctx.fillStyle = bg.fg;
-      ctx.fillText(name.slice(0, 50), footLeft, SAFE.bottom - (handle ? hs + 6 : 0));
-    }
-    var barBottom = SAFE.bottom - (handle ? hs + 6 : 0) - (name ? ns + 8 : 0);
-    ctx.fillStyle = bg.ac;
-    ctx.fillRect(footLeft, barBottom - barH, Math.round(W * 0.05), barH);
     return text;
   }
 
