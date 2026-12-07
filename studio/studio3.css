@@ -1,0 +1,9 @@
+/* Image Studio, third set of tools: small extras on top of studio.css and studio2.css. */
+.st-preview.s3-checker{background-color:#fff;background-image:conic-gradient(#e4e4e7 25%,transparent 0 50%,#e4e4e7 0 75%,transparent 0);background-size:24px 24px}
+html.dark .st-preview.s3-checker{background-color:#1a1a1d;background-image:conic-gradient(#26262b 25%,transparent 0 50%,#26262b 0 75%,transparent 0)}
+.st-preview canvas.s3-grab{cursor:grab}
+.st-preview canvas.s3-grabbing{cursor:grabbing}
+.s3-presets{grid-template-columns:repeat(auto-fill,minmax(128px,1fr))}
+.s3-presets .st-pick{display:flex;align-items:center;gap:8px;width:100%}
+.s3-chip{flex:none;width:22px;height:22px;border-radius:50%;border:1px solid rgba(0,0,0,.15)}
+.s3-presets:empty{min-height:160px}

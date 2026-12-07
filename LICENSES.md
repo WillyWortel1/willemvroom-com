@@ -8,6 +8,8 @@ Everything on willemvroom.com is written by Willem Vroom unless listed below. Fi
 | Anton font (Vernon Adams) | latin subset | SIL Open Font License 1.1 | `/meme/Anton-Regular-latin.woff2` | `/meme/OFL-Anton.txt` |
 | MediaPipe Tasks Vision (Google) | 0.10.21 | Apache-2.0 | `/faceblur/vendor/vision_bundle.mjs`, `/faceblur/vendor/wasm/*` | `/faceblur/vendor/LICENSE-mediapipe.txt` |
 | BlazeFace short-range face detector model (Google, MediaPipe) | float16 v1 | Apache-2.0 | `/faceblur/vendor/blaze_face_short_range.tflite` | `/faceblur/vendor/LICENSE-mediapipe.txt` |
+| MediaPipe selfie segmenter model (Google) | float16, latest | Apache-2.0 | `/cutout/vendor/selfie_segmenter.tflite`, used by `/cutout/` and `/sticker/` with the runtime in `/faceblur/vendor/` | `/faceblur/vendor/LICENSE-mediapipe.txt` |
+| MediaPipe interactive segmenter model, magic_touch (Google) | float32, latest | Apache-2.0 | `/cutout/vendor/magic_touch.tflite`, used by `/cutout/` and `/sticker/` | `/faceblur/vendor/LICENSE-mediapipe.txt` |
 | Prism (Lea Verou and contributors) | 1.30.0 | MIT | `/code/vendor/prism.js` (core plus selected language components) | `/code/vendor/LICENSE-prism.txt` |
 
 ## Modifications
