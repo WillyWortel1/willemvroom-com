@@ -29,24 +29,31 @@
     if (val("dev") === "laptop") return S.clamp(img.width, 1000, 2400);
     return land ? S.clamp(img.width, 1000, 3200) : S.clamp(img.width, 600, 1600);
   }
+  /* User padding plus extra room so a drop shadow is not clipped to a square canvas edge. */
+  function margins(g) {
+    var P = pad.value / 100 * Math.max(g.totalW, g.totalH), blur = 0, offY = 0;
+    if (shadow.checked) { blur = g.totalW * .045; offY = g.totalW * .02; }
+    var spread = blur * 3;
+    return { pad: P, left: P + spread, right: P + spread, top: P + spread, bot: P + spread + offY, blur: blur, offY: offY };
+  }
   function render(c, k) {
-    var g = device(screenWidth()), sc = k || 1, P = pad.value / 100 * Math.max(g.totalW, g.totalH);
-    var W = Math.round((g.totalW + 2 * P) * sc), H = Math.round((g.totalH + 2 * P) * sc);
+    var g = device(screenWidth()), sc = k || 1, m = margins(g);
+    var W = Math.round((g.totalW + m.left + m.right) * sc), H = Math.round((g.totalH + m.top + m.bot) * sc);
     c.canvas.width = W; c.canvas.height = H; c.save(); c.scale(sc, sc); c.imageSmoothingQuality = "high";
     var bg = val("bg"), TW = W / sc + 1, TH = H / sc + 1;
     if (bg === "solid") { c.fillStyle = c1.value; c.fillRect(0, 0, TW, TH); }
     else if (bg === "grad") { var lg = c.createLinearGradient(0, 0, TW, TH); lg.addColorStop(0, c1.value); lg.addColorStop(1, c2.value); c.fillStyle = lg; c.fillRect(0, 0, TW, TH); }
-    var fc = COL[val("fc")], x0 = P + g.baseOver, y0 = P;
-    /* body (with shadow) */
+    var fc = COL[val("fc")], x0 = m.left + g.baseOver, y0 = m.top;
+    /* body (with shadow along the same rounded path; no backing fill on transparent) */
     c.save();
-    if (shadow.checked) { c.shadowColor = "rgba(0,0,0,.32)"; c.shadowBlur = g.totalW * .045; c.shadowOffsetY = g.totalW * .02; }
+    if (shadow.checked) { c.shadowColor = "rgba(0,0,0,.32)"; c.shadowBlur = m.blur; c.shadowOffsetY = m.offY; }
     c.fillStyle = fc[0]; rr(c, x0, y0, g.W, g.H, g.R); c.fill();
-    if (g.dev === "laptop") { rr(c, P, y0 + g.H - g.baseH * .1, g.totalW, g.baseH, g.baseH * .5); c.fill(); }
+    if (g.dev === "laptop") { rr(c, m.left, y0 + g.H - g.baseH * .1, g.totalW, g.baseH, g.baseH * .5); c.fill(); }
     c.restore();
     /* thin edge highlight */
     c.lineWidth = Math.max(1, g.W * .003); c.strokeStyle = fc[1]; rr(c, x0 + c.lineWidth / 2, y0 + c.lineWidth / 2, g.W - c.lineWidth, g.H - c.lineWidth, g.R); c.stroke();
     if (g.dev === "laptop") {
-      var bx = P, by = y0 + g.H - g.baseH * .1, bw = g.totalW, bh = g.baseH;
+      var bx = m.left, by = y0 + g.H - g.baseH * .1, bw = g.totalW, bh = g.baseH;
       var lgb = c.createLinearGradient(0, by, 0, by + bh); lgb.addColorStop(0, fc[1]); lgb.addColorStop(1, fc[2]);
       c.fillStyle = lgb; rr(c, bx, by, bw, bh, bh * .5); c.fill();
       c.fillStyle = fc[2]; rr(c, bx + bw / 2 - bw * .07, by, bw * .14, bh * .35, bh * .3); c.fill();
@@ -79,7 +86,7 @@
     outputs(); if (!img) return;
     cancelAnimationFrame(raf);
     raf = requestAnimationFrame(function () {
-      var g = device(screenWidth()), P = pad.value / 100 * Math.max(g.totalW, g.totalH), k = Math.min(1, PREVIEW_MAX / Math.max(g.totalW + 2 * P, g.totalH + 2 * P));
+      var g = device(screenWidth()), m = margins(g), k = Math.min(1, PREVIEW_MAX / Math.max(g.totalW + m.left + m.right, g.totalH + m.top + m.bot));
       render(ctx, k); $("st-download").disabled = false; $("st-share").disabled = false;
     });
   }
