@@ -54,7 +54,7 @@
 </div>
 <p class="st-hint" id="st-file-h" style="margin:0 0 10px">Or drop a file onto the preview, or paste it with Ctrl+V or Cmd+V. PNG, JPG, WebP or GIF. The image is never uploaded.</p>
 <div id="st-preview" class="st-preview s3-checker">
-<canvas id="st-canvas" width="1400" height="1600" role="img" tabindex="0" aria-label="Preview of your screenshot in a device frame."></canvas>
+<canvas id="st-canvas" width="1400" height="1600" role="img" tabindex="0" aria-label="Preview of your screenshot in a device frame. Drag to move it, pinch or use the scroll wheel to zoom, or switch to Crop to trim it." class="s3-grab"></canvas>
 </div>
 <div class="st-bar" role="toolbar" aria-label="Image actions">
 <button type="button" id="st-download" class="st-btn" disabled>Download PNG</button>
@@ -82,12 +82,49 @@
 <input type="radio" name="orient" id="st-orient-portrait" value="portrait" checked><label for="st-orient-portrait">Portrait</label>
 <input type="radio" name="orient" id="st-orient-landscape" value="landscape"><label for="st-orient-landscape">Landscape</label>
 </div>
-<p class="st-field-l" id="st-fit-l" style="margin-top:12px">Screenshot</p>
-<div class="st-seg" role="radiogroup" aria-labelledby="st-fit-l">
-<input type="radio" name="fit" id="st-fit-fill" value="fill" checked><label for="st-fit-fill">Fill (crop)</label>
-<input type="radio" name="fit" id="st-fit-fit" value="fit"><label for="st-fit-fit">Fit (bars)</label>
+</fieldset>
+<fieldset class="st-card">
+<legend>Screenshot</legend>
+<p class="st-field-l" id="st-view-l" style="margin-top:8px">Edit</p>
+<div class="st-seg" role="radiogroup" aria-labelledby="st-view-l">
+<input type="radio" name="view" id="st-view-frame" value="frame" checked><label for="st-view-frame">Frame</label>
+<input type="radio" name="view" id="st-view-crop" value="crop"><label for="st-view-crop">Crop</label>
 </div>
-<p class="st-hint" style="margin-top:8px">Fill covers the whole screen and trims the edges. Fit shows all of it with bars.</p>
+<p class="st-hint" style="margin-top:8px">Crop trims the screenshot first. Frame places it in the device.</p>
+<div id="st-crop-f" hidden>
+<p class="st-field-l" id="st-aspect-l" style="margin-top:14px">Aspect</p>
+<div class="st-seg" role="radiogroup" aria-labelledby="st-aspect-l">
+<input type="radio" name="aspect" id="st-aspect-free" value="free" checked><label for="st-aspect-free">Free</label>
+<input type="radio" name="aspect" id="st-aspect-screen" value="screen"><label for="st-aspect-screen">Screen</label>
+</div>
+<p class="st-hint" style="margin-top:8px">Free is any shape. Screen matches the device you picked. Drag the box or its handles, then press Apply.</p>
+<div class="st-bar" style="margin-top:10px">
+<button type="button" id="st-crop-apply" class="st-btn">Apply</button>
+<button type="button" id="st-crop-reset" class="st-btn st-ghost">Reset</button>
+</div>
+</div>
+<div id="st-place-f">
+<p class="st-field-l" id="st-fit-l" style="margin-top:14px">How it sits</p>
+<div class="st-seg" role="radiogroup" aria-labelledby="st-fit-l">
+<input type="radio" name="fit" id="st-fit-fit" value="fit" checked><label for="st-fit-fit">Fit</label>
+<input type="radio" name="fit" id="st-fit-fill" value="fill"><label for="st-fit-fill">Fill</label>
+</div>
+<p class="st-hint" style="margin-top:8px">Fit shows the whole screenshot. Fill covers the screen and may trim the edges. Empty space uses the colour at the edge of the image.</p>
+<div class="st-field">
+<label for="st-zoom">Zoom <output id="st-zoom-o" for="st-zoom">100%</output></label>
+<input type="range" id="st-zoom" min="40" max="400" value="100" step="1">
+</div>
+<div class="st-field">
+<label for="st-px">Horizontal position <output id="st-px-o" for="st-px">50%</output></label>
+<input type="range" id="st-px" min="0" max="100" value="50" step="1">
+</div>
+<div class="st-field">
+<label for="st-py">Vertical position <output id="st-py-o" for="st-py">50%</output></label>
+<input type="range" id="st-py" min="0" max="100" value="50" step="1">
+</div>
+<p class="st-hint" style="margin-top:8px">Drag the screenshot to move it. Pinch with two fingers, or use the scroll wheel, to zoom.</p>
+<div class="st-bar" style="margin-top:10px"><button type="button" id="st-reset" class="st-btn st-ghost">Reset</button></div>
+</div>
 </fieldset>
 <fieldset class="st-card">
 <legend>Background</legend>
@@ -113,9 +150,11 @@
 <article class="st-card">
 <ol class="st-steps" style="margin-top:0">
 <li><strong>Open a screenshot.</strong> Use Open image, drop it on the preview, or paste it.</li>
-<li><strong>Pick a device,</strong> a frame colour and the orientation. Fill trims the edges, Fit shows the whole screenshot.</li>
+<li><strong>Crop it if you need to.</strong> Switch to Crop, pick Free or Screen (the device ratio), drag the box, then press Apply. Reset puts the whole image back.</li>
+<li><strong>Pick a device,</strong> a frame colour and the orientation. Fit (the default) shows the whole screenshot. Fill covers the screen and may trim the edges.</li>
+<li><strong>Place it.</strong> Drag to move it, pinch or use the scroll wheel to zoom, or use the sliders. Reset returns to the default view.</li>
 <li><strong>Set the background.</strong> Transparent, a solid colour or a gradient, with padding and a shadow.</li>
-<li><strong>Download PNG.</strong> The frame is generic: no brand and no logo.</li>
+<li><strong>Download PNG.</strong> The frame is generic: no brand and no logo. The export matches the preview at full resolution.</li>
 </ol>
 </article>
 </section>
@@ -135,6 +174,6 @@
 </div>
 <script src="/site.js?v=20261020-n2"></script>
 <script src="/studio/studio.js?v=20261206-studio" defer></script>
-<script src="/frame/app.js?v=20261207-preview-fit" defer></script>
+<script src="/frame/app.js?v=20261207-frame-place" defer></script>
 </body>
 </html>
