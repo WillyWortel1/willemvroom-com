@@ -110,8 +110,6 @@ a.connect-btn:focus-visible{outline:3px solid #ff2a3a;outline-offset:2px}
 #werk .werk-archive[open]>summary::before{rotate:0deg}
 #werk .werk-archive>summary .werk-archive-label{flex:1;min-width:0}
 #werk .werk-archive>summary:focus-visible{outline:3px solid #ff2a3a;outline-offset:2px;border-radius:8px}
-#werk .werk-archive-page{margin:0 0 4px}
-#werk .werk-archive-page a{color:var(--accent)}
 #werk .werk-archive::details-content{overflow:clip;contain:layout}
 #werk .werk-archive:not([open])::details-content{block-size:0}
 @media (prefers-reduced-motion:no-preference){
