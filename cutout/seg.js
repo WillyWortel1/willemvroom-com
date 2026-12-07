@@ -123,11 +123,45 @@
     return o;
   }
   function blurF2(a, w, h, r) { return blurF(blurF(a, w, h, r), w, h, r); }
-  /* Cut the source with the alpha canvas, tighten the edge a little, and defringe semi-transparent pixels
-     by removing the estimated original background and pulling their colour toward nearby foreground. */
+  /* Cut the source with the alpha canvas. Two zones:
+     a fully opaque interior (face, sweater, dense hair), and a careful edge in which
+     leftover original-background colour that is connected to the outside is flooded away.
+     Remaining hair tips are colour-corrected against background sampled just outside the mask.
+     The interior is never eroded, so the sweater, face and dense curls keep their shape. */
   function colDist(r1, g1, b1, r2, g2, b2) {
     var dr = r1 - r2, dg = g1 - g2, db = b1 - b2;
     return Math.sqrt(2 * dr * dr + 4 * dg * dg + 3 * db * db);
+  }
+  function warmth(r, g, b) { return (r - g) + 0.3 * (r - b); }
+  function floodEat(eatable, outside, W, H, maxDepth) {
+    var n = W * H, depth = new Uint8Array(n), eaten = new Uint8Array(n);
+    var qx = new Int32Array(n), qy = new Int32Array(n), qh = 0, qt = 0;
+    var x, y, i, j, d, nx, ny, nd, k;
+    for (i = 0; i < n; i++) depth[i] = 255;
+    for (y = 0; y < H; y++) {
+      for (x = 0; x < W; x++) {
+        i = y * W + x;
+        if (!outside[i]) continue;
+        if (y > 0 && !outside[i - W] || y < H - 1 && !outside[i + W] || x > 0 && !outside[i - 1] || x < W - 1 && !outside[i + 1] || y === 0 || x === 0 || y === H - 1 || x === W - 1) {
+          depth[i] = 0; qx[qt] = x; qy[qt] = y; qt++;
+        }
+      }
+    }
+    var nbx = [0, 0, -1, 1], nby = [-1, 1, 0, 0];
+    while (qh < qt) {
+      x = qx[qh]; y = qy[qh]; qh++;
+      i = y * W + x; d = depth[i];
+      if (d >= maxDepth) continue;
+      nd = d + 1;
+      for (k = 0; k < 4; k++) {
+        nx = x + nbx[k]; ny = y + nby[k];
+        if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue;
+        j = ny * W + nx;
+        if (outside[j] || eaten[j] || !eatable[j]) continue;
+        if (nd < depth[j]) { depth[j] = nd; eaten[j] = 1; qx[qt] = nx; qy[qt] = ny; qt++; }
+      }
+    }
+    return eaten;
   }
   function cutout(src, ac) {
     var W = src.width, H = src.height, c = document.createElement("canvas"); c.width = W; c.height = H;
@@ -137,67 +171,82 @@
     var am = document.createElement("canvas"); am.width = W; am.height = H;
     var ax = am.getContext("2d"); ax.imageSmoothingQuality = "high"; ax.drawImage(ac, 0, 0, W, H);
     var ad = ax.getImageData(0, 0, W, H).data;
-    var n = W * H, i, j, r, g, b, a, fw, bw, prox, bin = new Float32Array(n);
+    var n = W * H, i, j, r, g, b, a, fw, bw, pr, t, dF, dB, rg, exg, wrm;
+    var minS = Math.min(W, H);
+    var radE = Math.max(12, Math.round(minS / 43));
+    var radC = Math.max(14, Math.round(minS / 39));
+    var maxDepth = Math.max(18, Math.round(minS / 25));
+    var bin = new Float32Array(n), aa0 = new Float32Array(n);
     for (j = 0; j < n; j++) {
       a = ad[j * 4 + 3];
-      a = a <= 6 ? 0 : a >= 250 ? 255 : Math.max(0, Math.min(255, (a - 8) * 255 / 239));
-      ad[j * 4 + 3] = a;
+      if (a <= 4) a = 0;
+      aa0[j] = a / 255;
       bin[j] = a > 128 ? 1 : 0;
     }
-    /* Proximity: ~1 deep inside the mask, ~0 outside. The mid band is the edge we decontaminate. */
-    var radE = Math.max(10, Math.round(Math.min(W, H) / 48));
-    prox = blurF2(bin, W, H, radE);
+    var prox = blurF2(bin, W, H, radE);
     var fR = new Float32Array(n), fG = new Float32Array(n), fB = new Float32Array(n), fW = new Float32Array(n);
     var bR = new Float32Array(n), bG = new Float32Array(n), bB = new Float32Array(n), bW = new Float32Array(n);
-    /* Sample foreground only from the interior, so the coloured halo cannot taint it. */
     for (j = 0; j < n; j++) {
-      a = ad[j * 4 + 3]; r = s[j * 4]; g = s[j * 4 + 1]; b = s[j * 4 + 2];
-      if (a >= 220 && prox[j] > .78) { fR[j] = r; fG[j] = g; fB[j] = b; fW[j] = 1; }
-      else if (a <= 24 || prox[j] < .18) { bR[j] = r; bG[j] = g; bB[j] = b; bW[j] = 1; }
+      a = aa0[j]; r = s[j * 4]; g = s[j * 4 + 1]; b = s[j * 4 + 2];
+      wrm = warmth(r, g, b);
+      /* Foreground only from the warm interior, so the olive halo cannot taint it. */
+      if (a >= .86 && prox[j] > .8 && wrm > 24) { fR[j] = r; fG[j] = g; fB[j] = b; fW[j] = 1; }
+      else if (a <= .07 || prox[j] < .18) { bR[j] = r; bG[j] = g; bB[j] = b; bW[j] = 1; }
     }
-    var radC = Math.max(6, Math.round(Math.min(W, H) / 90));
     fR = blurF2(fR, W, H, radC); fG = blurF2(fG, W, H, radC); fB = blurF2(fB, W, H, radC); fW = blurF2(fW, W, H, radC);
     bR = blurF2(bR, W, H, radC); bG = blurF2(bG, W, H, radC); bB = blurF2(bB, W, H, radC); bW = blurF2(bW, W, H, radC);
+    var eatable = new Uint8Array(n), outside = new Uint8Array(n);
+    var T = new Float32Array(n), FR = new Float32Array(n), FG = new Float32Array(n), FB = new Float32Array(n);
+    var BR = new Float32Array(n), BG = new Float32Array(n), BB = new Float32Array(n);
+    for (j = 0; j < n; j++) {
+      a = aa0[j]; r = s[j * 4]; g = s[j * 4 + 1]; b = s[j * 4 + 2];
+      if (a < .12) outside[j] = 1;
+      fw = fW[j]; bw = bW[j];
+      var fr = fw > .04 ? fR[j] / fw : r, fg = fw > .04 ? fG[j] / fw : g, fb = fw > .04 ? fB[j] / fw : b;
+      var br = bw > .04 ? bR[j] / bw : r, bg = bw > .04 ? bG[j] / bw : g, bb = bw > .04 ? bB[j] / bw : b;
+      FR[j] = fr; FG[j] = fg; FB[j] = fb; BR[j] = br; BG[j] = bg; BB[j] = bb;
+      var dr = fr - br, dg = fg - bg, db = fb - bb, denom = dr * dr + dg * dg + db * db;
+      t = denom < 80 ? 1 : ((r - br) * dr + (g - bg) * dg + (b - bb) * db) / denom;
+      T[j] = t;
+      if (a <= .12) continue;
+      wrm = warmth(r, g, b); rg = r - g; exg = 2 * g - r - b; pr = prox[j];
+      dF = colDist(r, g, b, fr, fg, fb); dB = colDist(r, g, b, br, bg, bb);
+      var olive = rg < 40 && exg > 8 && wrm < 72;
+      var strong = wrm > 62 && rg > 26;
+      var gold = r > 185 && g > 155 && rg > 18 && wrm > 38;
+      var protectedPx = !olive && (pr > .88 || strong || gold || (t > .84 && rg > 26) || (dF + 10 < dB && dF < 42 && rg > 18));
+      if (!protectedPx && pr < .86 && (t < .72 || olive || (dB + 6 < dF && wrm < 62))) eatable[j] = 1;
+    }
+    var eaten = floodEat(eatable, outside, W, H, maxDepth);
     var out = x.createImageData(W, H), o = out.data, aa = new Float32Array(n);
     for (j = 0; j < n; j++) {
-      i = j * 4; a = ad[i + 3] / 255; r = s[i]; g = s[i + 1]; b = s[i + 2];
-      if (a <= 0) { aa[j] = 0; continue; }
-      fw = fW[j]; bw = bW[j];
-      var fr = fw > .05 ? fR[j] / fw : r, fg = fw > .05 ? fG[j] / fw : g, fb = fw > .05 ? fB[j] / fw : b;
-      var br = bw > .05 ? bR[j] / bw : r, bg = bw > .05 ? bG[j] / bw : g, bb = bw > .05 ? bB[j] / bw : b;
-      var pr = prox[j];
-      if (fw > .05 && bw > .05 && pr < .975) {
-        var dF = colDist(r, g, b, fr, fg, fb), dB = colDist(r, g, b, br, bg, bb);
-        var exg = (2 * g - r - b) - (2 * fg - fr - fb);
-        if (dB < dF || exg > 28) {
-          var colorStr = dB < dF ? Math.min(1, (dF - dB + (exg > 28 ? 20 : 0)) / 55) : Math.min(1, exg / 70);
-          var edgeStr = Math.max(0, Math.min(1, (.975 - pr) / .42));
-          var drop = colorStr * Math.max(edgeStr, colorStr > .65 ? .55 : 0);
-          if (exg > 36) drop = Math.max(drop, Math.min(1, (exg - 18) / 50) * Math.min(1, (.99 - pr) / .35));
-          a = a * (1 - drop);
-        }
-      }
-      if (a <= .015) { aa[j] = 0; continue; }
-      if (a < .995 && bw > .05) {
-        var ia = 1 - a, inv = 1 / Math.max(a, .1);
-        r = (r - br * ia) * inv; g = (g - bg * ia) * inv; b = (b - bb * ia) * inv;
-      }
-      if (fw > .05 && a < .98) {
-        var pull = Math.pow(1 - a, .4);
-        if (pr < .9) pull = Math.max(pull, (.9 - pr) / .7 * .35);
-        r += (fr - r) * pull; g += (fg - g) * pull; b += (fb - b) * pull;
+      i = j * 4; a = aa0[j];
+      if (eaten[j] || a <= 0) { aa[j] = 0; continue; }
+      r = s[i]; g = s[i + 1]; b = s[i + 2];
+      pr = prox[j]; t = T[j];
+      var fr = FR[j], fg = FG[j], fb = FB[j], br = BR[j], bg = BG[j], bb = BB[j];
+      if (pr < .9 && fW[j] > .04 && bW[j] > .04 && t < 1) {
+        var tDiv = t < .28 ? .28 : t, ur, ug, ub, pull;
+        ur = br + (r - br) / tDiv; ug = bg + (g - bg) / tDiv; ub = bb + (b - bb) / tDiv;
+        if (ur < 0) ur = 0; else if (ur > 255) ur = 255;
+        if (ug < 0) ug = 0; else if (ug > 255) ug = 255;
+        if (ub < 0) ub = 0; else if (ub > 255) ub = 255;
+        if (t < .05 || colDist(ur, ug, ub, fr, fg, fb) > 90) { ur = fr; ug = fg; ub = fb; }
+        pull = (1 - (t < 0 ? 0 : t > 1 ? 1 : t)) * .9;
+        if (pull > 0) { r += (ur - r) * pull; g += (ug - g) * pull; b += (ub - b) * pull; }
       }
       o[i] = r < 0 ? 0 : r > 255 ? 255 : r;
       o[i + 1] = g < 0 ? 0 : g > 255 ? 255 : g;
       o[i + 2] = b < 0 ? 0 : b > 255 ? 255 : b;
       aa[j] = a;
     }
-    /* Soften the new edge by 1 px so dropped halo pixels do not leave a hard fringe. */
-    aa = blurF(aa, W, H, 1);
+    /* Soften the kept edge a little; do not let the blur bring eaten halo pixels back (that leaves a ghost). */
+    var soft = blurF(aa, W, H, 1);
     for (j = 0; j < n; j++) {
       i = j * 4;
-      if (aa[j] <= .01) { o[i] = o[i + 1] = o[i + 2] = o[i + 3] = 0; }
-      else o[i + 3] = Math.max(0, Math.min(255, Math.round(aa[j] * 255)));
+      a = eaten[j] ? 0 : (prox[j] < .86 ? 0.6 * aa[j] + 0.4 * soft[j] : aa[j]);
+      if (a <= .02) { o[i] = o[i + 1] = o[i + 2] = o[i + 3] = 0; }
+      else o[i + 3] = Math.max(0, Math.min(255, Math.round(a * 255)));
     }
     x.putImageData(out, 0, 0); return c;
   }
