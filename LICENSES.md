@@ -20,5 +20,7 @@ Everything on willemvroom.com is written by Willem Vroom unless listed below. Fi
 
 ## Notes
 
+- Background scenes in `/cutout/` (Soft studio, Blurred office, Sky, Beach, City night, Nature, Abstract, Brick wall) are drawn in the browser by `/cutout/scenes.js`. They are original to this site, contain no photographs, people, brands or logos, and are not third-party assets. No scene files are loaded from a CDN.
+
 - The MediaPipe npm package 0.10.21 ships without a LICENSE file. The Apache-2.0 text included here comes from the same project's published package (1.3.0 line) and matches the Apache-2.0 licence declared in its package.json.
 - Example images (`*/example-*`) are made for this site: synthetic or AI-generated, showing no real people.

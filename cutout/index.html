@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Background Remover: cut out a person or object as a transparent PNG — willemvroom.com</title>
-<meta name="description" content="Remove the background from a photo and save a cut-out PNG with transparency. Tap what you want to keep, or let it find a person. The AI runs on your device. Nothing is uploaded.">
+<meta name="description" content="Remove the background from a photo and save a cut-out PNG, or put it on a colour, a gradient or a scene. Tap what you want to keep, or let it find a person. The AI runs on your device. Nothing is uploaded.">
 <link rel="canonical" href="https://willemvroom.com/cutout/">
 <meta name="theme-color" content="#f6f6f6">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
@@ -13,19 +13,19 @@
 <link rel="stylesheet" href="/site.css?v=20261125-contact-dm">
 <link rel="stylesheet" href="/studio/studio.css?v=20261206-studio">
 <link rel="stylesheet" href="/studio/studio2.css?v=20261206-studio2">
-<link rel="stylesheet" href="/studio/studio3.css?v=20261207-studio3">
+<link rel="stylesheet" href="/studio/studio3.css?v=20261207-cutout-bg">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="en_US">
 <meta property="og:site_name" content="Willem Vroom">
 <meta property="og:url" content="https://willemvroom.com/cutout/">
 <meta property="og:title" content="Background Remover: cut out a person or object as a transparent PNG">
-<meta property="og:description" content="Remove the background from a photo and save a cut-out PNG with transparency. Tap what you want to keep, or let it find a person. The AI runs on your device. Nothing is uploaded.">
+<meta property="og:description" content="Remove the background from a photo and save a cut-out PNG, or put it on a colour, a gradient or a scene. Tap what you want to keep, or let it find a person. The AI runs on your device. Nothing is uploaded.">
 <meta property="og:image" content="https://willemvroom.com/cutout/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <script>(function(){try{var t=localStorage.getItem("wv-theme");if(t==="dark"||(!t&&matchMedia("(prefers-color-scheme: dark)").matches)){document.documentElement.classList.add("dark");var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content","#0b0b0b");}}catch(e){}})();</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Background Remover","url":"https://willemvroom.com/cutout/","description":"Remove the background from a photo and save a cut-out PNG with transparency. Tap what you want to keep, or let it find a person. The AI runs on your device. Nothing is uploaded.","applicationCategory":"MultimediaApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","inLanguage":"en","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"CollectionPage","name":"Image Studio","url":"https://willemvroom.com/studio/"},"author":{"@type":"Person","name":"Willem Vroom","url":"https://willemvroom.com/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Background Remover","url":"https://willemvroom.com/cutout/","description":"Remove the background from a photo and save a cut-out PNG, or put it on a colour, a gradient or a scene. Tap what you want to keep, or let it find a person. The AI runs on your device. Nothing is uploaded.","applicationCategory":"MultimediaApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","inLanguage":"en","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"CollectionPage","name":"Image Studio","url":"https://willemvroom.com/studio/"},"author":{"@type":"Person","name":"Willem Vroom","url":"https://willemvroom.com/"}}</script>
 <style>.ai-glow{color:#ff2a3a;text-shadow:0 0 12px rgba(255,42,58,.55)}</style>
 <script defer src="https://willem-preview.tail3d2af.ts.net/script.js" data-website-id="562652b5-26df-4166-874d-24a320b8b178" data-domains="willemvroom.com,www.willemvroom.com"></script></head>
 <body>
@@ -39,7 +39,7 @@
 <div class="lg:col-span-8">
 <a href="/studio/" class="st-back rise">← Image Studio</a>
 <h1 class="rise max-w-xl font-display text-2xl leading-snug text-fg">Background <span class="dot ai-glow">Remover</span>.</h1>
-<p class="rise rise-4 mt-5 max-w-xl text-base text-muted">Cut a person or an object out of a photo and save it as a PNG with a transparent background. Tap what you want to keep, or let it find a person. A small AI model runs on your device. Nothing is uploaded.</p>
+<p class="rise rise-4 mt-5 max-w-xl text-base text-muted">Cut a person or an object out of a photo and save it as a PNG with a transparent background, or put it on a colour, a gradient or a scene. Tap what you want to keep, or let it find a person. A small AI model runs on your device. Nothing is uploaded.</p>
 </div>
 </section>
 <section id="maker" class="mx-auto max-w-6xl px-5 pb-8 sm:px-8 st-section" aria-labelledby="maker-t">
@@ -54,7 +54,7 @@
 </div>
 <p class="st-hint" id="st-file-h" style="margin:0 0 10px">Or drop a file onto the preview, or paste it with Ctrl+V or Cmd+V. PNG, JPG, WebP or GIF. The image is never uploaded.</p>
 <div id="st-preview" class="st-preview s3-checker">
-<canvas id="st-canvas" width="1152" height="864" role="img" tabindex="0" aria-label="Preview of your photo. Tap the part you want to keep."></canvas>
+<canvas id="st-canvas" width="1152" height="864" role="img" tabindex="0" aria-label="Preview of your photo. Tap the part you want to keep, or drag the cut-out when a background is selected."></canvas>
 </div>
 <progress id="st-prog" class="s2-prog" max="1" hidden></progress>
 <div class="st-bar" role="toolbar" aria-label="Image actions">
@@ -92,11 +92,50 @@
 <p class="st-field-l" id="st-bg-l" style="margin-top:8px">Fill</p>
 <div class="st-seg" role="radiogroup" aria-labelledby="st-bg-l">
 <input type="radio" name="bg" id="st-bg-none" value="none" checked><label for="st-bg-none">Transparent</label>
-<input type="radio" name="bg" id="st-bg-white" value="white"><label for="st-bg-white">White</label>
 <input type="radio" name="bg" id="st-bg-color" value="color"><label for="st-bg-color">Colour</label>
+<input type="radio" name="bg" id="st-bg-scene" value="scene"><label for="st-bg-scene">Scene</label>
 </div>
-<div class="st-field" id="st-bgc-f" hidden><label for="st-bgc">Background colour</label><input type="color" id="st-bgc" value="#d62828"></div>
-<label class="st-check"><input type="checkbox" id="st-crop"> Crop to the cut-out</label>
+<p class="st-hint" style="margin-top:8px">Colour shows a palette of solids and gradients. Scene shows photo-free backdrops, drawn on your device.</p>
+<div id="st-colors-f" hidden>
+<p class="st-field-l" id="st-colours-l" style="margin-top:14px">Colours</p>
+<ul id="st-color-list" class="st-list s3-colors" aria-labelledby="st-colours-l"></ul>
+<p class="st-field-l" id="st-grads-l" style="margin-top:14px">Gradients</p>
+<ul id="st-grad-list" class="st-list s3-grads" aria-labelledby="st-grads-l"></ul>
+<div class="st-field">
+<label for="st-bgc">Custom colour</label>
+<input type="color" id="st-bgc" value="#d62828">
+</div>
+</div>
+<div id="st-scenes-f" hidden>
+<p class="st-field-l" id="st-scenes-l" style="margin-top:14px">Scenes</p>
+<ul id="st-scene-list" class="st-list s3-scenes" aria-labelledby="st-scenes-l"></ul>
+</div>
+<div id="st-place-f" hidden>
+<p class="st-field-l" style="margin-top:14px">Place the cut-out</p>
+<div class="st-field">
+<label for="st-zoom">Size <output id="st-zoom-o" for="st-zoom">100%</output></label>
+<input type="range" id="st-zoom" min="40" max="220" value="100" step="1" aria-describedby="st-place-h">
+</div>
+<div class="st-field">
+<label for="st-px">Horizontal position <output id="st-px-o" for="st-px">50%</output></label>
+<input type="range" id="st-px" min="0" max="100" value="50" step="1">
+</div>
+<div class="st-field">
+<label for="st-py">Vertical position <output id="st-py-o" for="st-py">58%</output></label>
+<input type="range" id="st-py" min="0" max="100" value="58" step="1">
+</div>
+<div class="st-field">
+<label for="st-shadow">Soft shadow <output id="st-shadow-o" for="st-shadow">0</output></label>
+<input type="range" id="st-shadow" min="0" max="100" value="0" step="1">
+</div>
+<p class="st-hint" id="st-place-h">Drag the cut-out with your finger or mouse. Pinch to resize.</p>
+<p class="st-field-l" id="st-size-l" style="margin-top:14px">Export size</p>
+<div class="st-seg" role="radiogroup" aria-labelledby="st-size-l">
+<input type="radio" name="size" id="st-size-original" value="original" checked><label for="st-size-original">Original</label>
+<input type="radio" name="size" id="st-size-scene" value="scene"><label for="st-size-scene">Scene 1600 × 1200</label>
+</div>
+</div>
+<label class="st-check" id="st-crop-f"><input type="checkbox" id="st-crop"> Crop to the cut-out</label>
 </fieldset>
 </form>
 </div>
@@ -109,7 +148,8 @@
 <li><strong>Open a photo.</strong> Use Open image, drop it on the preview, or paste it.</li>
 <li><strong>Tap what you want to keep,</strong> or pick A person. Then press Remove background. The first time, the model is loaded from this site, about 16 MB.</li>
 <li><strong>Tap more parts to add them.</strong> Use Cut-off and Soften edges to tidy the edge, and Start over to clear your taps.</li>
-<li><strong>Download PNG.</strong> The background stays transparent, or pick White or a colour.</li>
+<li><strong>Pick a background.</strong> Transparent, a colour (solids, gradients or a custom colour) or a scene. On a colour or a scene, drag or pinch to place the cut-out, or use the sliders.</li>
+<li><strong>Download PNG.</strong> Choose the original size or 1600 × 1200.</li>
 </ol>
 </article>
 </section>
@@ -130,6 +170,7 @@
 <script src="/site.js?v=20261020-n2"></script>
 <script src="/studio/studio.js?v=20261206-studio" defer></script>
 <script src="/cutout/seg.js?v=20261207-studio3" defer></script>
-<script src="/cutout/app.js?v=20261207-studio3" defer></script>
+<script src="/cutout/scenes.js?v=20261207-cutout-bg" defer></script>
+<script src="/cutout/app.js?v=20261207-cutout-bg" defer></script>
 </body>
 </html>
