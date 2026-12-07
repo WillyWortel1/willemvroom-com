@@ -17,9 +17,24 @@ html.dark .st-preview.s3-checker{background-color:#1a1a1d;background-image:conic
 .s3-cap{font-size:.8rem;text-align:center;color:var(--color-fg)}
 .s3-colors:empty{min-height:136px}
 .s3-grads:empty,.s3-scenes:empty{min-height:168px}
-/* Keep tool pages inside the phone viewport: a large canvas must not widen the card or clip labels. */
+/* Keep tool pages inside the phone viewport: a large canvas must not widen the card or clip labels.
+   WebKit sizes <canvas> from its width/height attributes (min-content). max-width alone is not
+   always enough, so the preview has a definite width and the canvas may shrink. */
 .st-work,.st-stage,.st-preview,.st-form,.st-card,.st-seg,.st-field,.st-check,.st-row{min-width:0;max-width:100%}
-.st-preview canvas,.st-preview img{max-width:100%;min-width:0}
+.st-work,.st-stage,.st-preview{width:100%}
+.st-preview canvas,.st-preview img{
+  display:block;
+  min-width:0;
+  min-height:0;
+  flex:0 1 auto;
+  width:auto;
+  height:auto;
+  max-width:100%;
+  max-inline-size:100%;
+  max-block-size:min(72vh,820px);
+  object-fit:contain;
+}
+#inhoud,#top,.st-section,.st-work{overflow-x:clip}
 .st-seg label{max-width:100%;flex:0 1 auto}
 .st-field label,.st-check,.st-card legend,.st-field-l{overflow-wrap:anywhere}
 .st-field input[type=color]{max-width:100%}
