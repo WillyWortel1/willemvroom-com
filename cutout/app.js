@@ -69,31 +69,46 @@
       b.setAttribute("aria-pressed", b.dataset.id === sceneId ? "true" : "false");
     });
   }
-  function boundsOf(srcW) { return G.bounds(G.alphaCanvas(mask, cut.value / 100, 0)) || { x: 0, y: 0, w: 1, h: 1 }; }
+  function boundsOf() { return G.bounds(G.alphaCanvas(mask, cut.value / 100, 0)) || { x: 0, y: 0, w: 1, h: 1 }; }
+  /* When the mask reaches the source bottom, treat that edge as the box bottom so 100% vertical sits flush. */
+  function placeBox(b) {
+    if (!b) return { x: 0, y: 0, w: 1, h: 1 };
+    var box = { x: b.x, y: b.y, w: b.w, h: b.h };
+    if (b.touchBottom) box.h = 1 - box.y;
+    return box;
+  }
   function outSize(srcW, srcH) {
     if (fill() === "none" || val("size") !== "scene") return { W: srcW, H: srcH };
     return { W: SCENE_W, H: SCENE_H };
   }
-  /* Default placement: 1:1 on a same-size canvas; fitted and a little low on a scene-sized canvas. */
+  /* Default placement: 1:1 on a same-size canvas; on a scene or colour canvas, fill about 85% of the height
+     and sit flush on the bottom when the subject's mask reaches the source image bottom. */
   function defaultPlace(W, H, srcW, srcH, b) {
+    b = placeBox(b);
     if (W === srcW && H === srcH) {
       zoom.value = 100;
       pxI.value = b.w < 1 ? S.clamp(b.x / (1 - b.w) * 100, 0, 100) : 50;
       pyI.value = b.h < 1 ? S.clamp(b.y / (1 - b.h) * 100, 0, 100) : 50;
     } else {
-      var pad = .1, fit = Math.min((W * (1 - 2 * pad)) / (b.w * srcW), (H * (1 - 2 * pad)) / (b.h * srcH));
+      var fit = Math.min((W * .92) / (b.w * srcW), (H * .85) / (b.h * srcH));
       zoom.value = S.clamp(Math.round(fit * 100), 40, 220);
-      pxI.value = 50; pyI.value = 58;
+      pxI.value = 50; pyI.value = (b.y + b.h >= .999) ? 100 : 72;
     }
     if (fill() === "scene" && +shadow.value === 0) shadow.value = 40;
   }
   function placedKeep() { /* changing colour/scene keeps the current place */ }
 
+  var cutCache = { key: "", canvas: null };
   function cutoutOf(src, W, H) {
-    var ac = G.alphaCanvas(mask, cut.value / 100, +soft.value, W), c = document.createElement("canvas");
-    c.width = W; c.height = H;
-    var x = c.getContext("2d"); x.imageSmoothingQuality = "high"; x.drawImage(src, 0, 0, W, H);
-    x.globalCompositeOperation = "destination-in"; x.drawImage(ac, 0, 0, W, H); return c;
+    var key = (src === img ? "img" : "prev") + "|" + W + "x" + H + "|" + cut.value + "|" + soft.value + "|" + gen;
+    if (cutCache.key === key) return cutCache.canvas;
+    var ac = G.alphaCanvas(mask, cut.value / 100, +soft.value, W);
+    var srcC = src;
+    if (src.width !== W || src.height !== H) {
+      srcC = document.createElement("canvas"); srcC.width = W; srcC.height = H;
+      var sx = srcC.getContext("2d"); sx.imageSmoothingQuality = "high"; sx.drawImage(src, 0, 0, W, H);
+    }
+    cutCache = { key: key, canvas: G.cutout(srcC, ac) }; return cutCache.canvas;
   }
   function paintFill(x, W, H) {
     var kind = fill();
@@ -109,18 +124,17 @@
     return { k: k, dw: dw, dh: dh, bx: bx, by: by, x: bx - b.x * srcW * k, y: by - b.y * srcH * k };
   }
   function compose(src, W, H) {
-    var kind = fill(), ac = G.alphaCanvas(mask, cut.value / 100, +soft.value, W);
+    var kind = fill();
     if (kind === "none") {
-      var c = document.createElement("canvas"), x = c.getContext("2d"), b0 = crop.checked ? G.bounds(ac) : null;
+      var sub0 = cutoutOf(src, W, H), ac = G.alphaCanvas(mask, cut.value / 100, +soft.value, W), b0 = crop.checked ? G.bounds(ac) : null;
       var sx = 0, sy = 0, sw = W, sh = H;
       if (b0) { var m = .02; sx = Math.max(0, (b0.x - m) * W); sy = Math.max(0, (b0.y - m) * H); sw = Math.min(W, (b0.x + b0.w + m) * W) - sx; sh = Math.min(H, (b0.y + b0.h + m) * H) - sy; }
-      c.width = Math.round(sw); c.height = Math.round(sh);
-      x.imageSmoothingQuality = "high"; x.drawImage(src, -sx, -sy, W, H);
-      x.globalCompositeOperation = "destination-in"; x.drawImage(ac, -sx, -sy, W, H); return c;
+      var c = document.createElement("canvas"); c.width = Math.round(sw); c.height = Math.round(sh);
+      var x = c.getContext("2d"); x.imageSmoothingQuality = "high"; x.drawImage(sub0, -sx, -sy, W, H); return c;
     }
     var sz = outSize(W, H), c = document.createElement("canvas"); c.width = sz.W; c.height = sz.H;
     var x = c.getContext("2d"); x.imageSmoothingQuality = "high"; paintFill(x, sz.W, sz.H);
-    var sub = cutoutOf(src, W, H), b = boundsOf() || { x: 0, y: 0, w: 1, h: 1 }, p = place(sz.W, sz.H, W, H, b), s = shadow.value / 100;
+    var sub = cutoutOf(src, W, H), b = placeBox(boundsOf()), p = place(sz.W, sz.H, W, H, b), s = shadow.value / 100;
     if (s > 0) {
       x.save(); x.shadowColor = "rgba(0,0,0," + (.15 + .4 * s).toFixed(2) + ")"; x.shadowBlur = Math.max(sz.W, sz.H) * (.02 + .04 * s); x.shadowOffsetY = Math.max(sz.W, sz.H) * .012 * s;
       x.drawImage(sub, p.x, p.y, W * p.k, H * p.k); x.restore();
@@ -163,7 +177,7 @@
     S.say(first ? "Loading the AI model from this site (about 16 MB, once)…" : "Finding the cut-out…");
     (mode === "person" ? G.person(img) : G.tap(img, pts)).then(function (m) {
       if (my !== gen) return;
-      mask = m; placed = false;
+      mask = m; placed = false; cutCache.key = "";
       var b = boundsOf();
       if (fill() !== "none") {
         var srcW = preview.width, srcH = preview.height, sz = outSize(srcW, srcH);
@@ -255,7 +269,7 @@
   [cut, soft, zoom, pxI, pyI, shadow].forEach(function (el) { el.addEventListener("input", function () { if (el === zoom || el === pxI || el === pyI || el === shadow) placed = true; draw(); }); });
   crop.addEventListener("change", draw);
 
-  function startOver(say) { gen++; mask = null; pts = [{ x: .5, y: .55 }]; busy = false; prog.hidden = true; placed = false; zoom.value = 100; pxI.value = 50; pyI.value = 58; shadow.value = 0; draw(); if (say) S.say("Cleared. Tap what you want to keep."); }
+  function startOver(say) { gen++; mask = null; cutCache.key = ""; pts = [{ x: .5, y: .55 }]; busy = false; prog.hidden = true; placed = false; zoom.value = 100; pxI.value = 50; pyI.value = 58; shadow.value = 0; draw(); if (say) S.say("Cleared. Tap what you want to keep."); }
   $("st-reset").addEventListener("click", function () { startOver(true); });
   function setImage(d, f, msg) {
     img = d.image; file = f;
