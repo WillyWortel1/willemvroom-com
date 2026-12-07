@@ -104,7 +104,7 @@ a.connect-btn:focus-visible{outline:3px solid #ff2a3a;outline-offset:2px}
 
 /* Collapsible Work archive on the homepage */
 #werk .werk-archive{margin-top:16px}
-#werk .werk-archive>summary{list-style:none;display:flex;align-items:center;gap:.5ch;min-height:44px;padding:8px 0;cursor:pointer;color:var(--color-fg);font-weight:800;letter-spacing:-.03em;font-size:clamp(1.15rem,1rem + .8vw,1.45rem);line-height:1.2}
+#werk .werk-archive>summary{list-style:none;display:flex;align-items:center;gap:.5ch;min-height:44px;padding:8px 0;cursor:pointer;color:var(--color-fg);font-family:var(--font-display);font-optical-sizing:auto;font-weight:800;letter-spacing:-.03em;font-size:clamp(1.6rem,1.3rem + 1.4vw,2.1rem);line-height:1.1}
 #werk .werk-archive>summary::-webkit-details-marker{display:none}
 #werk .werk-archive>summary::before{content:"";inline-size:.7em;block-size:.7em;flex-shrink:0;background-color:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23000' d='M3.2 5.4 8 10.2l4.8-4.8 1.2 1.2L8 12.6 2 6.6z'/%3E%3C/svg%3E") no-repeat center / contain;rotate:-90deg}
 #werk .werk-archive[open]>summary::before{rotate:0deg}
