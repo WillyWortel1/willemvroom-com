@@ -13,7 +13,6 @@
 .st-tile-line{margin:0;color:var(--color-muted);font-size:.92rem;line-height:1.5}
 .st-tile-go{margin-top:auto;font-size:.85rem;font-weight:600;color:var(--accent)}
 .st-tile-tag{display:inline-block;margin-left:6px;padding:1px 8px;border:1px solid var(--color-line);border-radius:999px;font-size:.72rem;font-weight:600;color:var(--color-muted);vertical-align:middle}
-.st-tile-new{position:absolute;top:12px;right:12px;margin:0;display:inline-flex;align-items:center;justify-content:center;min-height:28px;padding:0 10px;width:fit-content;border-radius:999px;background:#d62828;color:#fff;font-size:.72rem;font-weight:700;letter-spacing:.08em;line-height:1}
 
 @media (prefers-reduced-motion:reduce){.st-tile{transition:none}.st-tile:hover{transform:none}}
 
