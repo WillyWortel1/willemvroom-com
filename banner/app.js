@@ -1,2171 +1,687 @@
+/* X Banner: free editor. Runs fully in the browser. No uploads, no keys, no server. */
 (() => {
   "use strict";
   const W = 1500, H = 500;
-  const FONT = '-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif';
-  const THEMES = {
-    red:    { accent: "#dc1f2e", bright: "#ff3b4a", glow: "255,42,58" },
-    blue:   { accent: "#2563eb", bright: "#60a5fa", glow: "59,130,246" },
-    green:  { accent: "#15803d", bright: "#4ade80", glow: "34,197,94" },
-    purple: { accent: "#9333ea", bright: "#c084fc", glow: "168,85,247" },
-    orange: { accent: "#ea580c", bright: "#fb923c", glow: "249,115,22" }
-  };
-  const EXAMPLE = {
-    followers: "400", change: "+50", period: "today",
-    hook: "How did you do that?",
-    who: "*Gen X* solo builder with AI, mostly from my iPhone",
-    tagline: "Daily tools · AI bots · Building solo",
-    theme: "red",
-    showHook: true, showFollowers: true, showChange: true, showWho: true, showTagline: true,
-    corner: "none", cornerText: "",
-    mode: "followers", headline: "", kicker: "", attribution: "",
-    listTitle: "", listItems: ["", "", "", ""]
-  };
-  const POST_W_MIN = 280, POST_W_MAX = 900, POST_W_DEFAULT = 560;
-  const POST_H_MIN = 140, POST_H_MAX = 360, POST_H_DEFAULT = 360;
-  const MODE_EXAMPLES = {
-    followers: EXAMPLE,
-    bio: {
-      ...EXAMPLE, mode: "bio",
-      kicker: "About me",
-      headline: "I build small AI tools from my iPhone, and I share what I learn."
-    },
-    mission: {
-      ...EXAMPLE, mode: "mission",
-      kicker: "My mission",
-      headline: "Help more people use AI to make useful things, honestly and in the open."
-    },
-    quote: {
-      ...EXAMPLE, mode: "quote",
-      kicker: "",
-      headline: "Start with what you have, and share the work.",
-      attribution: "You"
-    },
-    list: {
-      ...EXAMPLE, mode: "list",
-      listTitle: "What I build",
-      listItems: ["Tax helper", "Car import app", "X banner maker", "Breathing app"]
-    },
-    post: {
-      ...EXAMPLE, mode: "post"
-    }
-  };
-  const SAFE = { left: 60, top: 70, right: 1440, bottom: 430 };
-  const PRESET_NAMES = {
-    "bottom-right": "bottom right",
-    "bottom-centre": "bottom centre",
-    "top-right": "top right",
-    "top-left": "top left",
-    "under-tagline": "under the tagline"
-  };
-
+  const SYS = '-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif';
+  const EMO = ',"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji"';
+  const FONTS = [
+    ["Inter","sans",[400,700]],["Poppins","sans",[400,700]],["Montserrat","sans",[400,700]],["Nunito","sans",[400,700]],["Space Grotesk","sans",[400,700]],
+    ["Playfair Display","serif",[400,700]],["Merriweather","serif",[400,700]],["Lora","serif",[400,700]],["DM Serif Display","serif",[400]],
+    ["Archivo Black","display",[400]],["Abril Fatface","display",[400]],["Lilita One","display",[400]],["Righteous","display",[400]],["Bungee","display",[400]],
+    ["Bebas Neue","condensed",[400]],["Anton","condensed",[400]],["Oswald","condensed",[400,700]],["Barlow Condensed","condensed",[400,700]],
+    ["Caveat","script",[400,700]],["Pacifico","script",[400]],["Dancing Script","script",[400,700]],["Kalam","script",[400,700]],["Gloria Hallelujah","script",[400]],["Shadows Into Light","script",[400]],
+    ["JetBrains Mono","mono",[400,700]],["Space Mono","mono",[400,700]]
+  ];
+  const CATS = [["sans","Sans-serif"],["serif","Serif"],["display","Display and bold"],["condensed","Condensed"],["script","Handwriting and script"],["mono","Monospace"]];
+  const PALETTE = [["Black","#000000"],["Dark grey","#3f3f46"],["Grey","#9ca3af"],["Light grey","#e5e7eb"],["White","#ffffff"],
+    ["Red","#dc1f2e"],["Bright red","#ff3b4a"],["Orange","#ea580c"],["Amber","#f59e0b"],["Yellow","#facc15"],
+    ["Lime","#84cc16"],["Green","#15803d"],["Mint","#4ade80"],["Teal","#0d9488"],["Cyan","#06b6d4"],
+    ["Blue","#2563eb"],["Sky","#60a5fa"],["Navy","#1e3a8a"],["Purple","#9333ea"],["Pink","#ec4899"],["Brown","#7c4a2d"]];
+  const EMOJIS = ["\u2728","\uD83D\uDD25","\uD83D\uDE80","\uD83D\uDCA1","\uD83C\uDFAF","\u2764\uFE0F","\uD83D\uDC4D","\uD83D\uDE0E","\uD83E\uDD16","\uD83E\uDDE0","\uD83C\uDFA8","\uD83D\uDCF7","\uD83C\uDFB5","\uD83D\uDCAC","\u2705","\u26A1","\uD83C\uDF0D","\uD83C\uDFC6","\uD83D\uDCBB","\uD83D\uDCC8","\uD83D\uDD14","\u2615","\uD83C\uDF31","\u2B50"];
+  const MAX_EL = 40, MAX_IMG_SIDE = 2400;
   const $ = (id) => document.getElementById(id);
-  const canvas = $("bn-canvas");
-  const ctx = canvas.getContext("2d");
-  const form = $("bn-form");
-  const status = $("bn-status");
-  const zone = $("bn-zone");
-  const preview = canvas.parentElement;
-  const handle = $("bn-label-handle");
-  const photoHandle = $("bn-photo-handle");
-  const hookHandle = $("bn-hook-handle");
-  const postHandle = $("bn-post-handle");
-  const textHandle = $("bn-text-handle");
-  const hasLetterSpacing = "letterSpacing" in ctx;
-  let photo = null;
-  let postShot = null;
-  let postBg = null;
-  let postExample = null;
-  let postExampleOff = false;
-  let postExampleLoading = false;
-  let cornerPreset = "bottom-right";
-  let cornerPos = null;
-  let photoPos = null;
-  let hookPos = null;
-  let postPos = null;
-  let textPos = null;
-  let lastLayout = { content: null, photo: null, taglineBottom: null, contentLeft: 472, post: null };
-  let syncingSliders = false;
-  let announceTimer = 0;
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  function h(tag, attrs, ...kids) {
+    const n = document.createElement(tag);
+    for (const k in attrs || {}) { if (k === "text") n.textContent = attrs[k]; else n.setAttribute(k, attrs[k]); }
+    for (const c of kids) if (c) n.append(c);
+    return n;
+  }
+  const canvas = $("bn-canvas"), ctx = canvas.getContext("2d");
+  const overlay = $("bn-overlay"), statusEl = $("bn-status");
+  function say(msg) { statusEl.textContent = ""; requestAnimationFrame(() => { statusEl.textContent = msg; }); }
 
-  function read() {
-    const v = (id) => $(id).value.trim();
-    const c = (id) => $(id).checked;
-    const theme = (form.elements.theme && form.elements.theme.value) || "red";
-    const background = (form.elements.background && form.elements.background.value) || "black";
-    const modeRaw = (form.elements.mode && form.elements.mode.value) || "followers";
-    const mode = MODE_EXAMPLES[modeRaw] ? modeRaw : "followers";
-    return {
-      followers: v("bn-followers"), change: v("bn-change"), period: v("bn-period"),
-      hook: v("bn-hook"), who: v("bn-who"), tagline: v("bn-tagline"),
-      theme: THEMES[theme] ? theme : "red",
-      background: background === "white" ? "white" : "black",
-      showHook: c("bn-show-hook"), showFollowers: c("bn-show-followers"), showChange: c("bn-show-change"),
-      showWho: c("bn-show-who"), showTagline: c("bn-show-tagline"),
-      corner: (form.elements.corner && form.elements.corner.value) || "none",
-      cornerText: $("bn-corner").value.trim(),
-      hookScale: Math.max(0.7, Math.min(1.5, (Number($("bn-hook-size").value) || 100) / 100)),
-      urlScale: Math.max(0.7, Math.min(2, (Number($("bn-url-size").value) || 100) / 100)),
-      mode,
-      headline: v("bn-headline"),
-      kicker: v("bn-kicker"),
-      attribution: v("bn-attribution"),
-      listTitle: v("bn-list-title"),
-      listItems: [1, 2, 3, 4].map((n) => v("bn-list-" + n))
-    };
+  /* ---------- state and history ---------- */
+  let state = { bg: null, els: [], sel: null, seq: 1 };
+  const imgs = {}; let imgSeq = 1;
+  const hist = [], redoS = []; let last = "", ct = 0;
+  const snap = () => JSON.stringify({ bg: state.bg, els: state.els, sel: state.sel, seq: state.seq }, (k, v) => (k[0] === "_" ? undefined : v));
+  function syncHist() { $("bn-undo").disabled = !hist.length; $("bn-redo").disabled = !redoS.length; }
+  function commit() {
+    clearTimeout(ct);
+    const s = snap(); if (s === last) return;
+    hist.push(last); if (hist.length > 80) hist.shift();
+    last = s; redoS.length = 0; syncHist();
+  }
+  function later() { clearTimeout(ct); ct = setTimeout(commit, 450); }
+  function restore(s) { const o = JSON.parse(s); state = { bg: o.bg, els: o.els, sel: o.sel, seq: o.seq }; refresh(true); }
+  function undo() { commit(); if (!hist.length) return; redoS.push(last); last = hist.pop(); restore(last); syncHist(); say("Undone."); }
+  function redo() { if (!redoS.length) return; hist.push(last); last = redoS.pop(); restore(last); syncHist(); say("Redone."); }
+  const byId = (id) => state.els.find((e) => e.id === id);
+  const sel = () => byId(state.sel);
+
+  /* ---------- elements ---------- */
+  function base(type, o) { return Object.assign({ id: state.seq++, type, cx: 750, cy: 250, w: 300, h: 100, rot: 0, op: 100, lock: false, shadow: false }, o); }
+  function newText(o) { return base("text", Object.assign({ text: "Your text", font: "Inter", size: 72, bold: true, italic: false, align: "left", color: "#ffffff", ow: 0, oc: "#000000", autoH: true, lock: false, w: 600, h: 90 }, o)); }
+  function newShape(kind, o) {
+    const d = { rect: { w: 360, h: 200, rad: 8 }, ellipse: { w: 240, h: 240, rad: 0 }, line: { w: 500, h: 8, rad: 0 }, star: { w: 220, h: 220, rad: 0 } }[kind];
+    return base("shape", Object.assign({ kind, fill: "#dc1f2e", nofill: false, stroke: "#ffffff", sw: 0 }, d, o));
+  }
+  function newImage(src, o) { return base("image", Object.assign({ src, rad: 0, blur: 0, bright: 100, gray: 0, name: "Photo" }, o)); }
+  function labelOf(e) {
+    if (e.type === "text") { const t = e.text.replace(/\s+/g, " ").trim(); return "Text: " + (t.length > 28 ? t.slice(0, 28) + "\u2026" : t || "(empty)"); }
+    if (e.type === "image") return "Photo";
+    return { rect: "Rectangle", ellipse: "Circle", line: "Line", star: "Star" }[e.kind];
+  }
+  function add(e, atBack) {
+    if (state.els.length >= MAX_EL) { say("That is a lot already. Delete something first."); return null; }
+    if (atBack) state.els.unshift(e); else state.els.push(e);
+    state.sel = e.id; refresh(true); commit(); return e;
   }
 
-  function write(s) {
-    $("bn-followers").value = s.followers; $("bn-change").value = s.change; $("bn-period").value = s.period;
-    $("bn-hook").value = s.hook; $("bn-who").value = s.who; $("bn-tagline").value = s.tagline;
-    form.elements.theme.value = s.theme;
-    $("bn-show-hook").checked = s.showHook; $("bn-show-followers").checked = s.showFollowers;
-    $("bn-show-change").checked = s.showChange; $("bn-show-who").checked = s.showWho;
-    $("bn-show-tagline").checked = s.showTagline;
-    form.elements.corner.value = s.corner || "none";
-    $("bn-corner").value = s.cornerText || "";
-    form.elements.mode.value = s.mode || "followers";
-    $("bn-headline").value = s.headline || "";
-    $("bn-kicker").value = s.kicker || "";
-    $("bn-attribution").value = s.attribution || "";
-    $("bn-list-title").value = s.listTitle || "";
-    if ($("bn-url-size")) $("bn-url-size").value = String(Math.round(((s.urlScale == null ? 1 : s.urlScale) * 100)));
-    const items = s.listItems || [];
-    for (let n = 1; n <= 4; n++) $("bn-list-" + n).value = items[n - 1] || "";
-    syncCornerField();
-    syncMode();
+  /* ---------- fonts ---------- */
+  const fontInfo = (name) => FONTS.find((f) => f[0] === name);
+  const family = (name) => (name === "System" ? SYS : '"' + name + '",' + SYS) + EMO;
+  const fontStr = (e) => (e.italic ? "italic " : "") + (e.bold ? "700" : "400") + " " + Math.round(e.size) + "px " + family(e.font);
+  const pending = new Set(), fontDone = new Set();
+  const fontSpec = (e) => (e.bold ? "700" : "400") + " 40px " + family(e.font);
+  function loadFont(e) {
+    if (e.font === "System") return Promise.resolve();
+    const spec = fontSpec(e);
+    if (fontDone.has(spec)) return Promise.resolve();
+    return document.fonts.load(spec, e.text || "A").then(() => { fontDone.add(spec); }, () => { fontDone.add(spec); });
+  }
+  function ensureFonts() {
+    state.els.forEach((e) => {
+      if (e.type !== "text" || e.font === "System") return;
+      const spec = fontSpec(e);
+      if (!fontDone.has(spec) && !pending.has(spec)) { pending.add(spec); loadFont(e).then(() => { pending.delete(spec); refresh(); }); }
+    });
   }
 
-  function fmtFollowers(t) {
-    return /^\d{4,}$/.test(t) ? Number(t).toLocaleString("en-US") : t;
-  }
-  function fmtChange(t) {
-    let x = t.replace(/[-–]/g, "\u2212");
-    if (/^\d/.test(x) && !/^0+([.,]0+)?$/.test(x)) x = "+" + x;
-    return x;
-  }
-  const isNegative = (t) => t.startsWith("\u2212");
-
-  function font(weight, size) { ctx.font = weight + " " + size + "px " + FONT; }
-  function width(text) { return ctx.measureText(text).width; }
-  function spaced(text, spacing) {
-    let w = 0;
-    for (const ch of text) w += width(ch) + spacing;
-    return w - spacing;
-  }
-  function drawSpaced(text, x, y, spacing) {
-    for (const ch of text) { ctx.fillText(ch, x, y); x += width(ch) + spacing; }
-  }
-  function parseBold(text) {
-    return text.split(/(\*[^*]+\*)/).filter(Boolean).map((p) =>
-      p.length > 2 && p[0] === "*" && p.at(-1) === "*" ? { t: p.slice(1, -1), b: true } : { t: p.replace(/\*/g, ""), b: false });
-  }
-
-  function wrapWords(text, maxW, weight, size) {
-    font(weight, size);
-    const words = String(text || "").split(/\s+/).filter(Boolean);
-    const lines = [];
-    let line = "";
-    for (const w of words) {
-      const next = line ? line + " " + w : w;
-      if (line && width(next) > maxW) { lines.push(line); line = w; } else line = next;
-    }
-    if (line) lines.push(line);
-    return lines;
-  }
-
-  function fitHeadline(text, maxW, maxLines, maxSize, minSize, weight) {
-    text = String(text || "").trim();
-    if (!text) return null;
-    let size, lines, widest;
-    for (size = maxSize; size >= minSize; size -= 2) {
-      lines = wrapWords(text, maxW, weight, size);
-      font(weight, size);
-      widest = Math.max(...lines.map(width));
-      if (lines.length <= maxLines && widest <= maxW) {
-        const lh = size * 1.15;
-        const m = ctx.measureText(lines[0]);
-        const ascent = m.actualBoundingBoxAscent || size * 0.8;
-        const descent = m.actualBoundingBoxDescent || size * 0.2;
-        return { lines, size, weight, lh, width: widest, height: (lines.length - 1) * lh + ascent + descent, ascent, descent };
-      }
-    }
-    lines = wrapWords(text, maxW, weight, minSize);
-    font(weight, minSize);
-    if (lines.length > maxLines) {
-      const keep = lines.slice(0, maxLines);
-      let last = keep[maxLines - 1];
-      while (last.length > 1 && width(last + "\u2026") > maxW) last = last.slice(0, -1);
-      keep[maxLines - 1] = last + "\u2026";
-      lines = keep;
-    }
-    widest = Math.max(...lines.map((l) => { font(weight, minSize); return width(l); }));
-    const lh = minSize * 1.15;
-    font(weight, minSize);
-    const m = ctx.measureText(lines[0] || " ");
-    const ascent = m.actualBoundingBoxAscent || minSize * 0.8;
-    const descent = m.actualBoundingBoxDescent || minSize * 0.2;
-    return { lines, size: minSize, weight, lh, width: widest, height: (lines.length - 1) * lh + ascent + descent, ascent, descent };
-  }
-
-  function formatAttr(raw) {
-    let t = String(raw || "").trim();
-    if (!t) return "";
-    t = t.replace(/^[-\u2013\u2014]\s*/, "");
-    return t ? "\u2014 " + t : "";
-  }
-
-  function fitList(title, items, maxW, maxH, ts) {
-    title = String(title || "").trim();
-    items = (items || []).map((t) => String(t || "").trim()).filter(Boolean).slice(0, 4);
-    if (!title && !items.length) return null;
-    maxH = Math.max(80, maxH || 280);
-    ts = ts == null ? 1 : ts;
-    const titleMin = Math.max(14, Math.round(22 * ts));
-    const itemMin = Math.max(12, Math.round(18 * ts));
-
-    function layout(titleMax, itemMax) {
-      const markerR = Math.max(4, Math.round(itemMax * 0.2));
-      const markerGap = Math.max(10, Math.round(itemMax * 0.42));
-      const textW = Math.max(80, maxW - markerR * 2 - markerGap);
-      const titleFit = title ? fitHeadline(title, maxW, 2, titleMax, titleMin, 700) : null;
-      const rows = [];
-      for (const t of items) {
-        const fit = fitHeadline(t, textW, 2, itemMax, itemMin, 600);
-        if (fit) rows.push(fit);
-      }
-      const gapTitle = titleFit && rows.length ? 16 : 0;
-      const gapItem = Math.max(8, Math.round(itemMax * 0.38));
-      let height = titleFit ? titleFit.height : 0;
-      height += gapTitle;
-      rows.forEach((r, i) => { if (i) height += gapItem; height += r.height; });
-      return { title: titleFit, rows, markerR, markerGap, gapTitle, gapItem, height };
-    }
-
-    for (let titleMax = Math.round(52 * ts); titleMax >= Math.max(titleMin, Math.round(24 * ts)); titleMax -= 2) {
-      for (let itemMax = Math.round(38 * ts); itemMax >= Math.max(itemMin, Math.round(20 * ts)); itemMax -= 2) {
-        const L = layout(titleMax, itemMax);
-        if (L.height <= maxH) return L;
-      }
-    }
-    return layout(Math.max(titleMin, Math.round(24 * ts)), Math.max(itemMin, Math.round(20 * ts)));
-  }
-
-  function gapBefore(prev, ts) {
-    let g = 24;
-    if (prev === "kicker") g = 12;
-    else if (prev === "headline") g = 20;
-    else if (prev === "attr") g = 24;
-    else if (prev === "list") g = 24;
-    else if (prev === "row") g = 38;
-    const scale = ts == null ? 1 : ts;
-    return Math.max(4, Math.round(g * scale));
-  }
-
-  function textScale() {
-    const el = $("bn-text-size");
-    return Math.max(0.7, Math.min(1.5, (Number(el && el.value) || 100) / 100));
-  }
-
-  function clampTextPos(x, y, w, h) {
-    const minX = SAFE.left, maxX = Math.max(SAFE.left, SAFE.right - w);
-    const minY = SAFE.top, maxY = Math.max(SAFE.top, SAFE.bottom - h);
-    return { x: Math.max(minX, Math.min(x, maxX)), y: Math.max(minY, Math.min(y, maxY)) };
-  }
-
-  const MODE_COPY = {
-    bio: { legend: "Your bio", headline: "Bio", kicker: "Label", kickerPh: "About me", headPh: "I build small AI tools from my iPhone, and I share what I learn." },
-    mission: { legend: "Your mission", headline: "Mission", kicker: "Label", kickerPh: "My mission", headPh: "Help more people use AI to make useful things, honestly and in the open." },
-    quote: { legend: "Your quote", headline: "Quote", kicker: "Label", kickerPh: "", headPh: "Start with what you have, and share the work." }
-  };
-
-  function updateHeadlineCount() {
-    const el = $("bn-headline-count");
-    if (!el) return;
-    el.textContent = ($("bn-headline").value.length) + " / 100";
-  }
-
-  function syncMode() {
-    const modeRaw = (form.elements.mode && form.elements.mode.value) || "followers";
-    const mode = MODE_EXAMPLES[modeRaw] ? modeRaw : "followers";
-    const isFollowers = mode === "followers";
-    const isList = mode === "list";
-    const isPost = mode === "post";
-    $("bn-numbers").hidden = !isFollowers;
-    $("bn-statement").hidden = isFollowers || isList || isPost;
-    $("bn-list").hidden = !isList;
-    $("bn-post-fields").hidden = !isPost;
-    document.querySelectorAll(".bn-followers-only").forEach((el) => { el.hidden = !isFollowers; });
-    if (isPost) ensureExamplePost();
-    if (!isFollowers && !isList && !isPost) {
-      const copy = MODE_COPY[mode];
-      $("bn-statement-legend").textContent = copy.legend;
-      $("bn-headline-lab").textContent = copy.headline;
-      $("bn-headline").placeholder = copy.headPh;
-      $("bn-kicker-field").hidden = mode === "quote";
-      $("bn-attr-field").hidden = mode !== "quote";
-      if (mode !== "quote") {
-        $("bn-kicker-lab").textContent = copy.kicker;
-        $("bn-kicker").placeholder = copy.kickerPh;
-      }
-    }
-    updateHeadlineCount();
-  }
-
-  function inkFor(bg, th) {
-    if (bg === "white") {
-      return {
-        canvas: "#ffffff",
-        number: "#0a0a0a",
-        followers: "#3f3f46",
-        who: "#3f3f46",
-        whoBold: "#0a0a0a",
-        tagline: "#52525b",
-        corner: th.accent,
-        pillFill: "rgba(" + th.glow + ",.12)",
-        pillStroke: th.accent,
-        pillText: th.accent,
-        pillNegFill: "rgba(0,0,0,.06)",
-        pillNegStroke: "rgba(0,0,0,.28)",
-        pillNegText: "#3f3f46",
-        glowCenter: 0.18,
-        glowMid: 0.07,
-        glowSide: 0.08,
-        vignette: 0
-      };
-    }
-    return {
-      canvas: "#0b0b0c",
-      number: "#fff",
-      followers: "#ececee",
-      who: "#e2e2e5",
-      whoBold: "#fff",
-      tagline: "#9b9ba3",
-      corner: th.bright,
-      pillFill: "rgba(" + th.glow + ",.20)",
-      pillStroke: "rgba(" + th.glow + ",.65)",
-      pillText: th.bright,
-      pillNegFill: "rgba(255,255,255,.08)",
-      pillNegStroke: "rgba(255,255,255,.35)",
-      pillNegText: "#d4d4d8",
-      glowCenter: 0.26,
-      glowMid: 0.08,
-      glowSide: 0.10,
-      vignette: 0.55
-    };
-  }
-
-  function wrapHook(text, scale) {
-    scale = Math.max(0.5, Math.min(1.6, scale || 1));
-    const wrapAt = 190 * scale;
-    const maxAllow = 200 * scale;
-    const start = Math.round(40 * scale);
-    const min = Math.max(12, Math.round(20 * scale));
-    const step = scale === 1 ? 2 : Math.max(1, Math.round(2 * scale));
-    for (let size = start; size >= min; size -= step) {
-      font(800, size);
-      const words = text.split(/\s+/).filter(Boolean);
-      const lines = [];
+  /* ---------- drawing ---------- */
+  function wrap(e) {
+    ctx.font = fontStr(e);
+    const out = [];
+    String(e.text || "").split("\n").forEach((para) => {
+      const words = para.split(/\s+/).filter(Boolean);
+      if (!words.length) { out.push(""); return; }
       let line = "";
-      for (const w of words) {
-        const next = line ? line + " " + w : w;
-        if (line && width(next) > wrapAt) { lines.push(line); line = w; } else line = next;
-      }
-      if (line) lines.push(line);
-      const maxW = Math.max(...lines.map(width));
-      if (lines.length <= 3 && maxW <= maxAllow) return { lines, size, maxW, scale };
+      const flush = () => { if (line) out.push(line); line = ""; };
+      words.forEach((w) => {
+        let next = line ? line + " " + w : w;
+        if (ctx.measureText(next).width <= e.w || !line && ctx.measureText(w).width <= e.w) { line = next; return; }
+        flush();
+        if (ctx.measureText(w).width <= e.w) { line = w; return; }
+        let chunk = "";
+        for (const ch of w) { if (ctx.measureText(chunk + ch).width > e.w && chunk) { out.push(chunk); chunk = ch; } else chunk += ch; }
+        line = chunk;
+      });
+      flush();
+    });
+    return out;
+  }
+  function fitAuto(e) { if (e.type === "text" && e.autoH) e.h = Math.max(e.size * 1.2, wrap(e).length * e.size * 1.2); }
+  function rr(x, y, w, hh, r) { ctx.beginPath(); ctx.roundRect(x, y, w, hh, Math.max(0, Math.min(r, w / 2, hh / 2))); }
+  function shadowOn(blur) { ctx.shadowColor = "rgba(0,0,0,.55)"; ctx.shadowBlur = blur; ctx.shadowOffsetY = blur * 0.3; }
+  function shadowOff() { ctx.shadowColor = "transparent"; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0; }
+
+  function drawBg() {
+    const b = state.bg;
+    if (b.kind === "solid") ctx.fillStyle = b.c1;
+    else if (b.kind === "radial") {
+      const g = ctx.createRadialGradient(1050, 250, 0, 1050, 250, 900); g.addColorStop(0, b.c1); g.addColorStop(1, b.c2); ctx.fillStyle = g;
+    } else {
+      const a = (b.angle * Math.PI) / 180, dx = Math.cos(a), dy = Math.sin(a), len = Math.abs(W * dx) + Math.abs(H * dy);
+      const g = ctx.createLinearGradient(W / 2 - (dx * len) / 2, H / 2 - (dy * len) / 2, W / 2 + (dx * len) / 2, H / 2 + (dy * len) / 2);
+      g.addColorStop(0, b.c1); g.addColorStop(1, b.c2); ctx.fillStyle = g;
     }
-    font(800, min);
-    const cut = Math.max(8, Math.round(22 * scale));
-    const lines = [text.slice(0, cut) + "\u2026"];
-    return { lines, size: min, maxW: width(lines[0]), scale };
-  }
-
-  function hookRadius(hook) {
-    const sc = hook.scale || 1;
-    return {
-      rx: hook.maxW / 2 + 26 * sc,
-      ry: hook.lines.length * hook.size * 1.12 / 2 + 24 * sc
-    };
-  }
-
-  function hookTail(ry) { return ry * 0.22; }
-
-  function hookBox(cx, cy, hook) {
-    const { rx, ry } = hookRadius(hook);
-    return {
-      left: cx - rx, right: cx + rx, top: cy - ry, bottom: cy + ry + hookTail(ry),
-      cx, cy, rx, ry
-    };
-  }
-
-  function shrinkHookToFit(text, wantScale, maxW, maxH) {
-    let scale = wantScale;
-    let hook = wrapHook(text, scale);
-    let rx, ry;
-    for (let i = 0; i < 8; i++) {
-      hook = wrapHook(text, scale);
-      ({ rx, ry } = hookRadius(hook));
-      const needW = 2 * rx;
-      const needH = 2 * ry + ry * 0.25;
-      let fit = true;
-      if (needW > maxW) {
-        scale = Math.max(0.5, scale * maxW / needW);
-        fit = false;
-      }
-      if (needH > maxH) {
-        scale = Math.max(0.5, scale * maxH / needH);
-        fit = false;
-      }
-      if (fit) break;
-    }
-    hook = wrapHook(text, scale);
-    ({ rx, ry } = hookRadius(hook));
-    return { hook, rx, ry };
-  }
-
-  function clampHookPos(x, y, hook) {
-    const { rx, ry } = hookRadius(hook);
-    const tail = hookTail(ry);
-    const minX = SAFE.left, maxX = Math.max(SAFE.left, SAFE.right - 2 * rx);
-    const minY = SAFE.top, maxY = Math.max(SAFE.top, SAFE.bottom - (2 * ry + tail));
-    return { x: Math.max(minX, Math.min(x, maxX)), y: Math.max(minY, Math.min(y, maxY)) };
-  }
-
-  function placeHook(text, wantScale, X0, center) {
-    const minLeft = SAFE.left + 6;
-    const minTop = SAFE.top + 6;
-    const maxBottom = SAFE.bottom - 6;
-    if (hookPos) {
-      const fitted = shrinkHookToFit(text, wantScale, SAFE.right - SAFE.left, SAFE.bottom - SAFE.top);
-      const p = clampHookPos(hookPos.x, hookPos.y, fitted.hook);
-      hookPos = p;
-      const cx = p.x + fitted.rx, cy = p.y + fitted.ry;
-      return { hook: fitted.hook, cx, cy, box: hookBox(cx, cy, fitted.hook) };
-    }
-    let scale = wantScale;
-    let hook = wrapHook(text, scale);
-    let rx, ry, cx, cy;
-    for (let i = 0; i < 8; i++) {
-      hook = wrapHook(text, scale);
-      ({ rx, ry } = hookRadius(hook));
-      const maxRight = X0 - 44;
-      const needW = 2 * rx;
-      const needH = 2 * ry + ry * 0.25;
-      let fit = true;
-      if (needW > maxRight - minLeft) {
-        scale = Math.max(0.5, scale * (maxRight - minLeft) / needW);
-        fit = false;
-      }
-      if (needH > maxBottom - minTop) {
-        scale = Math.max(0.5, scale * (maxBottom - minTop) / needH);
-        fit = false;
-      }
-      cx = Math.min(Math.max(268, 96 + rx), maxRight - rx);
-      if (cx - rx < minLeft) cx = minLeft + rx;
-      cy = Math.min(Math.max(center, minTop + ry), maxBottom - ry - ry * 0.2);
-      if (fit && cx - rx >= minLeft - 0.5 && cx + rx <= maxRight + 0.5) break;
-    }
-    ({ rx, ry } = hookRadius(hook));
-    return { hook, cx, cy, box: hookBox(cx, cy, hook) };
-  }
-
-  function drawBackground(th, ink) {
-    ctx.fillStyle = ink.canvas;
     ctx.fillRect(0, 0, W, H);
-    let g = ctx.createRadialGradient(1010, 250, 0, 1010, 250, 640);
-    g.addColorStop(0, "rgba(" + th.glow + "," + ink.glowCenter + ")");
-    g.addColorStop(0.55, "rgba(" + th.glow + "," + ink.glowMid + ")");
-    g.addColorStop(1, "rgba(" + th.glow + ",0)");
-    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-    g = ctx.createRadialGradient(270, 250, 0, 270, 250, 330);
-    g.addColorStop(0, "rgba(" + th.glow + "," + ink.glowSide + ")");
-    g.addColorStop(1, "rgba(" + th.glow + ",0)");
-    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-    g = ctx.createLinearGradient(0, 0, W, 0);
-    g.addColorStop(0, "rgba(" + th.glow + ",0)");
-    g.addColorStop(0.5, th.bright);
-    g.addColorStop(1, "rgba(" + th.glow + ",0)");
-    ctx.fillStyle = g; ctx.fillRect(0, 0, W, 5);
-    if (ink.vignette) {
-      g = ctx.createLinearGradient(0, 0, W, 0);
-      g.addColorStop(0, "rgba(0,0,0," + ink.vignette + ")"); g.addColorStop(0.12, "rgba(0,0,0,0)");
-      g.addColorStop(0.88, "rgba(0,0,0,0)"); g.addColorStop(1, "rgba(0,0,0," + ink.vignette + ")");
-      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    if (b.pattern !== "none") {
+      ctx.save(); ctx.fillStyle = b.pc; ctx.strokeStyle = b.pc;
+      if (b.pattern === "dots") { ctx.globalAlpha = 0.22; for (let y = 18; y < H; y += 36) for (let x = 18; x < W; x += 36) { ctx.beginPath(); ctx.arc(x, y, 3, 0, 6.2832); ctx.fill(); } }
+      else if (b.pattern === "stripes") { ctx.globalAlpha = 0.12; ctx.lineWidth = 12; ctx.beginPath(); for (let x = -H; x < W + H; x += 48) { ctx.moveTo(x, H); ctx.lineTo(x + H, 0); } ctx.stroke(); }
+      else if (b.pattern === "grid") { ctx.globalAlpha = 0.13; ctx.lineWidth = 2; ctx.beginPath(); for (let x = 0; x <= W; x += 50) { ctx.moveTo(x, 0); ctx.lineTo(x, H); } for (let y = 0; y <= H; y += 50) { ctx.moveTo(0, y); ctx.lineTo(W, y); } ctx.stroke(); }
+      else if (b.pattern === "checks") { ctx.globalAlpha = 0.10; for (let y = 0; y < H; y += 50) for (let x = 0; x < W; x += 50) if (((x + y) / 50) % 2 === 0) ctx.fillRect(x, y, 50, 50); }
+      ctx.restore();
     }
   }
 
-  function drawBubble(th, hook, cx, cy) {
-    const { rx, ry } = hookRadius(hook);
-    ctx.save();
-    ctx.translate(cx, cy); ctx.rotate(-0.09);
-    ctx.shadowColor = "rgba(" + th.glow + ",.65)"; ctx.shadowBlur = 44 * (hook.scale || 1);
-    const g = ctx.createLinearGradient(0, -ry, 0, ry);
-    g.addColorStop(0, th.bright); g.addColorStop(1, th.accent);
-    ctx.fillStyle = g;
-    ctx.beginPath(); ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath();
-    ctx.moveTo(rx * 0.30, ry * 0.86);
-    ctx.quadraticCurveTo(rx * 0.62, ry * 1.12, rx * 0.98, ry * 1.20);
-    ctx.quadraticCurveTo(rx * 0.80, ry * 0.92, rx * 0.74, ry * 0.58);
-    ctx.closePath(); ctx.fill();
-    ctx.shadowBlur = 0;
-    ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
-    font(800, hook.size);
-    const lh = hook.size * 1.12;
-    const top = -((hook.lines.length - 1) * lh) / 2;
-    hook.lines.forEach((l, i) => ctx.fillText(l, 0, top + i * lh + hook.size * 0.34));
-    ctx.restore();
-    return rx;
+  function processed(e) {
+    const src = imgs[e.src]; if (!src) return null;
+    if (!e.blur && e.bright === 100 && !e.gray) return src;
+    const w = Math.max(2, Math.min(2000, Math.round(e.w))), hh = Math.max(2, Math.min(2000, Math.round(e.h)));
+    const key = [e.src, w, hh, e.blur, e.bright, e.gray].join("|");
+    if (e._pk === key && e._pc) return e._pc;
+    const c = document.createElement("canvas"); c.width = w; c.height = hh;
+    const x = c.getContext("2d", { willReadFrequently: true }); x.imageSmoothingQuality = "high";
+    x.drawImage(src, 0, 0, w, hh);
+    if (e.blur > 0) {
+      const f = Math.max(2, e.blur), t1 = document.createElement("canvas"), t2 = document.createElement("canvas");
+      t1.width = Math.max(2, Math.round(w / f)); t1.height = Math.max(2, Math.round(hh / f));
+      t2.width = Math.max(2, Math.round(w / (f / 2.2))); t2.height = Math.max(2, Math.round(hh / (f / 2.2)));
+      const a = t1.getContext("2d"), b = t2.getContext("2d"); a.imageSmoothingQuality = b.imageSmoothingQuality = "high";
+      a.drawImage(c, 0, 0, t1.width, t1.height); b.drawImage(t1, 0, 0, t2.width, t2.height);
+      x.clearRect(0, 0, w, hh); x.drawImage(t2, 0, 0, w, hh);
+    }
+    if (e.bright !== 100 || e.gray) {
+      const d = x.getImageData(0, 0, w, hh), p = d.data, br = e.bright / 100, g = e.gray / 100;
+      for (let i = 0; i < p.length; i += 4) {
+        let r = p[i], gg = p[i + 1], b = p[i + 2];
+        if (g) { const l = 0.299 * r + 0.587 * gg + 0.114 * b; r += (l - r) * g; gg += (l - gg) * g; b += (l - b) * g; }
+        p[i] = Math.min(255, r * br); p[i + 1] = Math.min(255, gg * br); p[i + 2] = Math.min(255, b * br);
+      }
+      x.putImageData(d, 0, 0);
+    }
+    e._pk = key; e._pc = c; return c;
   }
 
-  function drawPill(th, text, neg, x, y, sc, ink) {
-    const h = 56 * sc, fs = 30 * sc, pad = 26 * sc;
-    font(700, fs);
-    const w = width(text) + pad * 2;
+  function starPath(w, hh) {
+    ctx.beginPath();
+    for (let i = 0; i < 10; i++) {
+      const a = -Math.PI / 2 + (i * Math.PI) / 5, r = i % 2 ? 0.42 : 1;
+      const x = Math.cos(a) * r * (w / 2), y = Math.sin(a) * r * (hh / 2);
+      if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y);
+    }
+    ctx.closePath();
+  }
+
+  function drawEl(e) {
     ctx.save();
-    ctx.beginPath(); ctx.roundRect(x, y, w, h, h / 2);
-    ctx.fillStyle = neg ? ink.pillNegFill : ink.pillFill; ctx.fill();
-    ctx.lineWidth = 2; ctx.strokeStyle = neg ? ink.pillNegStroke : ink.pillStroke; ctx.stroke();
-    ctx.fillStyle = neg ? ink.pillNegText : ink.pillText; ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
-    ctx.fillText(text, x + pad, y + h / 2 + fs * 0.35);
+    ctx.translate(e.cx, e.cy); ctx.rotate((e.rot * Math.PI) / 180); ctx.globalAlpha = e.op / 100;
+    if (e.type === "text") {
+      const lines = wrap(e), lh = e.size * 1.2, top = -(lines.length * lh) / 2;
+      ctx.font = fontStr(e); ctx.textBaseline = "middle"; ctx.textAlign = e.align; ctx.lineJoin = "round";
+      const x = e.align === "left" ? -e.w / 2 : e.align === "right" ? e.w / 2 : 0;
+      lines.forEach((l, i) => {
+        const y = top + (i + 0.5) * lh;
+        if (e.ow > 0) { ctx.lineWidth = e.ow * 2; ctx.strokeStyle = e.oc; ctx.strokeText(l, x, y); }
+        if (e.shadow) shadowOn(e.size * 0.22);
+        ctx.fillStyle = e.color; ctx.fillText(l, x, y); shadowOff();
+      });
+    } else if (e.type === "shape") {
+      if (e.kind === "ellipse") { ctx.beginPath(); ctx.ellipse(0, 0, e.w / 2, e.h / 2, 0, 0, 6.2832); }
+      else if (e.kind === "star") starPath(e.w, e.h);
+      else if (e.kind === "line") rr(-e.w / 2, -e.h / 2, e.w, e.h, e.h / 2);
+      else rr(-e.w / 2, -e.h / 2, e.w, e.h, (Math.min(e.w, e.h) * e.rad) / 100);
+      if (e.shadow) shadowOn(24);
+      if (!e.nofill || e.kind === "line") { ctx.fillStyle = e.fill; ctx.fill(); shadowOff(); }
+      if (e.sw > 0 && e.kind !== "line") { ctx.lineWidth = e.sw; ctx.lineJoin = "round"; ctx.strokeStyle = e.stroke; ctx.stroke(); }
+      shadowOff();
+    } else {
+      const src = processed(e);
+      if (src) {
+        const r = (Math.min(e.w, e.h) * e.rad) / 100;
+        if (e.shadow) { shadowOn(30); rr(-e.w / 2, -e.h / 2, e.w, e.h, r); ctx.fillStyle = "#000"; ctx.fill(); shadowOff(); }
+        rr(-e.w / 2, -e.h / 2, e.w, e.h, r); ctx.clip();
+        ctx.imageSmoothingQuality = "high"; ctx.drawImage(src, -e.w / 2, -e.h / 2, e.w, e.h);
+      }
+    }
     ctx.restore();
+  }
+  function render() {
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1;
+    drawBg(); state.els.forEach((e) => { fitAuto(e); drawEl(e); });
+    ctx.restore();
+  }
+
+  /* ---------- overlay: select, move, resize, rotate ---------- */
+  const nodes = new Map();
+  const HANDLES = ["nw", "n", "ne", "e", "se", "s", "sw", "w"];
+  const HD = { nw: [-1, -1], n: [0, -1], ne: [1, -1], e: [1, 0], se: [1, 1], s: [0, 1], sw: [-1, 1], w: [-1, 0] };
+  function makeNode(e) {
+    const n = h("div", { class: "bn-hit", "aria-hidden": "true", "data-id": String(e.id) });
+    return n;
+  }
+  function syncOverlay() {
+    const seen = new Set();
+    state.els.forEach((e, i) => {
+      let n = nodes.get(e.id);
+      if (!n) { n = makeNode(e); nodes.set(e.id, n); overlay.append(n); }
+      seen.add(e.id);
+      n.style.left = ((e.cx - e.w / 2) / W) * 100 + "%"; n.style.top = ((e.cy - e.h / 2) / H) * 100 + "%";
+      n.style.width = (e.w / W) * 100 + "%"; n.style.height = (e.h / H) * 100 + "%";
+      n.style.transform = "rotate(" + e.rot + "deg)";
+      const s = e.id === state.sel;
+      n.style.zIndex = s ? 200 : i + 1;
+      n.classList.toggle("is-sel", s);
+      const has = n.querySelector(".bn-h");
+      if (s && !has) {
+        HANDLES.forEach((k) => n.append(h("span", { class: "bn-h", "data-h": k, "aria-hidden": "true" })));
+        n.append(h("span", { class: "bn-h bn-rot", "data-h": "rot", "aria-hidden": "true" }));
+      } else if (!s && has) n.querySelectorAll(".bn-h").forEach((x) => x.remove());
+    });
+    nodes.forEach((n, id) => { if (!seen.has(id)) { n.remove(); nodes.delete(id); } });
+  }
+  function pt(ev) { const r = canvas.getBoundingClientRect(), k = W / r.width; return { x: (ev.clientX - r.left) * k, y: (ev.clientY - r.top) * k }; }
+  let drag = null;
+  const snapAngle = (v, force) => {
+    v = ((((v + 180) % 360) + 360) % 360) - 180;
+    const n = Math.round(v / 45) * 45;
+    return force !== false && Math.abs(v - n) <= 4 ? (n === -180 ? 180 : n) : Math.round(v);
+  };
+  function doResize(d, p, ev) {
+    const e = d.e, s = d.s0, sx = HD[d.kind][0], sy = HD[d.kind][1];
+    const r = (-s.rot * Math.PI) / 180, dx = p.x - s.cx, dy = p.y - s.cy;
+    const lx = dx * Math.cos(r) - dy * Math.sin(r), ly = dx * Math.sin(r) + dy * Math.cos(r);
+    const ax = (-sx * s.w) / 2, ay = (-sy * s.h) / 2, minH = e.type === "shape" && e.kind === "line" ? 2 : 12;
+    let nw = sx ? Math.max(12, (lx - ax) * sx) : s.w, nh = sy ? Math.max(minH, (ly - ay) * sy) : s.h, size = s.size;
+    const lock = e.lock !== ev.shiftKey;
+    if (sx && sy && (lock || e.type === "text")) {
+      const k = Math.max(nw / s.w, nh / s.h); nw = s.w * k; nh = s.h * k;
+      if (e.type === "text") size = clamp(s.size * k, 8, 600);
+    } else if (e.type === "text" && sy) e.autoH = false;
+    e.w = nw; e.h = nh; if (e.type === "text") e.size = size;
+    const cxl = ax + (sx * nw) / 2, cyl = ay + (sy * nh) / 2, a = (s.rot * Math.PI) / 180;
+    e.cx = s.cx + cxl * Math.cos(a) - cyl * Math.sin(a); e.cy = s.cy + cxl * Math.sin(a) + cyl * Math.cos(a);
+  }
+  function onMove(ev) {
+    if (!drag || ev.pointerId !== drag.pid) return;
+    const p = pt(ev), e = drag.e, s = drag.s0;
+    if (drag.kind === "move") {
+      let x = s.cx + (p.x - drag.start.x), y = s.cy + (p.y - drag.start.y);
+      if (Math.abs(x - W / 2) < 8) x = W / 2; if (Math.abs(y - H / 2) < 8) y = H / 2;
+      e.cx = clamp(x, 0, W); e.cy = clamp(y, 0, H);
+    } else if (drag.kind === "rot") {
+      e.rot = snapAngle((Math.atan2(p.y - e.cy, p.x - e.cx) * 180) / Math.PI + 90, !ev.altKey);
+    } else doResize(drag, p, ev);
+    refresh();
+  }
+  function onUp(ev) {
+    if (!drag || ev.pointerId !== drag.pid) return;
+    window.removeEventListener("pointermove", onMove); window.removeEventListener("pointerup", onUp); window.removeEventListener("pointercancel", onUp);
+    drag = null; commit();
+  }
+  overlay.addEventListener("pointerdown", (ev) => {
+    const hit = ev.target.closest(".bn-hit"); if (!hit || (ev.pointerType === "mouse" && ev.button !== 0)) return;
+    const e = byId(Number(hit.dataset.id)); if (!e) return;
+    const hd = ev.target.closest("[data-h]");
+    const changed = state.sel !== e.id; state.sel = e.id;
+    drag = { kind: hd ? hd.dataset.h : "move", e, start: pt(ev), pid: ev.pointerId, s0: { cx: e.cx, cy: e.cy, w: e.w, h: e.h, rot: e.rot, size: e.size } };
+    ev.preventDefault();
+    window.addEventListener("pointermove", onMove); window.addEventListener("pointerup", onUp); window.addEventListener("pointercancel", onUp);
+    if (changed) refresh(true);
+  });
+  overlay.addEventListener("click", (ev) => { if (ev.target === overlay && state.sel != null) { state.sel = null; refresh(true); } });
+  overlay.addEventListener("dblclick", (ev) => {
+    const hit = ev.target.closest(".bn-hit"); const e = hit && byId(Number(hit.dataset.id));
+    if (e && e.type === "text") { const t = $("bn-text"); t.focus(); t.select(); }
+  });
+  document.addEventListener("keydown", (ev) => {
+    const e = sel(); if (!e || /INPUT|TEXTAREA|SELECT|SUMMARY/.test(document.activeElement.tagName) || document.activeElement.closest(".bn-fontlist")) return;
+    const step = ev.shiftKey ? 10 : 1;
+    const mv = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }[ev.key];
+    if (mv && !ev.metaKey && !ev.ctrlKey) { ev.preventDefault(); e.cx = clamp(e.cx + mv[0], 0, W); e.cy = clamp(e.cy + mv[1], 0, H); refresh(); later(); }
+    else if (ev.key === "Delete") { ev.preventDefault(); del(); }
+  });
+  let layersKey = "";
+  function syncLayers() {
+    const box = $("bn-layers-list"); if (!box) return;
+    const key = state.els.map((e) => e.id + ":" + labelOf(e) + (e.id === state.sel ? "*" : "")).join("|");
+    if (key === layersKey) return; layersKey = key;
+    box.textContent = "";
+    $("bn-layers-sum").textContent = "Layers (" + state.els.length + ")";
+    state.els.slice().reverse().forEach((e) => {
+      const b = h("button", { type: "button", class: "bn-layer", "aria-pressed": e.id === state.sel ? "true" : "false", text: labelOf(e) });
+      b.addEventListener("click", () => { state.sel = e.id; refresh(true); });
+      box.append(b);
+    });
+    if (!state.els.length) box.append(h("p", { class: "bn-hint", text: "Nothing on the banner yet." }));
+  }
+
+  /* ---------- colour control: swatches + free picker ---------- */
+  const colours = {};
+  function colourCtl(key, label, onPick) {
+    const d = h("details", { class: "bn-col" });
+    const chip = h("i", { class: "bn-chip", "aria-hidden": "true" }), hex = h("code", { text: "#000000" });
+    d.append(h("summary", {}, chip, h("span", { text: label }), hex));
+    const grid = h("div", { class: "bn-sw", role: "group", "aria-label": label + " swatches" });
+    const native = h("input", { type: "color", name: "c-" + key, "aria-label": label + ", free colour picker", value: "#000000" });
+    const hexIn = h("input", { type: "text", name: "h-" + key, class: "bn-hex", maxlength: "7", spellcheck: "false", autocomplete: "off", "aria-label": label + ", hex code", placeholder: "#rrggbb" });
+    const btns = PALETTE.map(([n, c]) => {
+      const b = h("button", { type: "button", class: "bn-swatch", "aria-label": n, title: n, "aria-pressed": "false" });
+      b.style.background = c; b.dataset.c = c; b.addEventListener("click", () => pick(c)); grid.append(b); return b;
+    });
+    d.append(h("div", { class: "bn-col-body" }, grid, h("div", { class: "bn-col-free" }, native, hexIn)));
+    function set(c) { c = String(c).toLowerCase(); chip.style.background = c; hex.textContent = c; native.value = c; if (document.activeElement !== hexIn) hexIn.value = c; btns.forEach((b) => b.setAttribute("aria-pressed", b.dataset.c === c ? "true" : "false")); }
+    function pick(c) { set(c); onPick(c); }
+    native.addEventListener("input", () => pick(native.value));
+    hexIn.addEventListener("input", () => {
+      let v = hexIn.value.trim(); if (v[0] !== "#") v = "#" + v;
+      if (/^#[0-9a-f]{3}$/i.test(v)) v = "#" + v[1] + v[1] + v[2] + v[2] + v[3] + v[3];
+      if (/^#[0-9a-f]{6}$/i.test(v)) pick(v.toLowerCase());
+    });
+    colours[key] = { set, el: d }; return d;
+  }
+
+  /* ---------- panel ---------- */
+  const rows = {}, shows = [];
+  function applySize(e, nw, nh) {
+    const minH = e.type === "shape" && e.kind === "line" ? 2 : 12, keep = e.lock && e.type !== "text";
+    if (nw != null) { nw = Math.max(12, nw); if (keep) e.h = Math.max(minH, (e.h * nw) / e.w); e.w = nw; }
+    if (nh != null) { nh = Math.max(minH, nh); if (keep) e.w = Math.max(12, (e.w * nh) / e.h); e.h = nh; if (e.type === "text") e.autoH = false; }
+  }
+  const NUMS = [
+    { id: "size", label: "Text size", min: 10, max: 400, only: "text", get: (e) => e.size, set: (e, v) => { e.size = v; } },
+    { id: "w", label: "Width", min: 12, max: 3000, get: (e) => e.w, set: (e, v) => applySize(e, v, null) },
+    { id: "h", label: "Height", min: 2, max: 1500, get: (e) => e.h, set: (e, v) => applySize(e, null, v) },
+    { id: "rot", label: "Angle", min: -180, max: 180, get: (e) => e.rot, set: (e, v) => { e.rot = snapAngle(v); } },
+    { id: "rad", label: "Rounded corners", min: 0, max: 50, only: "image shape", pred: (e) => e.type === "image" || e.kind === "rect", get: (e) => e.rad, set: (e, v) => { e.rad = v; } },
+    { id: "op", label: "Opacity", min: 0, max: 100, more: true, get: (e) => e.op, set: (e, v) => { e.op = v; } },
+    { id: "ow", label: "Outline", min: 0, max: 30, only: "text", more: true, get: (e) => e.ow, set: (e, v) => { e.ow = v; } },
+    { id: "sw", label: "Border width", min: 0, max: 40, only: "shape", pred: (e) => e.kind !== "line", more: true, get: (e) => e.sw, set: (e, v) => { e.sw = v; } },
+    { id: "blur", label: "Blur", min: 0, max: 24, only: "image", more: true, get: (e) => e.blur, set: (e, v) => { e.blur = v; } },
+    { id: "bright", label: "Brightness", min: 20, max: 200, only: "image", more: true, get: (e) => e.bright, set: (e, v) => { e.bright = v; } },
+    { id: "gray", label: "Black and white", min: 0, max: 100, only: "image", more: true, get: (e) => e.gray, set: (e, v) => { e.gray = v; } },
+    { id: "px", label: "Position left to right", min: 0, max: 1500, more: true, get: (e) => e.cx, set: (e, v) => { e.cx = v; } },
+    { id: "py", label: "Position top to bottom", min: 0, max: 500, more: true, get: (e) => e.cy, set: (e, v) => { e.cy = v; } }
+  ];
+  function numRow(spec, bound) {
+    const w = h("div", { class: "bn-num" });
+    const lab = h("label", { for: "bn-n-" + spec.id, text: spec.label });
+    const rg = h("input", { type: "range", name: "r-" + spec.id, min: spec.min, max: spec.max, step: "1", "aria-label": spec.label + " slider" });
+    const nb = h("input", { type: "number", name: "n-" + spec.id, id: "bn-n-" + spec.id, min: spec.min, max: spec.max, step: "1", inputmode: "numeric" });
+    w.append(lab, rg, nb);
+    const apply = (v) => { const e = sel(); if (!e || !isFinite(v)) return; spec.set(e, clamp(v, spec.min, spec.max)); if (spec.id === "w" || spec.id === "h" || spec.id === "size") refresh(); later(); };
+    rg.addEventListener("input", () => apply(Number(rg.value)));
+    nb.addEventListener("input", () => { if (nb.value !== "") apply(Number(nb.value)); });
+    nb.addEventListener("blur", () => syncPanel());
+    rows[spec.id] = { w, rg, nb, spec };
+    if (spec.only) { w.dataset.only = spec.only; shows.push([w, spec]); }
     return w;
   }
-
-  function sanitizeHandle(raw) {
-    let t = String(raw || "").trim();
-    t = t.replace(/^https?:\/\//i, "");
-    t = t.replace(/^(www\.)?(x|twitter)\.com\//i, "");
-    t = t.split("/")[0];
-    t = t.replace(/^@+/, "");
-    t = t.replace(/[^A-Za-z0-9_]/g, "").slice(0, 15);
-    return t ? "@" + t : "";
+  function only(node, types, pred) { node.dataset.only = types; shows.push([node, { only: types, pred }]); return node; }
+  function toggleBtn(label, on, fn) {
+    const b = h("button", { type: "button", class: "bn-tog", "aria-pressed": "false", text: label });
+    b.addEventListener("click", () => { const e = sel(); if (!e) return; fn(e); refresh(); commit(); }); return b;
   }
-
-  function sanitizeWebsite(raw) {
-    let t = String(raw || "").trim();
-    t = t.replace(/^https?:\/\//i, "");
-    t = t.replace(/^\/\//, "");
-    t = t.replace(/^www\./i, "");
-    t = t.replace(/[?#].*$/, "");
-    t = t.replace(/\/+$/, "");
-    t = t.replace(/\s+/g, "");
-    return t;
+  function checkRow(label, key, fn) {
+    const i = h("input", { type: "checkbox", name: "k-" + key }), l = h("label", { class: "bn-check" }, i, document.createTextNode(label));
+    i.addEventListener("change", () => { const e = sel(); if (!e) return; e[key] = i.checked; if (fn) fn(e); refresh(); commit(); });
+    return { l, i };
   }
+  let ui = {};
+  function buildPanel() {
+    const body = $("bn-sel-body");
+    ui.title = h("p", { class: "bn-sel-title", id: "bn-sel-title" });
+    const act = h("div", { class: "bn-tools" });
+    const b = (txt, fn, cls) => { const x = h("button", { type: "button", class: "bn-btn bn-ghost bn-sm" + (cls ? " " + cls : ""), text: txt }); x.addEventListener("click", fn); return x; };
+    act.append(b("Duplicate", dup), b("Delete", del), b("Bring forward", () => layer(1)), b("Send back", () => layer(-1)), b("To front", () => layer(2)), b("To back", () => layer(-2)));
+    body.append(ui.title, act);
 
-  function formatCorner(s) {
-    if (s.corner === "handle") return sanitizeHandle(s.cornerText);
-    if (s.corner === "website") return sanitizeWebsite(s.cornerText);
-    return "";
-  }
-
-  function urlScale() {
-    const el = $("bn-url-size");
-    return Math.max(0.7, Math.min(2, (Number(el && el.value) || 100) / 100));
-  }
-
-  function measureCornerMetrics(text, scale) {
-    if (!text) return null;
-    const sc = scale == null ? 1 : scale;
-    let size = Math.round(22 * sc);
-    const minSize = Math.max(10, Math.round(14 * sc));
-    font(600, size);
-    const maxW = Math.min(SAFE.right - SAFE.left, Math.round(480 * sc));
-    while (width(text) > maxW && size > minSize) { size -= 1; font(600, size); }
-    let draw = text;
-    if (width(draw) > maxW) {
-      while (draw.length > 1 && width(draw + "\u2026") > maxW) draw = draw.slice(0, -1);
-      draw += "\u2026";
-    }
-    font(600, size);
-    const w = width(draw);
-    const m = ctx.measureText(draw);
-    const ascent = m.actualBoundingBoxAscent || size * 0.8;
-    const descent = m.actualBoundingBoxDescent || size * 0.2;
-    return { text: draw, size, w, ascent, descent, h: ascent + descent };
-  }
-
-  function clampCornerPos(x, y, w, h) {
-    const minX = SAFE.left, maxX = Math.max(SAFE.left, SAFE.right - w);
-    const minY = SAFE.top, maxY = Math.max(SAFE.top, SAFE.bottom - h);
-    return { x: Math.max(minX, Math.min(x, maxX)), y: Math.max(minY, Math.min(y, maxY)) };
-  }
-
-  function boxFromPos(metrics, pos) {
-    const p = clampCornerPos(pos.x, pos.y, metrics.w, metrics.h);
-    const baseline = p.y + metrics.ascent;
-    return {
-      text: metrics.text, size: metrics.size, w: metrics.w,
-      left: p.x, top: p.y, right: p.x + metrics.w, bottom: p.y + metrics.h,
-      baseline, x: p.x, pos: p
-    };
-  }
-
-  function presetPosition(name, metrics, layout) {
-    const w = metrics.w, h = metrics.h;
-    const pad = 4;
-    let x, y;
-    if (name === "bottom-centre") {
-      x = (SAFE.left + SAFE.right - w) / 2;
-      y = SAFE.bottom - pad - h;
-    } else if (name === "top-right") {
-      x = SAFE.right - w;
-      y = SAFE.top + pad;
-    } else if (name === "top-left") {
-      x = SAFE.left;
-      y = SAFE.top + pad;
-    } else if (name === "under-tagline") {
-      const left = (layout && layout.contentLeft) || 472;
-      const below = (layout && layout.taglineBottom) || (layout && layout.content && layout.content.bottom) || 360;
-      x = left;
-      y = below + 16;
-    } else {
-      x = SAFE.right - w;
-      y = SAFE.bottom - pad - h;
-    }
-    return clampCornerPos(x, y, w, h);
-  }
-
-  function placeCorner(metrics, layout) {
-    if (!metrics) return null;
-    const pos = (cornerPreset !== "custom" || !cornerPos)
-      ? presetPosition(cornerPreset === "custom" ? "bottom-right" : cornerPreset, metrics, layout)
-      : clampCornerPos(cornerPos.x, cornerPos.y, metrics.w, metrics.h);
-    if (cornerPreset !== "custom") cornerPos = pos;
-    else cornerPos = pos;
-    return boxFromPos(metrics, pos);
-  }
-
-  function drawCorner(ink, box) {
-    ctx.save();
-    font(600, box.size);
-    ctx.fillStyle = ink.corner;
-    ctx.textAlign = "left";
-    ctx.textBaseline = "alphabetic";
-    ctx.shadowColor = "rgba(0,0,0,.7)";
-    ctx.shadowBlur = 8;
-    ctx.fillText(box.text, box.left, box.baseline);
-    ctx.restore();
-  }
-
-  function clampPhotoPos(x, y, size) {
-    const minX = SAFE.left, maxX = Math.max(SAFE.left, SAFE.right - size);
-    const minY = SAFE.top, maxY = Math.max(SAFE.top, SAFE.bottom - size);
-    return { x: Math.max(minX, Math.min(x, maxX)), y: Math.max(minY, Math.min(y, maxY)) };
-  }
-
-  function defaultPhotoBox(want) {
-    const reserve = 36;
-    const availTop = SAFE.top;
-    const availBottom = SAFE.bottom - reserve;
-    const availH = Math.max(80, availBottom - availTop);
-    const size = Math.min(want, availH);
-    const left = SAFE.right - size;
-    const top = availTop + (availH - size) / 2;
-    return { left, top, size, right: SAFE.right, bottom: top + size };
-  }
-
-  function layoutPhoto(want) {
-    const maxSize = Math.max(80, SAFE.bottom - SAFE.top);
-    const size = Math.min(want, maxSize);
-    if (!photoPos) return defaultPhotoBox(want);
-    const p = clampPhotoPos(photoPos.x, photoPos.y, size);
-    photoPos = p;
-    return { left: p.x, top: p.y, size, right: p.x + size, bottom: p.y + size };
-  }
-
-  function textRight(pBox, X0) {
-    if (!pBox) return 1440;
-    if (pBox.left >= X0) return Math.max(X0 + 200, pBox.left - 36);
-    return 1440;
-  }
-
-  function postWantWidth() {
-    const el = $("bn-post-w");
-    return Math.max(POST_W_MIN, Math.min(POST_W_MAX, Number(el && el.value) || POST_W_DEFAULT));
-  }
-
-  function postWantHeight() {
-    const el = $("bn-post-height");
-    return Math.max(POST_H_MIN, Math.min(POST_H_MAX, Number(el && el.value) || POST_H_DEFAULT));
-  }
-
-  function postKeepRatio() {
-    const el = $("bn-post-lock");
-    return el ? el.checked : true;
-  }
-
-  function postAspect(img) {
-    const iw = (img && (img.width || img.naturalWidth)) || 1;
-    const ih = (img && (img.height || img.naturalHeight)) || 1;
-    return ih / iw;
-  }
-
-  function applyLockedSize(driver) {
-    const wEl = $("bn-post-w"), hEl = $("bn-post-height");
-    if (!wEl || !hEl) return;
-    const img = activePostShot();
-    const aspect = postAspect(img);
-    let w, h;
-    if (driver === "h") {
-      h = Number(hEl.value) || POST_H_DEFAULT;
-      w = h / aspect;
-    } else {
-      w = Number(wEl.value) || POST_W_DEFAULT;
-      h = w * aspect;
-    }
-    if (h > POST_H_MAX) { h = POST_H_MAX; w = h / aspect; }
-    if (w > POST_W_MAX) { w = POST_W_MAX; h = w * aspect; }
-    if (w < POST_W_MIN) { w = POST_W_MIN; h = w * aspect; }
-    if (h < POST_H_MIN) { h = POST_H_MIN; w = h / aspect; }
-    if (h > POST_H_MAX) { h = POST_H_MAX; w = h / aspect; }
-    if (w > POST_W_MAX) { w = POST_W_MAX; h = w * aspect; }
-    syncingSliders = true;
-    wEl.value = String(Math.round(w));
-    hEl.value = String(Math.round(h));
-    syncingSliders = false;
-  }
-
-  function postShotSize(img, maxW, maxH) {
-    let w = postWantWidth();
-    let h = postWantHeight();
-    if (postKeepRatio()) {
-      const aspect = postAspect(img);
-      h = w * aspect;
-      if (h > maxH) { h = maxH; w = h / aspect; }
-      if (w > maxW) { w = maxW; h = w * aspect; }
-    } else {
-      if (w > maxW) w = maxW;
-      if (h > maxH) h = maxH;
-    }
-    return { w: Math.max(80, w), h: Math.max(80, h) };
-  }
-
-  function clampPostPos(x, y, w, h) {
-    const minX = SAFE.left, maxX = Math.max(SAFE.left, SAFE.right - w);
-    const minY = SAFE.top, maxY = Math.max(SAFE.top, SAFE.bottom - h);
-    return { x: Math.max(minX, Math.min(x, maxX)), y: Math.max(minY, Math.min(y, maxY)) };
-  }
-
-  function defaultPostBox(img, pBox, reservedBottom) {
-    const right = textRight(pBox, 472);
-    const maxW = Math.max(80, Math.min(SAFE.right - SAFE.left, right - 472));
-    const maxH = Math.max(80, (reservedBottom || SAFE.bottom) - SAFE.top);
-    const { w, h } = postShotSize(img, maxW, maxH);
-    const left = 472;
-    const availBottom = reservedBottom || SAFE.bottom;
-    const top = SAFE.top + Math.max(0, (availBottom - SAFE.top - h) / 2);
-    return { left, top, w, h, right: left + w, bottom: top + h };
-  }
-
-  function layoutPostShot(img, pBox, reservedBottom) {
-    const maxW = SAFE.right - SAFE.left;
-    const maxH = SAFE.bottom - SAFE.top;
-    const { w, h } = postShotSize(img, maxW, maxH);
-    if (!postPos) return defaultPostBox(img, pBox, reservedBottom);
-    const p = clampPostPos(postPos.x, postPos.y, w, h);
-    postPos = p;
-    return { left: p.x, top: p.y, w, h, right: p.x + w, bottom: p.y + h };
-  }
-
-  function activePostShot() {
-    if (postShot && postShot.bitmap) return postShot.bitmap;
-    if (!postExampleOff && postExample) return postExample;
-    return null;
-  }
-
-  function postBgPos() {
-    const x = $("bn-post-bg-x"), y = $("bn-post-bg-y");
-    return {
-      x: Math.max(0, Math.min(100, x ? Number(x.value) : 50)),
-      y: Math.max(0, Math.min(100, y ? Number(y.value) : 50))
-    };
-  }
-
-  function drawCoverImage(img, posX, posY) {
-    const iw = img.width || img.naturalWidth, ih = img.height || img.naturalHeight;
-    if (!iw || !ih) return;
-    const ir = iw / ih, cr = W / H;
-    let dw, dh, dx, dy;
-    if (ir > cr) {
-      dh = H; dw = H * ir;
-      dx = (W - dw) * ((posX == null ? 50 : posX) / 100);
-      dy = 0;
-    } else {
-      dw = W; dh = W / ir;
-      dx = 0;
-      dy = (H - dh) * ((posY == null ? 50 : posY) / 100);
-    }
-    ctx.drawImage(img, dx, dy, dw, dh);
-  }
-
-  function drawPostBackdrop(img, posX, posY) {
-    ctx.save();
-    drawCoverImage(img, posX, posY);
-    ctx.fillStyle = "rgba(0,0,0,0.22)";
-    ctx.fillRect(0, 0, W, H);
-    const g = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.2, W / 2, H / 2, Math.max(W, H) * 0.72);
-    g.addColorStop(0, "rgba(0,0,0,0)");
-    g.addColorStop(1, "rgba(0,0,0,0.38)");
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, W, H);
-    ctx.restore();
-  }
-
-  function drawPostShot(img, box) {
-    const r = Math.max(14, Math.min(28, Math.round(Math.min(box.w, box.h) * 0.06)));
-    ctx.save();
-    ctx.shadowColor = "rgba(0,0,0,0.35)";
-    ctx.shadowBlur = 28;
-    ctx.shadowOffsetY = 8;
-    ctx.fillStyle = "#fff";
-    ctx.beginPath();
-    ctx.roundRect(box.left, box.top, box.w, box.h, r);
-    ctx.fill();
-    ctx.restore();
-    ctx.save();
-    ctx.beginPath();
-    ctx.roundRect(box.left, box.top, box.w, box.h, r);
-    ctx.clip();
-    ctx.drawImage(img, box.left, box.top, box.w, box.h);
-    ctx.restore();
-  }
-
-  function unionRect(a, b) {
-    if (!a) return b;
-    if (!b) return a;
-    return {
-      left: Math.min(a.left, b.left),
-      top: Math.min(a.top, b.top),
-      right: Math.max(a.right, b.right),
-      bottom: Math.max(a.bottom, b.bottom)
-    };
-  }
-
-  function drawPhoto(th, img, box, shape) {
-    const { left, top, size } = box;
-    const radius = shape === "circle" ? size / 2 : Math.max(18, size * 0.18);
-    const cx = left + size / 2, cy = top + size / 2;
-    ctx.save();
-    ctx.shadowColor = "rgba(" + th.glow + ",.6)";
-    ctx.shadowBlur = 32;
-    ctx.beginPath();
-    if (shape === "circle") ctx.arc(cx, cy, size / 2, 0, Math.PI * 2);
-    else ctx.roundRect(left, top, size, size, radius);
-    ctx.fillStyle = "#111";
-    ctx.fill();
-    ctx.restore();
-    ctx.save();
-    ctx.beginPath();
-    if (shape === "circle") ctx.arc(cx, cy, size / 2, 0, Math.PI * 2);
-    else ctx.roundRect(left, top, size, size, radius);
-    ctx.clip();
-    const iw = img.width, ih = img.height;
-    const scale = Math.max(size / iw, size / ih);
-    const dw = iw * scale, dh = ih * scale;
-    ctx.drawImage(img, left + (size - dw) / 2, top + (size - dh) / 2, dw, dh);
-    ctx.restore();
-    ctx.save();
-    ctx.beginPath();
-    if (shape === "circle") ctx.arc(cx, cy, size / 2 - 1.5, 0, Math.PI * 2);
-    else ctx.roundRect(left + 1.5, top + 1.5, size - 3, size - 3, Math.max(0, radius - 1.5));
-    ctx.strokeStyle = th.bright;
-    ctx.lineWidth = 3;
-    ctx.stroke();
-    ctx.restore();
-  }
-
-  function rowMaxW(top, bottom, corner, base, originX) {
-    if (!corner) return base;
-    if (bottom < corner.top - 12 || top > corner.bottom + 12) return base;
-    const left = originX == null ? 472 : originX;
-    return Math.max(80, corner.left - 28 - left);
-  }
-
-  function overlaps(a, b, gap) {
-    if (!a || !b) return false;
-    const g = gap == null ? 8 : gap;
-    return a.left < b.right + g && a.right > b.left - g && a.top < b.bottom + g && a.bottom > b.top - g;
-  }
-
-  function syncCornerField(opts) {
-    const kind = (form.elements.corner && form.elements.corner.value) || "none";
-    const field = $("bn-corner-field");
-    const input = $("bn-corner");
-    const hint = $("bn-corner-h");
-    const lab = $("bn-corner-lab");
-    const show = kind !== "none";
-    const wasHidden = field.hidden;
-    field.hidden = !show;
-    input.disabled = !show;
-    if (kind === "handle") {
-      lab.textContent = "X handle";
-      input.placeholder = "@willemvroom";
-      input.setAttribute("inputmode", "text");
-      hint.textContent = "An @ is added for you.";
-    } else if (kind === "website") {
-      lab.textContent = "Website";
-      input.placeholder = "willemvroom.com";
-      input.setAttribute("inputmode", "url");
-      hint.textContent = "https:// and www. are removed for you.";
-    }
-    const sizeField = $("bn-url-size-field");
-    const sizeInput = $("bn-url-size");
-    if (sizeField) sizeField.hidden = kind !== "website";
-    if (sizeInput) sizeInput.disabled = kind !== "website";
-    if (opts && opts.focus && show && wasHidden) input.focus();
-  }
-
-  function updatePresetPressed() {
-    document.querySelectorAll(".bn-preset").forEach((btn) => {
-      btn.setAttribute("aria-pressed", String(btn.getAttribute("data-preset") === cornerPreset));
-    });
-  }
-
-  function syncCornerSliders(box) {
-    const x = $("bn-corner-x"), y = $("bn-corner-y");
-    if (!x || !y) return;
-    syncingSliders = true;
-    if (!box) {
-      x.disabled = true; y.disabled = true;
-      syncingSliders = false;
-      return;
-    }
-    x.disabled = false; y.disabled = false;
-    const maxX = Math.max(SAFE.left, SAFE.right - box.w);
-    const maxY = Math.max(SAFE.top, SAFE.bottom - (box.bottom - box.top));
-    x.min = String(SAFE.left); x.max = String(maxX);
-    y.min = String(SAFE.top); y.max = String(maxY);
-    x.value = String(Math.round(box.left));
-    y.value = String(Math.round(box.top));
-    syncingSliders = false;
-  }
-
-  function syncPhotoSliders(box) {
-    const x = $("bn-photo-x"), y = $("bn-photo-y");
-    if (!x || !y) return;
-    syncingSliders = true;
-    if (!box) {
-      x.disabled = true; y.disabled = true;
-      syncingSliders = false;
-      return;
-    }
-    x.disabled = false; y.disabled = false;
-    const maxX = Math.max(SAFE.left, SAFE.right - box.size);
-    const maxY = Math.max(SAFE.top, SAFE.bottom - box.size);
-    x.min = String(SAFE.left); x.max = String(maxX);
-    y.min = String(SAFE.top); y.max = String(maxY);
-    x.value = String(Math.round(box.left));
-    y.value = String(Math.round(box.top));
-    syncingSliders = false;
-  }
-
-  function syncPhotoHandle(box) {
-    if (!photoHandle) return;
-    if (!box) { photoHandle.hidden = true; return; }
-    photoHandle.hidden = false;
-    const cw = preview.clientWidth, ch = preview.clientHeight;
-    const scaleX = cw / W, scaleY = ch / H;
-    const cssW = Math.max(44, box.size * scaleX);
-    const cssH = Math.max(44, box.size * scaleY);
-    const cx = (box.left + box.size / 2) * scaleX;
-    const cy = (box.top + box.size / 2) * scaleY;
-    let left = cx - cssW / 2, top = cy - cssH / 2;
-    left = Math.max(0, Math.min(left, cw - cssW));
-    top = Math.max(0, Math.min(top, ch - cssH));
-    photoHandle.style.left = left + "px";
-    photoHandle.style.top = top + "px";
-    photoHandle.style.width = cssW + "px";
-    photoHandle.style.height = cssH + "px";
-    photoHandle.setAttribute("aria-label", "Move the photo. Drag, or use arrow keys.");
-  }
-
-  function setPhotoWarn(textHit, hookHit) {
-    const el = $("bn-photo-warn");
-    if (!el) return;
-    let msg = "";
-    if (textHit && hookHit) msg = "This overlaps the main text and the hook.";
-    else if (textHit) msg = "This overlaps the main text.";
-    else if (hookHit) msg = "This overlaps the hook.";
-    el.textContent = msg;
-    el.hidden = !msg;
-  }
-
-  function syncLabelHandle(box) {
-    if (!handle) return;
-    if (!box) { handle.hidden = true; return; }
-    handle.hidden = false;
-    const cw = preview.clientWidth, ch = preview.clientHeight;
-    const scaleX = cw / W, scaleY = ch / H;
-    const cssW = Math.max(44, box.w * scaleX + 10);
-    const cssH = Math.max(44, (box.bottom - box.top) * scaleY + 10);
-    const cx = (box.left + box.w / 2) * scaleX;
-    const cy = ((box.top + box.bottom) / 2) * scaleY;
-    let left = cx - cssW / 2, top = cy - cssH / 2;
-    left = Math.max(0, Math.min(left, cw - cssW));
-    top = Math.max(0, Math.min(top, ch - cssH));
-    handle.style.left = left + "px";
-    handle.style.top = top + "px";
-    handle.style.width = cssW + "px";
-    handle.style.height = cssH + "px";
-    handle.setAttribute("aria-label", "Move the label \u201c" + box.text + "\u201d. Drag, or use arrow keys.");
-  }
-
-  function syncHookSliders(box) {
-    const x = $("bn-hook-x"), y = $("bn-hook-y");
-    if (!x || !y) return;
-    syncingSliders = true;
-    if (!box) {
-      x.disabled = true; y.disabled = true;
-      syncingSliders = false;
-      return;
-    }
-    x.disabled = false; y.disabled = false;
-    const maxX = Math.max(SAFE.left, SAFE.right - 2 * box.rx);
-    const maxY = Math.max(SAFE.top, SAFE.bottom - (2 * box.ry + hookTail(box.ry)));
-    x.min = String(SAFE.left); x.max = String(maxX);
-    y.min = String(SAFE.top); y.max = String(maxY);
-    x.value = String(Math.round(box.left));
-    y.value = String(Math.round(box.top));
-    syncingSliders = false;
-  }
-
-  function syncHookHandle(box) {
-    if (!hookHandle) return;
-    if (!box) { hookHandle.hidden = true; return; }
-    hookHandle.hidden = false;
-    const cw = preview.clientWidth, ch = preview.clientHeight;
-    const scaleX = cw / W, scaleY = ch / H;
-    const cssW = Math.max(44, (box.right - box.left) * scaleX);
-    const cssH = Math.max(44, (box.bottom - box.top) * scaleY);
-    const cx = ((box.left + box.right) / 2) * scaleX;
-    const cy = ((box.top + box.bottom) / 2) * scaleY;
-    let left = cx - cssW / 2, top = cy - cssH / 2;
-    left = Math.max(0, Math.min(left, cw - cssW));
-    top = Math.max(0, Math.min(top, ch - cssH));
-    hookHandle.style.left = left + "px";
-    hookHandle.style.top = top + "px";
-    hookHandle.style.width = cssW + "px";
-    hookHandle.style.height = cssH + "px";
-    hookHandle.setAttribute("aria-label", "Move the speech bubble. Drag, or use arrow keys.");
-  }
-
-  function setHookWarn(textHit, photoHit) {
-    const el = $("bn-hook-warn");
-    if (!el) return;
-    let msg = "";
-    if (textHit && photoHit) msg = "This overlaps the main text and the photo.";
-    else if (textHit) msg = "This overlaps the main text.";
-    else if (photoHit) msg = "This overlaps the photo.";
-    el.textContent = msg;
-    el.hidden = !msg;
-  }
-
-  function syncPostSliders(box) {
-    const x = $("bn-post-x"), y = $("bn-post-y");
-    if (!x || !y) return;
-    syncingSliders = true;
-    if (!box) {
-      x.disabled = true; y.disabled = true;
-      syncingSliders = false;
-      return;
-    }
-    x.disabled = false; y.disabled = false;
-    const maxX = Math.max(SAFE.left, SAFE.right - box.w);
-    const maxY = Math.max(SAFE.top, SAFE.bottom - box.h);
-    x.min = String(SAFE.left); x.max = String(maxX);
-    y.min = String(SAFE.top); y.max = String(maxY);
-    x.value = String(Math.round(box.left));
-    y.value = String(Math.round(box.top));
-    syncingSliders = false;
-  }
-
-  function syncPostHandle(box) {
-    if (!postHandle) return;
-    if (!box) { postHandle.hidden = true; return; }
-    postHandle.hidden = false;
-    const cw = preview.clientWidth, ch = preview.clientHeight;
-    const scaleX = cw / W, scaleY = ch / H;
-    const cssW = Math.max(44, box.w * scaleX);
-    const cssH = Math.max(44, box.h * scaleY);
-    const cx = (box.left + box.w / 2) * scaleX;
-    const cy = (box.top + box.h / 2) * scaleY;
-    let left = cx - cssW / 2, top = cy - cssH / 2;
-    left = Math.max(0, Math.min(left, cw - cssW));
-    top = Math.max(0, Math.min(top, ch - cssH));
-    postHandle.style.left = left + "px";
-    postHandle.style.top = top + "px";
-    postHandle.style.width = cssW + "px";
-    postHandle.style.height = cssH + "px";
-    postHandle.setAttribute("aria-label", "Move the post. Drag, or use arrow keys.");
-  }
-
-  function syncTextSliders(box) {
-    const x = $("bn-text-x"), y = $("bn-text-y");
-    if (!x || !y) return;
-    syncingSliders = true;
-    if (!box) {
-      x.disabled = true; y.disabled = true;
-      syncingSliders = false;
-      return;
-    }
-    x.disabled = false; y.disabled = false;
-    const w = Math.max(40, box.right - box.left);
-    const h = Math.max(20, box.bottom - box.top);
-    const maxX = Math.max(SAFE.left, SAFE.right - w);
-    const maxY = Math.max(SAFE.top, SAFE.bottom - h);
-    x.min = String(SAFE.left); x.max = String(maxX);
-    y.min = String(SAFE.top); y.max = String(maxY);
-    x.value = String(Math.round(box.left));
-    y.value = String(Math.round(box.top));
-    syncingSliders = false;
-  }
-
-  function syncTextHandle(box) {
-    if (!textHandle) return;
-    if (!box) { textHandle.hidden = true; return; }
-    textHandle.hidden = false;
-    const cw = preview.clientWidth, ch = preview.clientHeight;
-    const scaleX = cw / W, scaleY = ch / H;
-    const cssW = Math.max(44, (box.right - box.left) * scaleX);
-    const cssH = Math.max(44, (box.bottom - box.top) * scaleY);
-    const cx = ((box.left + box.right) / 2) * scaleX;
-    const cy = ((box.top + box.bottom) / 2) * scaleY;
-    let left = cx - cssW / 2, top = cy - cssH / 2;
-    left = Math.max(0, Math.min(left, cw - cssW));
-    top = Math.max(0, Math.min(top, ch - cssH));
-    textHandle.style.left = left + "px";
-    textHandle.style.top = top + "px";
-    textHandle.style.width = cssW + "px";
-    textHandle.style.height = cssH + "px";
-    textHandle.setAttribute("aria-label", "Move the main text. Drag, or use arrow keys.");
-  }
-
-  function setTextWarn(hookHit, photoHit, postHit) {
-    const el = $("bn-text-warn");
-    if (!el) return;
-    const hits = [];
-    if (hookHit) hits.push("the hook");
-    if (photoHit) hits.push("the photo");
-    if (postHit) hits.push("the post");
-    const msg = hits.length ? "This overlaps " + (hits.length === 1 ? hits[0] : hits.slice(0, -1).join(", ") + " and " + hits[hits.length - 1]) + "." : "";
-    el.textContent = msg;
-    el.hidden = !msg;
-  }
-
-  function setPostWarn(textHit, hookHit, photoHit) {
-    const el = $("bn-post-warn");
-    if (!el) return;
-    const hits = [];
-    if (textHit) hits.push("the main text");
-    if (hookHit) hits.push("the hook");
-    if (photoHit) hits.push("the photo");
-    const msg = hits.length ? "This overlaps " + (hits.length === 1 ? hits[0] : hits.slice(0, -1).join(", ") + " and " + hits[hits.length - 1]) + "." : "";
-    el.textContent = msg;
-    el.hidden = !msg;
-  }
-
-  function setCornerWarn(photoHit, textHit) {
-    const el = $("bn-corner-warn");
-    if (!el) return;
-    let msg = "";
-    if (photoHit && textHit) msg = "This overlaps the photo and the main text.";
-    else if (photoHit) msg = "This overlaps the photo.";
-    else if (textHit) msg = "This overlaps the main text.";
-    el.textContent = msg;
-    el.hidden = !msg;
-  }
-
-  function announceMove(msg) {
-    const live = $("bn-label-live");
-    if (!live) return;
-    live.textContent = "";
-    clearTimeout(announceTimer);
-    requestAnimationFrame(() => {
-      live.textContent = msg;
-      announceTimer = setTimeout(() => { live.textContent = ""; }, 1000);
-    });
-  }
-
-  function resetDefaults() {
-    cornerPreset = "bottom-right";
-    cornerPos = null;
-    photoPos = null;
-    hookPos = null;
-    postPos = null;
-    textPos = null;
-    $("bn-photo-size").value = "200";
-    $("bn-hook-size").value = "100";
-    $("bn-text-size").value = "100";
-    $("bn-url-size").value = "100";
-    resetPostSize();
-    $("bn-post-bg-x").value = "50";
-    $("bn-post-bg-y").value = "50";
-    form.elements.background.value = "black";
-    form.elements.mode.value = "followers";
-    syncMode();
-    updatePresetPressed();
-  }
-
-  function canvasPointFromEvent(e) {
-    const rect = canvas.getBoundingClientRect();
-    return {
-      x: (e.clientX - rect.left) * (W / rect.width),
-      y: (e.clientY - rect.top) * (H / rect.height)
-    };
-  }
-
-  function render() {
-    const s = read();
-    const th = THEMES[s.theme];
-    let ink = inkFor(s.background, th);
-    preview.classList.toggle("is-light", s.background === "white");
-    const followers = fmtFollowers(s.followers);
-    const change = fmtChange(s.change);
-    const pillText = (change + " " + s.period).trim();
-    const isFollowers = s.mode === "followers";
-    const isPost = s.mode === "post";
-    const hasNum = isFollowers && s.showFollowers && followers !== "";
-    const hasPill = isFollowers && s.showChange && change !== "";
-    const hasWho = s.showWho && s.who !== "";
-    const hasTag = s.showTagline && s.tagline !== "";
-    const hasHook = s.showHook && s.hook !== "";
-    const isList = s.mode === "list";
-    const hasKicker = !isFollowers && !isList && !isPost && s.mode !== "quote" && s.kicker !== "";
-    const hasHeadline = !isFollowers && !isList && !isPost && s.headline !== "";
-    const attrText = s.mode === "quote" ? formatAttr(s.attribution) : "";
-    const hasAttr = attrText !== "";
-    const listEntries = isList ? (s.listItems || []).map((t) => String(t || "").trim()).filter(Boolean).slice(0, 4) : [];
-    const listTitle = isList ? s.listTitle : "";
-    const hasList = isList && (listTitle !== "" || listEntries.length > 0);
-    const cornerText = formatCorner(s);
-    const cornerScale = s.corner === "website" ? (s.urlScale == null ? urlScale() : s.urlScale) : 1;
-    font(600, Math.round(22 * cornerScale));
-    const metrics = measureCornerMetrics(cornerText, cornerScale);
-    const shape = (form.elements["photo-shape"] && form.elements["photo-shape"].value) || "rounded";
-    const want = Math.max(140, Math.min(280, Number($("bn-photo-size").value) || 200));
-    const pBox = photo ? layoutPhoto(want) : null;
-
-    const X0 = 472, RIGHT = textRight(pBox, X0), MAXW = Math.max(200, RIGHT - X0);
-    const ts = textScale();
-    let numSize = Math.round(180 * ts), numW = 0, numAsc = 0, sc = ts, sideW = 0;
-    const measureSide = (k) => {
-      let w = 0;
-      if (hasNum) { font(600, 48 * k); w = Math.max(w, width("followers")); }
-      if (hasPill) { font(700, 30 * k); w = Math.max(w, width(pillText) + 52 * k); }
-      return w;
-    };
-    if (hasNum) {
-      for (numSize = Math.round(180 * ts); numSize >= Math.max(24, Math.round(56 * ts)); numSize -= 4) {
-        font(900, numSize);
-        if (hasLetterSpacing) ctx.letterSpacing = (-numSize * 0.03) + "px";
-        numW = width(followers);
-        numAsc = Math.max(ctx.measureText(followers).actualBoundingBoxAscent || 0, numSize * 0.66);
-        if (hasLetterSpacing) ctx.letterSpacing = "0px";
-        sc = Math.min(1, Math.max(0.45, numSize / 180));
-        sideW = measureSide(sc);
-        if (numW + (sideW ? 46 * sc + sideW : 0) <= MAXW) break;
-      }
-    } else if (hasPill) {
-      sc = ts; sideW = measureSide(sc);
-    }
-
-    const weight = s.mode === "mission" ? 800 : 700;
-    const maxHead = (s.mode === "mission" ? 80 : (s.mode === "quote" ? 76 : 72)) * ts;
-    const minHead = Math.max(16, Math.round(28 * ts));
-    let quoteSize = 0, quoteW = 0, quotePadTop = 0;
-    let statement = null;
-    let listBlock = null;
-    if (hasList) {
-      let reserved = 0;
-      if (hasWho) reserved += Math.round(26 * ts);
-      if (hasTag) reserved += Math.round(16 * ts);
-      if (hasWho && hasTag) reserved += gapBefore("who", ts);
-      if (hasWho || hasTag) reserved += gapBefore("list", ts);
-      const avail = Math.max(80, (SAFE.bottom - 86) - reserved);
-      listBlock = fitList(listTitle, listEntries, MAXW, avail, ts);
-    }
-    if (hasHeadline) {
-      let textW = MAXW;
-      if (s.mode === "quote") {
-        quoteSize = Math.round(maxHead * 1.75);
-        font(600, quoteSize);
-        quoteW = width("\u201C") * 0.7;
-        font(600, Math.round(maxHead * 1.15));
-        textW = Math.max(160, MAXW - quoteW - width("\u201D") - 12);
-      }
-      statement = fitHeadline(s.headline, textW, 3, maxHead, minHead, weight);
-      if (s.mode === "quote" && statement) {
-        quoteSize = Math.round(statement.size * 1.75);
-        const closeSize = Math.round(statement.size * 1.15);
-        font(600, quoteSize);
-        quoteW = width("\u201C") * 0.7;
-        font(600, closeSize);
-        const closeReserve = width("\u201D") + 12;
-        const refit = fitHeadline(s.headline, Math.max(160, MAXW - quoteW - closeReserve), 3, maxHead, minHead, weight);
-        if (refit) statement = refit;
-        quotePadTop = Math.max(0, quoteSize * 0.22);
-        statement.height += quotePadTop;
-        statement.quotePadTop = quotePadTop;
-        statement.quoteW = quoteW;
-        statement.quoteSize = quoteSize;
-        statement.closeSize = closeSize;
-      }
-    }
-
-    const row1H = hasNum ? numAsc : (hasPill ? Math.round(56 * ts) : 0);
-    const whoH = Math.round(26 * ts), tagH = Math.round(16 * ts), kickerH = Math.round(22 * ts), attrH = Math.round(24 * ts);
-    const items = [];
-    if (isFollowers) {
-      if (row1H) items.push(["row", row1H]);
-    } else if (isList) {
-      if (hasList && listBlock) items.push(["list", listBlock.height]);
-    } else if (!isPost) {
-      if (hasKicker) items.push(["kicker", kickerH]);
-      if (hasHeadline && statement) items.push(["headline", statement.height]);
-      if (hasAttr) items.push(["attr", attrH]);
-    }
-    if (hasWho) items.push(["who", whoH]);
-    if (hasTag) items.push(["tag", tagH]);
-    let total = 0;
-    items.forEach(([k, h], i) => { total += h; if (i) total += gapBefore(items[i - 1][0], ts); });
-    let top = Math.min(Math.max(295 - total / 2, 86), 430 - total);
-    if (isPost && items.length) top = SAFE.bottom - total;
-    const blockTop = top;
-    let textWEst = 80;
-    if (hasNum) textWEst = Math.max(textWEst, numW + (sideW ? 46 * sc + sideW : 0));
-    else if (hasPill) textWEst = Math.max(textWEst, sideW);
-    if (hasKicker) { font(600, Math.round(20 * ts)); textWEst = Math.max(textWEst, width(s.kicker)); }
-    if (statement) {
-      let extra = statement.quoteW || 0;
-      if (s.mode === "quote") {
-        font(600, statement.closeSize || statement.size);
-        extra += width("\u201D") + 12;
-      }
-      textWEst = Math.max(textWEst, extra + statement.width);
-    }
-    if (hasAttr) { font(500, Math.round(22 * ts)); textWEst = Math.max(textWEst, width(attrText)); }
-    if (listBlock) {
-      if (listBlock.title) textWEst = Math.max(textWEst, listBlock.title.width);
-      (listBlock.rows || []).forEach((row) => {
-        textWEst = Math.max(textWEst, listBlock.markerR * 2 + listBlock.markerGap + row.width);
+    /* text */
+    const ta = h("textarea", { id: "bn-text", name: "text", rows: "3", maxlength: "400", spellcheck: "false", autocomplete: "off", "aria-label": "Text" });
+    ta.addEventListener("input", () => { const e = sel(); if (!e) return; e.text = ta.value; refresh(); later(); });
+    ui.ta = ta;
+    const fontBtn = h("button", { type: "button", class: "bn-fontbtn", "aria-expanded": "false", "aria-controls": "bn-fontlist" });
+    const fontList = h("div", { id: "bn-fontlist", class: "bn-fontlist", hidden: "" });
+    ui.fontBtn = fontBtn; ui.fontList = fontList;
+    const fontWrap = h("div", { class: "bn-field bn-fontpick" }, h("span", { class: "bn-field-l", text: "Font" }), fontBtn, fontList);
+    CATS.forEach(([cat, name]) => {
+      fontList.append(h("p", { class: "bn-fontcat", text: name }));
+      FONTS.filter((f) => f[1] === cat).forEach((f) => {
+        const o = h("button", { type: "button", class: "bn-fontopt", "data-font": f[0], text: f[0] }); o.style.fontFamily = '"' + f[0] + '",' + SYS; fontList.append(o);
       });
-    }
-    if (hasWho) {
-      let size = Math.round(29 * ts), parts = parseBold(s.who), tw = 0;
-      const measure = () => { tw = 0; parts.forEach((p) => { font(p.b ? 700 : 400, size); tw += width(p.t); }); return tw; };
-      while (measure() > MAXW && size > Math.max(12, Math.round(16 * ts))) size -= 1;
-      textWEst = Math.max(textWEst, tw);
-    }
-    if (hasTag) {
-      const tagText = s.tagline.toUpperCase();
-      let size = Math.round(22 * ts), sp = 2.6;
-      font(600, size);
-      while (spaced(tagText, sp) > MAXW && size > Math.max(10, Math.round(12 * ts))) { size -= 1; font(600, size); sp = Math.max(1, sp - 0.1); }
-      textWEst = Math.max(textWEst, spaced(tagText, sp));
-    }
-    textWEst = Math.max(80, Math.min(MAXW, Math.ceil(textWEst)));
-    let ox = X0, oy = blockTop;
-    if (items.length && textPos) {
-      const p = clampTextPos(textPos.x, textPos.y, textWEst, total);
-      textPos = p;
-      ox = p.x;
-      oy = p.y;
-    }
-    const postImg = isPost ? activePostShot() : null;
-    const postReserved = isPost && items.length ? blockTop - 16 : SAFE.bottom;
-    const postBox = postImg ? layoutPostShot(postImg, pBox, postReserved) : null;
-    const hasPostBg = isPost && postBg && postBg.bitmap;
-    if (hasPostBg) ink = inkFor("black", th);
-
-    const preLayout = {
-      contentLeft: ox,
-      taglineBottom: items.length ? oy + total : 360,
-      content: items.length ? { left: ox, top: oy, right: ox + textWEst, bottom: oy + total } : null,
-      photo: pBox
-    };
-    const corner = placeCorner(metrics, preLayout);
-
-    drawBackground(th, ink);
-    if (hasPostBg) {
-      const bgp = postBgPos();
-      drawPostBackdrop(postBg.bitmap, bgp.x, bgp.y);
-    }
-    ctx.textBaseline = "alphabetic";
-
-    let rowCenter = null;
-    let y = oy;
-    const contentRect = items.length ? { left: ox, top: oy, right: ox, bottom: oy } : null;
-    items.forEach(([k, h], i) => {
-      if (i) y += gapBefore(items[i - 1][0], ts);
-      const top_ = y, bottom = y + h;
-      if (k === "kicker") {
-        font(600, Math.round(20 * ts));
-        ctx.save();
-        ctx.fillStyle = ink.corner;
-        ctx.textAlign = "left";
-        ctx.textBaseline = "alphabetic";
-        const km = ctx.measureText(s.kicker);
-        const base = top_ + (km.actualBoundingBoxAscent || 16);
-        ctx.fillText(s.kicker, ox, base);
-        ctx.restore();
-        contentRect.right = Math.max(contentRect.right, ox + width(s.kicker));
-        contentRect.bottom = Math.max(contentRect.bottom, bottom);
-        if (rowCenter === null) rowCenter = top_ + h / 2;
-      } else if (k === "headline") {
-        const headTop = top_ + (statement.quotePadTop || 0);
-        const textX = ox + (s.mode === "quote" ? (statement.quoteW || 0) : 0);
-        if (s.mode === "quote") {
-          ctx.save();
-          font(600, statement.quoteSize);
-          ctx.fillStyle = ink.corner;
-          ctx.textAlign = "left";
-          ctx.textBaseline = "alphabetic";
-          ctx.shadowColor = "rgba(" + th.glow + ",.45)";
-          ctx.shadowBlur = 18;
-          const openBase = headTop + statement.ascent + statement.size * 0.1;
-          ctx.fillText("\u201C", ox, openBase);
-          ctx.restore();
-        }
-        ctx.save();
-        font(statement.weight, statement.size);
-        ctx.fillStyle = ink.number;
-        ctx.textAlign = "left";
-        ctx.textBaseline = "alphabetic";
-        ctx.shadowColor = "rgba(" + th.glow + ",.4)";
-        ctx.shadowBlur = 20;
-        statement.lines.forEach((line, li) => {
-          ctx.fillText(line, textX, headTop + statement.ascent + li * statement.lh);
-        });
-        let lastW = 0;
-        font(statement.weight, statement.size);
-        lastW = width(statement.lines[statement.lines.length - 1]);
-        if (s.mode === "quote") {
-          const closeSize = statement.closeSize || Math.round(statement.size * 1.15);
-          font(600, closeSize);
-          ctx.fillStyle = ink.corner;
-          ctx.shadowColor = "rgba(" + th.glow + ",.45)";
-          ctx.shadowBlur = 14;
-          const lastBase = headTop + statement.ascent + (statement.lines.length - 1) * statement.lh;
-          const closeX = Math.min(textX + lastW + 8, SAFE.right - width("\u201D") - 2);
-          ctx.fillText("\u201D", closeX, lastBase);
-          contentRect.right = Math.max(contentRect.right, closeX + width("\u201D"));
-        } else {
-          contentRect.right = Math.max(contentRect.right, textX + statement.width);
-        }
-        ctx.restore();
-        contentRect.bottom = Math.max(contentRect.bottom, bottom);
-        rowCenter = headTop + statement.height / 2;
-      } else if (k === "list") {
-        let ly = top_;
-        if (listBlock.title) {
-          ctx.save();
-          font(listBlock.title.weight, listBlock.title.size);
-          ctx.fillStyle = ink.number;
-          ctx.textAlign = "left";
-          ctx.textBaseline = "alphabetic";
-          ctx.shadowColor = "rgba(" + th.glow + ",.35)";
-          ctx.shadowBlur = 16;
-          listBlock.title.lines.forEach((line, li) => {
-            ctx.fillText(line, ox, ly + listBlock.title.ascent + li * listBlock.title.lh);
-          });
-          ctx.restore();
-          contentRect.right = Math.max(contentRect.right, ox + listBlock.title.width);
-          ly += listBlock.title.height + listBlock.gapTitle;
-        }
-        listBlock.rows.forEach((row, ri) => {
-          if (ri) ly += listBlock.gapItem;
-          const cx = ox + listBlock.markerR;
-          const cy = ly + Math.max(listBlock.markerR, row.ascent - row.size * 0.32);
-          ctx.save();
-          ctx.fillStyle = ink.corner;
-          ctx.shadowColor = "rgba(" + th.glow + ",.45)";
-          ctx.shadowBlur = 10;
-          ctx.beginPath();
-          ctx.arc(cx, cy, listBlock.markerR, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.restore();
-          const textX = ox + listBlock.markerR * 2 + listBlock.markerGap;
-          ctx.save();
-          font(row.weight, row.size);
-          ctx.fillStyle = ink.number;
-          ctx.textAlign = "left";
-          ctx.textBaseline = "alphabetic";
-          row.lines.forEach((line, li) => {
-            ctx.fillText(line, textX, ly + row.ascent + li * row.lh);
-          });
-          ctx.restore();
-          contentRect.right = Math.max(contentRect.right, textX + row.width);
-          ly += row.height;
-        });
-        contentRect.bottom = Math.max(contentRect.bottom, bottom);
-        if (rowCenter === null) rowCenter = top_ + h / 2;
-      } else if (k === "attr") {
-        font(500, Math.round(22 * ts));
-        ctx.save();
-        ctx.fillStyle = ink.tagline;
-        ctx.textAlign = "left";
-        ctx.textBaseline = "alphabetic";
-        const am = ctx.measureText(attrText);
-        ctx.fillText(attrText, ox, top_ + (am.actualBoundingBoxAscent || 18));
-        ctx.restore();
-        contentRect.right = Math.max(contentRect.right, ox + width(attrText));
-        contentRect.bottom = Math.max(contentRect.bottom, bottom);
-      } else if (k === "row") {
-        rowCenter = top_ + h / 2;
-        if (hasNum) {
-          ctx.save();
-          font(900, numSize);
-          if (hasLetterSpacing) ctx.letterSpacing = (-numSize * 0.03) + "px";
-          ctx.fillStyle = ink.number; ctx.textAlign = "left";
-          ctx.shadowColor = "rgba(" + th.glow + ",.55)"; ctx.shadowBlur = 36;
-          ctx.fillText(followers, ox, bottom);
-          ctx.restore();
-          const sx = ox + numW + 46 * sc;
-          ctx.save();
-          font(600, 48 * sc); ctx.fillStyle = ink.followers; ctx.textAlign = "left";
-          let labelBase = bottom;
-          let rowRight = sx;
-          if (hasPill) {
-            const ph = 56 * sc, pTop = bottom - 6 * sc - ph;
-            const pw = drawPill(th, pillText, isNegative(change), sx, pTop, sc, ink);
-            labelBase = pTop - 18 * sc;
-            rowRight = sx + pw;
-          }
-          font(600, 48 * sc); ctx.fillStyle = ink.followers;
-          ctx.fillText("followers", sx, labelBase);
-          rowRight = Math.max(rowRight, sx + width("followers"));
-          ctx.restore();
-          contentRect.right = Math.max(contentRect.right, rowRight);
-        } else {
-          const pw = drawPill(th, pillText, isNegative(change), ox, top_, sc, ink);
-          contentRect.right = Math.max(contentRect.right, ox + pw);
-        }
-        contentRect.bottom = Math.max(contentRect.bottom, bottom);
-      } else if (k === "who") {
-        let size = Math.round(29 * ts), parts = parseBold(s.who), total_ = 0;
-        const measure = () => { total_ = 0; parts.forEach((p) => { font(p.b ? 700 : 400, size); total_ += width(p.t); }); return total_; };
-        const whoMax = rowMaxW(top_, bottom, corner, MAXW, ox);
-        while (measure() > whoMax && size > Math.max(12, Math.round(16 * ts))) size -= 1;
-        let x = ox;
-        ctx.save(); ctx.textAlign = "left";
-        parts.forEach((p) => {
-          font(p.b ? 700 : 400, size);
-          ctx.fillStyle = p.b ? ink.whoBold : ink.who;
-          ctx.fillText(p.t, x, bottom); x += width(p.t);
-        });
-        ctx.restore();
-        contentRect.right = Math.max(contentRect.right, x);
-        contentRect.bottom = Math.max(contentRect.bottom, bottom);
-      } else if (k === "tag") {
-        const text = s.tagline.toUpperCase();
-        let size = Math.round(22 * ts), sp = 2.6;
-        font(600, size);
-        const tagMax = rowMaxW(top_, bottom, corner, MAXW, ox);
-        while (spaced(text, sp) > tagMax && size > Math.max(10, Math.round(12 * ts))) { size -= 1; font(600, size); sp = Math.max(1, sp - 0.1); }
-        ctx.save(); ctx.fillStyle = ink.tagline; ctx.textAlign = "left";
-        drawSpaced(text, ox, bottom, sp);
-        ctx.restore();
-        contentRect.right = Math.max(contentRect.right, ox + spaced(text, sp));
-        contentRect.bottom = Math.max(contentRect.bottom, bottom);
-      }
-      y += h;
     });
+    const sysOpt = h("button", { type: "button", class: "bn-fontopt", "data-font": "System", text: "System default" }); fontList.prepend(sysOpt);
+    fontBtn.addEventListener("click", () => { const o = fontList.hidden; fontList.hidden = !o; fontBtn.setAttribute("aria-expanded", String(o)); });
+    fontList.addEventListener("click", (ev) => {
+      const o = ev.target.closest(".bn-fontopt"); if (!o) return; const e = sel(); if (!e) return;
+      e.font = o.dataset.font; fontList.hidden = true; fontBtn.setAttribute("aria-expanded", "false");
+      loadFont(e).then(() => { refresh(); }); refresh(); commit();
+    });
+    document.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && !fontList.hidden) { fontList.hidden = true; fontBtn.setAttribute("aria-expanded", "false"); fontBtn.focus(); } });
+    ui.bold = toggleBtn("Bold", 0, (e) => { e.bold = !e.bold; loadFont(e).then(() => refresh()); });
+    ui.italic = toggleBtn("Italic", 0, (e) => { e.italic = !e.italic; });
+    ui.al = ["left", "center", "right"].map((a) => toggleBtn(a === "center" ? "Centre" : a[0].toUpperCase() + a.slice(1), 0, (e) => { e.align = a; }));
+    ui.italic.setAttribute("aria-label", "Italic (slanted text)");
+    const textSec = h("div", { class: "bn-sec" }, h("div", { class: "bn-field" }, h("label", { for: "bn-text", text: "Text" }), ta), fontWrap,
+      colourCtl("color", "Text colour", (c) => { const e = sel(); if (e) { e.color = c; refresh(); later(); } }),
+      h("div", { class: "bn-tools" }, ui.bold, ui.italic, ...ui.al));
+    only(textSec, "text");
+    body.append(textSec);
 
-    if (hasHook) {
-      const center = rowCenter !== null ? rowCenter : (items.length ? oy + total / 2 : (postBox ? (postBox.top + postBox.bottom) / 2 : 250));
-      const placed = placeHook(s.hook, s.hookScale, X0, center);
-      drawBubble(th, placed.hook, placed.cx, placed.cy);
-      lastLayout.hook = placed.box;
-    } else {
-      lastLayout.hook = null;
+    /* shape */
+    const nf = checkRow("No fill (outline only)", "nofill");
+    const shapeSec = h("div", { class: "bn-sec" },
+      colourCtl("fill", "Colour", (c) => { const e = sel(); if (e) { e.fill = c; e.nofill = false; refresh(); later(); } }),
+      only(nf.l, "shape", (e) => e.kind !== "line"),
+      only(colourCtl("stroke", "Border colour", (c) => { const e = sel(); if (e) { e.stroke = c; refresh(); later(); } }), "shape", (e) => e.kind !== "line"));
+    ui.nofill = nf.i; only(shapeSec, "shape"); body.append(shapeSec);
+
+    /* image */
+    const imgSec = h("div", { class: "bn-sec" }, h("div", { class: "bn-tools" },
+      b("Fill the banner", () => { const e = sel(); if (e) { fillBanner(e); state.els.splice(state.els.indexOf(e), 1); state.els.unshift(e); refresh(true); commit(); } }),
+      b("Make round", () => { const e = sel(); if (e) { const s = Math.min(e.w, e.h); e.w = s; e.h = s; e.rad = 50; refresh(true); commit(); } }),
+      b("Replace photo", () => openPicker("replace"))));
+    only(imgSec, "image"); body.append(imgSec);
+
+    /* size and angle */
+    const sizeSec = h("div", { class: "bn-sec bn-size" });
+    NUMS.filter((n) => !n.more && n.id !== "rad").forEach((n) => sizeSec.append(numRow(n)));
+    const lk = checkRow("Keep proportions", "lock");
+    ui.lock = lk.i; sizeSec.append(only(lk.l, "shape image"));
+    sizeSec.append(h("p", { class: "bn-hint", id: "bn-size-hint", text: "Drag the corners to scale, the sides to stretch only the width or height, and the round handle to turn." }));
+    body.append(h("p", { class: "bn-sec-t", text: "Size and angle" }), sizeSec);
+    const radRow = numRow(NUMS.find((n) => n.id === "rad")); body.append(radRow);
+
+    /* more */
+    const more = h("details", { class: "bn-more" }, h("summary", { text: "More options" }));
+    const mb = h("div", { class: "bn-sec" });
+    NUMS.filter((n) => n.more).forEach((n) => mb.append(numRow(n)));
+    const sh = checkRow("Shadow", "shadow"); ui.shadow = sh.i;
+    mb.append(sh.l);
+    mb.append(only(colourCtl("oc", "Outline colour", (c) => { const e = sel(); if (e) { e.oc = c; refresh(); later(); } }), "text"));
+    more.append(mb); body.append(more);
+  }
+  function openFontClose() { ui.fontList.hidden = true; ui.fontBtn.setAttribute("aria-expanded", "false"); }
+  function syncPanel() {
+    const e = sel(), p = $("bn-sel"), hint = $("bn-sel-hint");
+    p.hidden = !e; hint.hidden = !!e;
+    if (!e) return;
+    ui.title.textContent = "Selected: " + labelOf(e).replace(/^Text: .*/, "Text");
+    shows.forEach(([n, s]) => { n.hidden = !(s.only.split(" ").includes(e.type) && (!s.pred || s.pred(e))); });
+    NUMS.forEach((n) => {
+      const r = rows[n.id]; if (!r) return;
+      if (n.id === "h" && e.type === "shape" && e.kind === "line") r.w.querySelector("label").textContent = "Thickness"; else if (n.id === "h") r.w.querySelector("label").textContent = "Height";
+      const v = Math.round(n.get(e)) || 0;
+      r.rg.min = r.nb.min = n.min; r.rg.max = r.nb.max = n.max;
+      if (document.activeElement !== r.nb) r.nb.value = v; r.rg.value = v;
+    });
+    if (e.type === "text") {
+      if (document.activeElement !== ui.ta) ui.ta.value = e.text;
+      ui.fontBtn.textContent = e.font === "System" ? "System default" : e.font; ui.fontBtn.style.fontFamily = family(e.font);
+      ui.bold.setAttribute("aria-pressed", String(e.bold)); ui.italic.setAttribute("aria-pressed", String(e.italic));
+      ["left", "center", "right"].forEach((a, i) => ui.al[i].setAttribute("aria-pressed", String(e.align === a)));
+      colours.color.set(e.color); colours.oc.set(e.oc);
     }
+    if (e.type === "shape") { colours.fill.set(e.fill); colours.stroke.set(e.stroke); ui.nofill.checked = e.nofill; }
+    ui.lock.checked = e.lock; ui.shadow.checked = e.shadow;
+  }
+  function refresh(full) {
+    ensureFonts(); render(); syncOverlay();
+    syncLayers();
+    if (full) syncPanel(); else syncPanelValues();
+  }
+  function syncPanelValues() { if (sel()) syncPanel(); }
 
-    if (postBox) drawPostShot(postImg, postBox);
-    if (pBox) drawPhoto(th, photo.bitmap, pBox, shape);
-    if (corner) drawCorner(ink, corner);
-
-    lastLayout.content = contentRect;
-    lastLayout.photo = pBox;
-    lastLayout.post = postBox;
-    lastLayout.taglineBottom = contentRect ? contentRect.bottom : 360;
-    lastLayout.contentLeft = ox;
-    lastLayout.corner = corner;
-
-    const warnContent = unionRect(contentRect, postBox);
-    setCornerWarn(overlaps(corner, pBox), overlaps(corner, warnContent));
-    syncCornerSliders(corner);
-    syncLabelHandle(corner);
-    setPhotoWarn(overlaps(pBox, warnContent), overlaps(pBox, lastLayout.hook));
-    syncPhotoSliders(pBox);
-    syncPhotoHandle(pBox);
-    setHookWarn(overlaps(lastLayout.hook, warnContent), overlaps(lastLayout.hook, pBox));
-    syncHookSliders(lastLayout.hook);
-    syncHookHandle(lastLayout.hook);
-    setPostWarn(overlaps(postBox, contentRect), overlaps(postBox, lastLayout.hook), overlaps(postBox, pBox));
-    syncPostSliders(postBox);
-    syncPostHandle(postBox);
-    setTextWarn(overlaps(contentRect, lastLayout.hook), overlaps(contentRect, pBox), overlaps(contentRect, postBox));
-    syncTextSliders(contentRect);
-    syncTextHandle(contentRect);
-
-    const bits = [];
-    if (hasKicker) bits.push(s.kicker);
-    if (hasHeadline) bits.push(s.headline);
-    if (hasAttr) bits.push(attrText);
-    if (hasList) {
-      if (listTitle) bits.push(listTitle);
-      listEntries.forEach((t) => bits.push(t));
-    }
-    if (hasNum) bits.push(followers + " followers");
-    if (hasPill) bits.push(pillText);
-    if (hasWho) bits.push(s.who.replace(/\*/g, ""));
-    if (hasTag) bits.push(s.tagline);
-    if (hasHook) bits.push("hook: " + s.hook);
-    if (corner) bits.push(corner.text);
-    if (pBox) bits.push(photoPos ? "photo" : "photo on the right");
-    if (ts !== 1) bits.push("text size " + Math.round(ts * 100) + " percent");
-    if (textPos) bits.push("moved text");
-    if (postBox) bits.push(postShot ? "post screenshot" : "example post");
-    if (hasPostBg) bits.push("background photo");
-    if (s.background === "white" && !hasPostBg) bits.push("white background");
-    const spoken = bits.join(". ").replace(/\.(?=\.)/g, "");
-    canvas.setAttribute("aria-label", "Banner preview, 1500 by 500 pixels. " + (spoken || "Empty banner."));
+  /* ---------- actions ---------- */
+  function del() { const i = state.els.findIndex((e) => e.id === state.sel); if (i < 0) return; state.els.splice(i, 1); state.sel = null; refresh(true); commit(); say("Deleted."); }
+  function dup() { const e = sel(); if (!e || state.els.length >= MAX_EL) return; const c = JSON.parse(JSON.stringify(e, (k, v) => (k[0] === "_" ? undefined : v))); c.id = state.seq++; c.cx = clamp(c.cx + 30, 0, W); c.cy = clamp(c.cy + 30, 0, H); state.els.push(c); state.sel = c.id; refresh(true); commit(); }
+  function layer(d) {
+    const i = state.els.findIndex((e) => e.id === state.sel); if (i < 0) return; const [e] = state.els.splice(i, 1);
+    const j = d === 2 ? state.els.length : d === -2 ? 0 : clamp(i + d, 0, state.els.length);
+    state.els.splice(j, 0, e); refresh(true); commit();
+  }
+  function fillBanner(e) {
+    const s = imgs[e.src]; if (!s) return; const k = Math.max(W / s.width, H / s.height);
+    e.w = s.width * k; e.h = s.height * k; e.cx = W / 2; e.cy = H / 2; e.rot = 0; e.rad = 0;
   }
 
-  let queued = false;
-  function schedule() {
-    if (queued) return;
-    queued = true;
-    requestAnimationFrame(() => { queued = false; render(); });
-  }
-
-  form.addEventListener("input", (e) => {
-    const t = e.target;
-    if (t && (t.id === "bn-corner-x" || t.id === "bn-corner-y") && !syncingSliders) {
-      cornerPreset = "custom";
-      cornerPos = { x: Number($("bn-corner-x").value), y: Number($("bn-corner-y").value) };
-      updatePresetPressed();
-    }
-    if (t && (t.id === "bn-photo-x" || t.id === "bn-photo-y") && !syncingSliders) {
-      photoPos = { x: Number($("bn-photo-x").value), y: Number($("bn-photo-y").value) };
-    }
-    if (t && (t.id === "bn-hook-x" || t.id === "bn-hook-y") && !syncingSliders) {
-      hookPos = { x: Number($("bn-hook-x").value), y: Number($("bn-hook-y").value) };
-    }
-    if (t && (t.id === "bn-post-x" || t.id === "bn-post-y") && !syncingSliders) {
-      postPos = { x: Number($("bn-post-x").value), y: Number($("bn-post-y").value) };
-    }
-    if (t && (t.id === "bn-text-x" || t.id === "bn-text-y") && !syncingSliders) {
-      textPos = { x: Number($("bn-text-x").value), y: Number($("bn-text-y").value) };
-    }
-    if (t && (t.id === "bn-post-w" || t.id === "bn-post-height") && !syncingSliders && postKeepRatio()) {
-      applyLockedSize(t.id === "bn-post-height" ? "h" : "w");
-    }
-    if (t && t.id === "bn-post-lock" && t.checked) applyLockedSize("w");
-    if (t && t.id === "bn-headline") updateHeadlineCount();
-    schedule();
-  });
-  form.addEventListener("change", (e) => {
-    if (e.target && e.target.name === "mode") syncMode();
-    if (e.target && e.target.name === "corner") syncCornerField({ focus: true });
-    if (e.target && (e.target.id === "bn-corner-x" || e.target.id === "bn-corner-y")) {
-      announceMove("Label moved.");
-    }
-    if (e.target && (e.target.id === "bn-photo-x" || e.target.id === "bn-photo-y")) {
-      announceMove("Photo moved.");
-    }
-    if (e.target && (e.target.id === "bn-hook-x" || e.target.id === "bn-hook-y")) {
-      announceMove("Speech bubble moved.");
-    }
-    if (e.target && (e.target.id === "bn-post-x" || e.target.id === "bn-post-y")) {
-      announceMove("Post moved.");
-    }
-    if (e.target && (e.target.id === "bn-text-x" || e.target.id === "bn-text-y")) {
-      announceMove("Main text moved.");
-    }
-  });
-  form.addEventListener("submit", (e) => e.preventDefault());
-
-  document.querySelectorAll(".bn-preset").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      cornerPreset = btn.getAttribute("data-preset") || "bottom-right";
-      cornerPos = null;
-      updatePresetPressed();
-      render();
-      announceMove("Label moved to " + (PRESET_NAMES[cornerPreset] || cornerPreset) + ".");
-    });
-  });
-
-  $("bn-corner-reset").addEventListener("click", () => {
-    resetDefaults();
-    render();
-    announceMove("Label moved to bottom right.");
-    say("Reset to the default label, photo, speech bubble and main text positions, bubble size, text size, web address size and black background.");
-  });
-
-  let drag = null;
-  handle.addEventListener("pointerdown", (e) => {
-    if (e.button !== 0 || handle.hidden) return;
-    const pt = canvasPointFromEvent(e);
-    const box = lastLayout.corner;
-    if (!box) return;
-    drag = { kind: "label", dx: pt.x - box.left, dy: pt.y - box.top };
-    handle.setPointerCapture(e.pointerId);
-  });
-  handle.addEventListener("pointermove", (e) => {
-    if (!handle.hasPointerCapture(e.pointerId) || !drag || drag.kind !== "label") return;
-    handle.classList.add("is-dragging");
-    const pt = canvasPointFromEvent(e);
-    const box = lastLayout.corner;
-    if (!box) return;
-    cornerPreset = "custom";
-    cornerPos = { x: pt.x - drag.dx, y: pt.y - drag.dy };
-    updatePresetPressed();
-    render();
-  });
-  handle.addEventListener("lostpointercapture", () => {
-    handle.classList.remove("is-dragging");
-    drag = null;
-    if (lastLayout.corner) announceMove("Label moved.");
-  });
-  handle.addEventListener("keydown", (e) => {
-    const keys = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
-    const dir = keys[e.key];
-    if (!dir || handle.hidden) return;
-    e.preventDefault();
-    const box = lastLayout.corner;
-    if (!box) return;
-    const rect = canvas.getBoundingClientRect();
-    const scale = Math.min(rect.width / W, rect.height / H);
-    const step = (e.shiftKey ? 40 : 12) / Math.max(0.15, scale);
-    cornerPreset = "custom";
-    cornerPos = { x: box.left + dir[0] * step, y: box.top + dir[1] * step };
-    updatePresetPressed();
-    render();
-    announceMove("Label moved.");
-  });
-
-  if (photoHandle) {
-    photoHandle.addEventListener("pointerdown", (e) => {
-      if (e.button !== 0 || photoHandle.hidden) return;
-      const pt = canvasPointFromEvent(e);
-      const box = lastLayout.photo;
-      if (!box) return;
-      drag = { kind: "photo", dx: pt.x - box.left, dy: pt.y - box.top };
-      photoHandle.setPointerCapture(e.pointerId);
-    });
-    photoHandle.addEventListener("pointermove", (e) => {
-      if (!photoHandle.hasPointerCapture(e.pointerId) || !drag || drag.kind !== "photo") return;
-      photoHandle.classList.add("is-dragging");
-      const pt = canvasPointFromEvent(e);
-      const box = lastLayout.photo;
-      if (!box) return;
-      photoPos = { x: pt.x - drag.dx, y: pt.y - drag.dy };
-      render();
-    });
-    photoHandle.addEventListener("lostpointercapture", () => {
-      photoHandle.classList.remove("is-dragging");
-      drag = null;
-      if (lastLayout.photo) announceMove("Photo moved.");
-    });
-    photoHandle.addEventListener("keydown", (e) => {
-      const keys = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
-      const dir = keys[e.key];
-      if (!dir || photoHandle.hidden) return;
-      e.preventDefault();
-      const box = lastLayout.photo;
-      if (!box) return;
-      const rect = canvas.getBoundingClientRect();
-      const scale = Math.min(rect.width / W, rect.height / H);
-      const step = (e.shiftKey ? 40 : 12) / Math.max(0.15, scale);
-      photoPos = { x: box.left + dir[0] * step, y: box.top + dir[1] * step };
-      render();
-      announceMove("Photo moved.");
-    });
-  }
-
-  if (hookHandle) {
-    hookHandle.addEventListener("pointerdown", (e) => {
-      if (e.button !== 0 || hookHandle.hidden) return;
-      const pt = canvasPointFromEvent(e);
-      const box = lastLayout.hook;
-      if (!box) return;
-      drag = { kind: "hook", dx: pt.x - box.left, dy: pt.y - box.top };
-      hookHandle.setPointerCapture(e.pointerId);
-    });
-    hookHandle.addEventListener("pointermove", (e) => {
-      if (!hookHandle.hasPointerCapture(e.pointerId) || !drag || drag.kind !== "hook") return;
-      hookHandle.classList.add("is-dragging");
-      const pt = canvasPointFromEvent(e);
-      const box = lastLayout.hook;
-      if (!box) return;
-      hookPos = { x: pt.x - drag.dx, y: pt.y - drag.dy };
-      render();
-    });
-    hookHandle.addEventListener("lostpointercapture", () => {
-      hookHandle.classList.remove("is-dragging");
-      drag = null;
-      if (lastLayout.hook) announceMove("Speech bubble moved.");
-    });
-    hookHandle.addEventListener("keydown", (e) => {
-      const keys = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
-      const dir = keys[e.key];
-      if (!dir || hookHandle.hidden) return;
-      e.preventDefault();
-      const box = lastLayout.hook;
-      if (!box) return;
-      const rect = canvas.getBoundingClientRect();
-      const scale = Math.min(rect.width / W, rect.height / H);
-      const step = (e.shiftKey ? 40 : 12) / Math.max(0.15, scale);
-      hookPos = { x: box.left + dir[0] * step, y: box.top + dir[1] * step };
-      render();
-      announceMove("Speech bubble moved.");
-    });
-  }
-
-  if (postHandle) {
-    postHandle.addEventListener("pointerdown", (e) => {
-      if (e.button != null && e.button !== 0) return;
-      const box = lastLayout.post;
-      if (!box) return;
-      e.preventDefault();
-      postHandle.focus();
-      postHandle.classList.add("is-dragging");
-      const pt = canvasPointFromEvent(e);
-      drag = { kind: "post", pointerId: e.pointerId, dx: pt.x - box.left, dy: pt.y - box.top };
-      postHandle.setPointerCapture(e.pointerId);
-    });
-    postHandle.addEventListener("pointermove", (e) => {
-      if (!postHandle.hasPointerCapture(e.pointerId) || !drag || drag.kind !== "post") return;
-      e.preventDefault();
-      const box = lastLayout.post;
-      if (!box) return;
-      const pt = canvasPointFromEvent(e);
-      postPos = { x: pt.x - drag.dx, y: pt.y - drag.dy };
-      render();
-    });
-    const endPostDrag = (e) => {
-      if (drag && drag.kind === "post") {
-        postHandle.classList.remove("is-dragging");
-        drag = null;
-        if (lastLayout.post) announceMove("Post moved.");
-      }
-    };
-    postHandle.addEventListener("pointerup", endPostDrag);
-    postHandle.addEventListener("pointercancel", endPostDrag);
-    postHandle.addEventListener("lostpointercapture", endPostDrag);
-    postHandle.addEventListener("keydown", (e) => {
-      const keys = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
-      const dir = keys[e.key];
-      if (!dir || postHandle.hidden) return;
-      e.preventDefault();
-      const box = lastLayout.post;
-      if (!box) return;
-      const rect = canvas.getBoundingClientRect();
-      const scale = Math.min(rect.width / W, rect.height / H);
-      const step = (e.shiftKey ? 40 : 12) / Math.max(0.15, scale);
-      postPos = { x: box.left + dir[0] * step, y: box.top + dir[1] * step };
-      render();
-      announceMove("Post moved.");
-    });
-  }
-
-  if (textHandle) {
-    textHandle.addEventListener("pointerdown", (e) => {
-      if (e.button != null && e.button !== 0) return;
-      const box = lastLayout.content;
-      if (!box) return;
-      e.preventDefault();
-      textHandle.focus();
-      textHandle.classList.add("is-dragging");
-      const pt = canvasPointFromEvent(e);
-      drag = { kind: "text", pointerId: e.pointerId, dx: pt.x - box.left, dy: pt.y - box.top };
-      textHandle.setPointerCapture(e.pointerId);
-    });
-    textHandle.addEventListener("pointermove", (e) => {
-      if (!textHandle.hasPointerCapture(e.pointerId) || !drag || drag.kind !== "text") return;
-      e.preventDefault();
-      const box = lastLayout.content;
-      if (!box) return;
-      const pt = canvasPointFromEvent(e);
-      textPos = { x: pt.x - drag.dx, y: pt.y - drag.dy };
-      render();
-    });
-    const endTextDrag = () => {
-      if (drag && drag.kind === "text") {
-        textHandle.classList.remove("is-dragging");
-        drag = null;
-        if (lastLayout.content) announceMove("Main text moved.");
-      }
-    };
-    textHandle.addEventListener("pointerup", endTextDrag);
-    textHandle.addEventListener("pointercancel", endTextDrag);
-    textHandle.addEventListener("lostpointercapture", endTextDrag);
-    textHandle.addEventListener("keydown", (e) => {
-      const keys = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
-      const dir = keys[e.key];
-      if (!dir || textHandle.hidden) return;
-      e.preventDefault();
-      const box = lastLayout.content;
-      if (!box) return;
-      const rect = canvas.getBoundingClientRect();
-      const scale = Math.min(rect.width / W, rect.height / H);
-      const step = (e.shiftKey ? 40 : 12) / Math.max(0.15, scale);
-      textPos = { x: box.left + dir[0] * step, y: box.top + dir[1] * step };
-      render();
-      announceMove("Main text moved.");
-    });
-  }
-
-  if (typeof ResizeObserver === "function") {
-    new ResizeObserver(() => {
-      if (lastLayout.corner) syncLabelHandle(lastLayout.corner);
-      if (lastLayout.photo) syncPhotoHandle(lastLayout.photo);
-      if (lastLayout.hook) syncHookHandle(lastLayout.hook);
-      if (lastLayout.post) syncPostHandle(lastLayout.post);
-      if (lastLayout.content) syncTextHandle(lastLayout.content);
-    }).observe(preview);
-  }
-
-  $("bn-example").addEventListener("click", () => {
-    const current = (form.elements.mode && form.elements.mode.value) || "followers";
-    clearPhoto(); resetPhotoControls(); clearPostMedia(); resetPostControls();
-    postExampleOff = false;
-    resetDefaults();
-    write(MODE_EXAMPLES[current] || EXAMPLE);
-    if (current === "post") ensureExamplePost();
-    render();
-    say(current === "followers" ? "Loaded Willem’s example." : "Loaded the example for this banner type.");
-  });
-  $("bn-clear").addEventListener("click", () => {
-    clearPhoto(); resetPhotoControls(); clearPostMedia(); resetPostControls();
-    postExampleOff = true;
-    resetDefaults();
-    write({ ...EXAMPLE, followers: "", change: "", hook: "", who: "", tagline: "", corner: "none", cornerText: "", headline: "", kicker: "", attribution: "", listTitle: "", listItems: ["", "", "", ""] });
-    render(); $("bn-followers").focus(); say("Cleared. Type your own values.");
-  });
-
-  $("bn-zone-toggle").addEventListener("change", (e) => { zone.toggleAttribute("hidden", !e.target.checked); });
-
-  function say(msg) { status.textContent = ""; requestAnimationFrame(() => { status.textContent = msg; }); }
-
-  function resetPhotoControls() {
-    form.elements["photo-shape"].value = "rounded";
-    $("bn-photo-size").value = "200";
-    photoPos = null;
-  }
-
-  function clearPhoto(msg) {
-    if (photo && photo.bitmap && typeof photo.bitmap.close === "function") {
-      try { photo.bitmap.close(); } catch (e) {}
-    }
-    photo = null;
-    photoPos = null;
-    $("bn-photo").value = "";
-    $("bn-photo-opts").hidden = true;
-    $("bn-photo-remove").hidden = true;
-    $("bn-photo-name").hidden = true;
-    $("bn-photo-name").textContent = "";
-    if (msg) say(msg);
-  }
-
-  function decodeWithReader(file) {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onerror = () => reject(new Error("read"));
-      reader.onload = () => {
-        const img = new Image();
-        img.onload = () => resolve(img);
-        img.onerror = () => reject(new Error("decode"));
-        img.src = reader.result;
+  /* ---------- photos ---------- */
+  const fileIn = $("bn-photo"); let pendingMode = "photo", fromBtn = false;
+  function openPicker(mode) { pendingMode = mode; fromBtn = true; fileIn.click(); }
+  fileIn.addEventListener("click", () => { if (fromBtn) fromBtn = false; else pendingMode = "photo"; });
+  function decode(file) {
+    return new Promise((res, rej) => {
+      const url = URL.createObjectURL(file), im = new Image();
+      im.onload = () => {
+        const k = Math.min(1, MAX_IMG_SIDE / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement("canvas");
+        c.width = Math.max(1, Math.round(im.naturalWidth * k)); c.height = Math.max(1, Math.round(im.naturalHeight * k));
+        c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url); res(c);
       };
-      reader.readAsDataURL(file);
+      im.onerror = () => { URL.revokeObjectURL(url); rej(new Error("decode")); };
+      im.src = url;
     });
   }
+  fileIn.addEventListener("change", async () => {
+    const files = Array.from(fileIn.files || []), mode = pendingMode; pendingMode = "photo"; fileIn.value = "";
+    for (const f of files.slice(0, 6)) {
+      try {
+        const c = await decode(f), id = "i" + imgSeq++; imgs[id] = c;
+        if (mode === "replace" && sel() && sel().type === "image") { const e = sel(); e.src = id; e._pk = ""; const k = Math.min(1, 1); const a = c.width / c.height; e.h = e.w / a; refresh(true); commit(); say("Photo replaced."); continue; }
+        const el = newImage(id, { name: f.name.replace(/\.[^.]+$/, "").slice(0, 40) || "Photo" });
+        if (mode === "bg") { fillBanner(el); add(el, true); say("Photo set as background."); }
+        else {
+          const k = Math.min((W - 160) / c.width, (H - 100) / c.height, 1.2 * 340 / c.height); el.w = c.width * k; el.h = c.height * k;
+          if (mode === "post") { el.rad = 4; el.shadow = true; }
+          add(el); say("Photo added. Drag to move, pull the handles to resize.");
+        }
+      } catch (err) { say("Sorry, this browser cannot open " + f.name + ". Try a PNG, JPG or WebP."); }
+    }
+  });
 
-  async function loadPhoto(file) {
-    if (!file) return;
-    const name = file.name || "photo";
-    const type = (file.type || "").toLowerCase();
-    const heic = type.includes("heic") || type.includes("heif") || /\.hei[cf]$/i.test(name);
-    if (file.size > 20 * 1024 * 1024) { say("That file is too large. Try a smaller photo."); return; }
+  /* ---------- background ---------- */
+  function syncBg() {
+    const b = state.bg;
+    document.querySelectorAll('[name="bgkind"]').forEach((r) => { r.checked = r.value === b.kind; });
+    colours.bgc1.set(b.c1); colours.bgc2.set(b.c2); colours.bgpc.set(b.pc);
+    colours.bgc2.el.hidden = b.kind === "solid"; $("bn-bg-angle").hidden = b.kind !== "linear";
+    $("bn-pattern").value = b.pattern; colours.bgpc.el.hidden = b.pattern === "none";
+    $("bn-bgc1-l").textContent = b.kind === "solid" ? "Background colour" : b.kind === "radial" ? "Centre colour" : "First colour";
+  }
+  function bgChanged() { syncBg(); render(); later(); }
+  function buildBg() {
+    const box = $("bn-bg-body");
+    const seg = h("div", { class: "bn-seg", role: "radiogroup", "aria-label": "Background style" });
+    [["solid", "Solid"], ["linear", "Gradient"], ["radial", "Glow"]].forEach(([v, t]) => {
+      const i = h("input", { type: "radio", name: "bgkind", id: "bn-bgk-" + v, value: v }), l = h("label", { for: "bn-bgk-" + v, text: t });
+      i.addEventListener("change", () => { state.bg.kind = v; bgChanged(); }); seg.append(i, l);
+    });
+    const c1 = colourCtl("bgc1", "First colour", (c) => { state.bg.c1 = c; bgChanged(); });
+    const c2 = colourCtl("bgc2", "Second colour", (c) => { state.bg.c2 = c; bgChanged(); });
+    c1.querySelector("span").id = "bn-bgc1-l";
+    const ang = h("div", { class: "bn-num", id: "bn-bg-angle" });
+    const ar = h("input", { type: "range", name: "bg-angle", min: "0", max: "360", step: "5", id: "bn-bg-angle-r", "aria-label": "Gradient angle" });
+    ar.addEventListener("input", () => { state.bg.angle = Number(ar.value); bgChanged(); });
+    ang.append(h("label", { for: "bn-bg-angle-r", text: "Gradient angle" }), ar);
+    const pat = h("select", { id: "bn-pattern", name: "pattern" });
+    [["none", "No pattern"], ["dots", "Dots"], ["stripes", "Stripes"], ["grid", "Grid"], ["checks", "Checks"]].forEach(([v, t]) => pat.append(h("option", { value: v, text: t })));
+    pat.addEventListener("change", () => { state.bg.pattern = pat.value; bgChanged(); });
+    const pc = colourCtl("bgpc", "Pattern colour", (c) => { state.bg.pc = c; bgChanged(); });
+    const photoBtn = h("button", { type: "button", class: "bn-btn bn-ghost bn-sm", text: "Use my photo as background" });
+    photoBtn.addEventListener("click", () => openPicker("bg"));
+    box.append(seg, c1, c2, ang, h("div", { class: "bn-field" }, h("label", { for: "bn-pattern", text: "Pattern" }), pat), pc, photoBtn);
+    ar.value = state.bg.angle;
+  }
+
+  /* ---------- templates ---------- */
+  const GLOW = { kind: "radial", c1: "#5b1019", c2: "#0b0b0c", angle: 90, pattern: "none", pc: "#ffffff" };
+  function statement(kicker, headline, extra) {
+    const els = [];
+    if (kicker) els.push(newText({ text: kicker, size: 30, color: "#ff3b4a", cx: 890, cy: 112, w: 900 }));
+    els.push(newText({ text: headline, size: 62, cx: 890, cy: kicker ? 250 : 220, w: 900, italic: extra === "quote" }));
+    return els;
+  }
+  const TEMPLATES = {
+    creator() {
+      return { bg: { kind: "linear", c1: "#0f172a", c2: "#6d28d9", angle: 20, pattern: "dots", pc: "#ffffff" }, els: [
+        newShape("ellipse", { cx: 1250, cy: 130, w: 430, h: 430, fill: "#f472b6", op: 38 }),
+        newShape("ellipse", { cx: 1390, cy: 410, w: 250, h: 250, fill: "#22d3ee", op: 32 }),
+        newText({ text: "Nova Lindqvist", font: "Poppins", size: 96, cx: 560, cy: 140, w: 1000, shadow: true }),
+        newText({ text: "Stories, sketches and small experiments", font: "Space Grotesk", bold: false, size: 40, color: "#e9d5ff", cx: 560, cy: 236, w: 1000 }),
+        newShape("rect", { cx: 250, cy: 300, w: 380, h: 56, rad: 50, fill: "#facc15" }),
+        newText({ text: "NEW SKETCHES WEEKLY", font: "Montserrat", size: 25, color: "#1e1b4b", align: "center", cx: 250, cy: 300, w: 350 }),
+        newText({ text: "\u2728", font: "System", size: 150, cx: 1230, cy: 150, w: 220, rot: 12, bold: false }),
+        newShape("line", { cx: 1190, cy: 345, w: 440, h: 6, fill: "#ffffff", op: 55 }),
+        newText({ text: "novalindqvist.example", font: "JetBrains Mono", size: 34, align: "right", cx: 1190, cy: 392, w: 500 })
+      ] };
+    },
+    bio() { return { bg: GLOW, els: statement("About me", "I build small AI tools from my iPhone, and I share what I learn.") }; },
+    mission() { return { bg: GLOW, els: statement("My mission", "Help more people use AI to make useful things, honestly and in the open.") }; },
+    quote() {
+      const e = statement("", "\u201CStart with what you have, and share the work.\u201D", "quote");
+      e.push(newText({ text: "\u2014 You", size: 32, color: "#ff3b4a", cx: 890, cy: 340, w: 900 })); return { bg: GLOW, els: e };
+    },
+    list() {
+      return { bg: GLOW, els: [
+        newText({ text: "What I build", size: 44, cx: 890, cy: 105, w: 900 }),
+        newText({ text: "\u2022  Tax helper\n\u2022  Car import app\n\u2022  Banner maker\n\u2022  Breathing app", size: 38, bold: false, color: "#ececee", cx: 890, cy: 250, w: 900 })
+      ] };
+    },
+    blank() { return { bg: { kind: "solid", c1: "#0b0b0c", c2: "#0b0b0c", angle: 90, pattern: "none", pc: "#ffffff" }, els: [] }; }
+  };
+  function applyTemplate(name) {
+    if (name === "post") { state.bg = Object.assign({}, GLOW); state.els = []; state.sel = null; refresh(true); syncBg(); commit(); openPicker("post"); return; }
+    const t = TEMPLATES[name](); state.bg = Object.assign({}, t.bg); state.els = t.els; state.sel = null;
+    syncBg(); refresh(true); commit(); say("Template loaded. Click anything on the banner to change it.");
+  }
+
+  /* ---------- Create with AI (no API, no keys) ---------- */
+  function aiPrompt() {
+    const purpose = $("bn-ai-purpose").value, style = $("bn-ai-style").value, col = $("bn-ai-colours").value.trim(), theme = $("bn-ai-theme").value.trim();
+    const lead = purpose === "photo"
+      ? "Suggest how to restyle the photo I attach into a wide X (Twitter) header image, and then produce it."
+      : purpose === "layout" ? "Create a base layout for a wide X (Twitter) header image: simple shapes, colour areas and empty zones that I can add text to."
+      : "Create a background image for a wide X (Twitter) header.";
+    return lead + " The image must be exactly 1500x500 pixels (3:1, wide landscape). Style: " + style + "."
+      + (col ? " Main colours: " + col + "." : "") + (theme ? " Theme: " + theme + "." : "")
+      + " Keep a large, calm, empty area for text, and keep the bottom-left corner quiet because the profile picture covers it. No text, no letters, no logos, no watermarks and no recognisable real people.";
+  }
+  function aiSync() {
+    const p = aiPrompt(); if (document.activeElement !== $("bn-ai-prompt")) $("bn-ai-prompt").value = p; aiLinks();
+  }
+  function aiLinks() { const q = encodeURIComponent($("bn-ai-prompt").value); $("bn-ai-grok").href = "https://grok.com/?q=" + q; $("bn-ai-gpt").href = "https://chatgpt.com/?q=" + q; }
+
+  /* ---------- download ---------- */
+  async function download() {
+    const fmt = $("bn-format").value, btn = $("bn-download"); btn.disabled = true;
     try {
-      let bmp = null;
-      if (typeof createImageBitmap === "function") {
-        try { bmp = await createImageBitmap(file); } catch (e) { bmp = null; }
-      }
-      if (!bmp) bmp = await decodeWithReader(file);
-      if (photo && photo.bitmap && typeof photo.bitmap.close === "function") {
-        try { photo.bitmap.close(); } catch (e) {}
-      }
-      photo = { bitmap: bmp, name };
-      $("bn-photo-opts").hidden = false;
-      $("bn-photo-remove").hidden = false;
-      $("bn-photo-name").hidden = false;
-      $("bn-photo-name").textContent = "Using “" + name + "”.";
+      await Promise.all(state.els.filter((e) => e.type === "text").map(loadFont));
       render();
-      say("Photo added. It stays in your browser.");
-    } catch (err) {
-      say(heic
-        ? "This browser could not read the HEIC photo. Try a PNG, JPG or WebP."
-        : "That file could not be read. Try a PNG, JPG or WebP.");
-    }
+      const mime = fmt === "jpg" ? "image/jpeg" : "image/png";
+      canvas.toBlob((blob) => {
+        btn.disabled = false;
+        if (!blob) { say("Sorry, your browser could not create the image."); return; }
+        const url = URL.createObjectURL(blob), a = document.createElement("a");
+        a.href = url; a.download = "x-banner." + (fmt === "jpg" ? "jpg" : "png"); document.body.append(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+        say("Your 1500 by 500 " + fmt.toUpperCase() + " is ready. On an iPhone it may open in a new view: press and hold, then Save to Photos.");
+      }, mime, 0.93);
+    } catch (err) { btn.disabled = false; say("Sorry, something went wrong while making the image."); }
   }
 
-  $("bn-photo").addEventListener("change", (e) => { loadPhoto(e.target.files && e.target.files[0]); });
-  $("bn-photo-remove").addEventListener("click", () => { clearPhoto("Photo removed."); render(); });
-
-  function closeBitmap(obj) {
-    if (obj && obj.bitmap && typeof obj.bitmap.close === "function") {
-      try { obj.bitmap.close(); } catch (e) {}
-    }
+  /* ---------- init ---------- */
+  function init() {
+    state.bg = { kind: "solid", c1: "#0b0b0c", c2: "#0b0b0c", angle: 90, pattern: "none", pc: "#ffffff" };
+    buildPanel(); buildBg();
+    const mk = (fn) => () => { const e = fn(); if (e) { say(labelOf(e) + " added."); } };
+    $("bn-add-text").addEventListener("click", mk(() => add(newText({ text: "Your text" }))));
+    document.querySelectorAll("[data-shape]").forEach((b) => b.addEventListener("click", mk(() => add(newShape(b.dataset.shape)))));
+    const eg = $("bn-emoji-grid");
+    EMOJIS.forEach((em) => { const b = h("button", { type: "button", class: "bn-emo", "aria-label": "Add emoji " + em, text: em }); b.addEventListener("click", () => add(newText({ text: em, font: "System", size: 130, w: 220, bold: false }))); eg.append(b); });
+    $("bn-template").addEventListener("change", (ev) => { const v = ev.target.value; ev.target.value = ""; if (v) applyTemplate(v); });
+    $("bn-undo").addEventListener("click", undo); $("bn-redo").addEventListener("click", redo);
+    $("bn-download").addEventListener("click", download);
+    $("bn-format").addEventListener("change", () => { $("bn-download").textContent = "Download " + $("bn-format").value.toUpperCase(); });
+    $("bn-zone-toggle").addEventListener("change", (ev) => { $("bn-zone").hidden = !ev.target.checked; });
+    $("bn-photo-btn").addEventListener("click", () => { pendingMode = "photo"; });
+    ["bn-ai-purpose", "bn-ai-style", "bn-ai-colours", "bn-ai-theme"].forEach((id) => $(id).addEventListener("input", aiSync));
+    $("bn-ai-prompt").addEventListener("input", aiLinks);
+    $("bn-ai-reset").addEventListener("click", () => { $("bn-ai-prompt").value = aiPrompt(); aiLinks(); });
+    $("bn-ai-copy").addEventListener("click", async () => {
+      const t = $("bn-ai-prompt").value;
+      try { await navigator.clipboard.writeText(t); say("Prompt copied."); } catch (e) { $("bn-ai-prompt").select(); document.execCommand && document.execCommand("copy"); say("Prompt selected. Copy it now."); }
+    });
+    document.addEventListener("keydown", (ev) => {
+      if ((ev.metaKey || ev.ctrlKey) && ev.key.toLowerCase() === "z" && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { ev.preventDefault(); ev.shiftKey ? redo() : undo(); }
+    });
+    document.addEventListener("click", (ev) => { if (!ui.fontList.hidden && !ev.target.closest(".bn-fontpick")) openFontClose(); });
+    aiSync();
+    const t = TEMPLATES.creator(); state.bg = Object.assign({}, t.bg); state.els = t.els; state.sel = null;
+    syncBg(); refresh(true); last = snap(); syncHist();
+    (document.fonts && document.fonts.ready ? Promise.all(state.els.filter((e) => e.type === "text").map(loadFont)) : Promise.resolve()).then(() => refresh());
+    window.__bn = { get state() { return state; }, applyTemplate, imgs };
   }
-
-  function syncPostShotUi() {
-    const user = !!(postShot && postShot.bitmap);
-    const example = !user && !postExampleOff && !!postExample;
-    const has = user || example;
-    $("bn-post-opts").hidden = !has;
-    $("bn-post-remove").hidden = !user;
-    $("bn-post-name").hidden = !has;
-    $("bn-post-name").textContent = user
-      ? "Using “" + postShot.name + "”."
-      : (example ? "Using an example post. Upload your own screenshot to replace it." : "");
-  }
-
-  function syncPostBgUi() {
-    const has = !!(postBg && postBg.bitmap);
-    $("bn-post-bg-opts").hidden = !has;
-    $("bn-post-bg-remove").hidden = !has;
-    $("bn-post-bg-name").hidden = !has;
-    $("bn-post-bg-name").textContent = has ? "Using “" + postBg.name + "” behind the post." : "";
-  }
-
-  function resetPostSize() {
-    const lock = $("bn-post-lock");
-    if (lock) lock.checked = true;
-    $("bn-post-w").value = String(POST_W_DEFAULT);
-    applyLockedSize("w");
-  }
-
-  function resetPostControls() {
-    postPos = null;
-    resetPostSize();
-    $("bn-post-bg-x").value = "50";
-    $("bn-post-bg-y").value = "50";
-  }
-
-  function clearPostShot(msg) {
-    closeBitmap(postShot);
-    postShot = null;
-    postPos = null;
-    postExampleOff = true;
-    $("bn-post-file").value = "";
-    syncPostShotUi();
-    if (msg) say(msg);
-  }
-
-  function clearPostBg(msg) {
-    closeBitmap(postBg);
-    postBg = null;
-    $("bn-post-bg").value = "";
-    syncPostBgUi();
-    if (msg) say(msg);
-  }
-
-  function clearPostMedia() {
-    closeBitmap(postShot);
-    closeBitmap(postBg);
-    postShot = null;
-    postBg = null;
-    postPos = null;
-    $("bn-post-file").value = "";
-    $("bn-post-bg").value = "";
-    syncPostShotUi();
-    syncPostBgUi();
-  }
-
-  function ensureExamplePost() {
-    if (postShot && postShot.bitmap) { syncPostShotUi(); if (postKeepRatio()) applyLockedSize("w"); return; }
-    if (postExampleOff) { syncPostShotUi(); return; }
-    if (postExample) { syncPostShotUi(); if (postKeepRatio()) applyLockedSize("w"); render(); return; }
-    if (postExampleLoading) return;
-    postExampleLoading = true;
-    const img = new Image();
-    img.onload = () => {
-      postExample = img;
-      postExampleLoading = false;
-      syncPostShotUi();
-      if (postKeepRatio()) applyLockedSize("w");
-      render();
-    };
-    img.onerror = () => { postExampleLoading = false; };
-    img.src = "/banner/example-post.png";
-  }
-
-  async function loadLocalImage(file, kind) {
-    if (!file) return null;
-    const name = file.name || kind;
-    const type = (file.type || "").toLowerCase();
-    const heic = type.includes("heic") || type.includes("heif") || /\.hei[cf]$/i.test(name);
-    if (file.size > 20 * 1024 * 1024) { say("That file is too large. Try a smaller image."); return null; }
-    try {
-      let bmp = null;
-      if (typeof createImageBitmap === "function") {
-        try { bmp = await createImageBitmap(file); } catch (e) { bmp = null; }
-      }
-      if (!bmp) bmp = await decodeWithReader(file);
-      return { bitmap: bmp, name };
-    } catch (err) {
-      say(heic
-        ? "This browser could not read the HEIC image. Try a PNG, JPG or WebP."
-        : "That file could not be read. Try a PNG, JPG or WebP.");
-      return null;
-    }
-  }
-
-  $("bn-post-file").addEventListener("change", async (e) => {
-    const file = e.target.files && e.target.files[0];
-    const loaded = await loadLocalImage(file, "screenshot");
-    if (!loaded) return;
-    closeBitmap(postShot);
-    postShot = loaded;
-    postExampleOff = false;
-    postPos = null;
-    syncPostShotUi();
-    if (postKeepRatio()) applyLockedSize("w");
-    render();
-    say("Screenshot added. It stays in your browser.");
-  });
-  $("bn-post-remove").addEventListener("click", () => { clearPostShot("Screenshot removed."); render(); });
-  $("bn-post-bg").addEventListener("change", async (e) => {
-    const file = e.target.files && e.target.files[0];
-    const loaded = await loadLocalImage(file, "background");
-    if (!loaded) return;
-    closeBitmap(postBg);
-    postBg = loaded;
-    syncPostBgUi();
-    render();
-    say("Background photo added. It stays in your browser.");
-  });
-  $("bn-post-bg-remove").addEventListener("click", () => { clearPostBg("Background photo removed."); render(); });
-
-  $("bn-download").addEventListener("click", () => {
-    render();
-    canvas.toBlob((blob) => {
-      if (!blob) { say("Sorry, your browser could not create the PNG."); return; }
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url; a.download = "x-banner.png";
-      document.body.append(a); a.click(); a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 4000);
-      say("Downloaded x-banner.png, " + W + " by " + H + " pixels.");
-    }, "image/png");
-  });
-
-  write(EXAMPLE);
-  render();
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(render);
-  window.__bannerRender = render;
+  init();
 })();
