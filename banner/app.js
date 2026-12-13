@@ -93,11 +93,38 @@
       if (e.type !== "text" || e.font === "System") return;
       const spec = fontSpec(e);
       if (!fontDone.has(spec) && !pending.has(spec)) { pending.add(spec); loadFont(e).then(() => { pending.delete(spec); refresh(); }); }
+      if (e.runs && e.font !== "System") {
+        const rs = "400 40px " + family(e.font);
+        if (!fontDone.has(rs) && !pending.has(rs)) { pending.add(rs); document.fonts.load(rs, "A").then(() => { fontDone.add(rs); pending.delete(rs); refresh(); }, () => { fontDone.add(rs); pending.delete(rs); }); }
+      }
     });
   }
 
   /* ---------- drawing ---------- */
   function setSpacing(e) { try { ctx.letterSpacing = (e.ls || 0) + "px"; } catch (x) {} }
+  const runFont = (e, r) => (e.italic ? "italic " : "") + ((r.bold == null ? e.bold : r.bold) ? "700" : "400") + " " + Math.round(e.size) + "px " + family(e.font);
+  function runsWidth(e) {
+    let w = 0; setSpacing(e);
+    e.runs.forEach((r) => { ctx.font = runFont(e, r); w += ctx.measureText(r.t).width; });
+    return w;
+  }
+  function drawRuns(e) {
+    const total = runsWidth(e);
+    let x = e.align === "left" ? -e.w / 2 : e.align === "right" ? e.w / 2 - total : -total / 2;
+    if (e.ls) x += e.ls / 2;
+    ctx.textAlign = "left"; ctx.textBaseline = "middle";
+    const pass = (fn) => { if (!e.stretch) { fn(); return; } ctx.save(); ctx.scale(e.stretch, 1); fn(); ctx.restore(); };
+    e.runs.forEach((r) => {
+      ctx.font = runFont(e, r);
+      const x0 = x;
+      if (e.shadow) { if (e.glow) { ctx.shadowColor = e.glow; ctx.shadowBlur = e.glowBlur || 30; ctx.shadowOffsetY = 0; } else shadowOn(e.size * 0.22); }
+      ctx.fillStyle = r.color || e.color;
+      pass(() => { ctx.fillText(r.t, x0, 0); if (e.glow) ctx.fillText(r.t, x0, 0); });
+      shadowOff();
+      x += ctx.measureText(r.t).width;
+    });
+    setSpacing({ ls: 0 });
+  }
   function wrap(e) {
     ctx.font = fontStr(e); setSpacing(e);
     const out = [];
@@ -187,7 +214,9 @@
   function drawEl(e) {
     ctx.save();
     ctx.translate(e.cx, e.cy); ctx.rotate((e.rot * Math.PI) / 180); ctx.globalAlpha = e.op / 100;
-    if (e.type === "text") {
+    if (e.type === "text" && e.runs) {
+      drawRuns(e);
+    } else if (e.type === "text") {
       const lines = wrap(e), lh = e.size * 1.2, top = -(lines.length * lh) / 2;
       ctx.font = fontStr(e); setSpacing(e); ctx.textBaseline = "middle"; ctx.textAlign = e.align; ctx.lineJoin = "round";
       const x = e.align === "left" ? -e.w / 2 : e.align === "right" ? e.w / 2 : 0;
@@ -415,7 +444,7 @@
 
     /* text */
     const ta = h("textarea", { id: "bn-text", name: "text", rows: "3", maxlength: "400", spellcheck: "false", autocomplete: "off", "aria-label": "Text" });
-    ta.addEventListener("input", () => { const e = sel(); if (!e) return; e.text = ta.value; refresh(); later(); });
+    ta.addEventListener("input", () => { const e = sel(); if (!e) return; e.text = ta.value; if (e.runs) delete e.runs; refresh(); later(); });
     ui.ta = ta;
     const fontBtn = h("button", { type: "button", class: "bn-fontbtn", "aria-expanded": "false", "aria-controls": "bn-fontlist" });
     const fontList = h("div", { id: "bn-fontlist", class: "bn-fontlist", hidden: "" });
@@ -599,19 +628,22 @@
   }
   const TEMPLATES = {
     creator() {
-      return { bg: { kind: "radial", c1: "#261012", c2: "#080707", gx: 750, gr: 620, angle: 90, pattern: "none", pc: "#ffffff" }, els: [
+      return { bg: { kind: "radial", c1: "#1a0a0b", c2: "#080707", gx: 750, gr: 330, angle: 90, pattern: "none", pc: "#ffffff" }, els: [
         newImage("ex-left", { cx: 232.5, cy: 250, w: 465, h: 500, name: "Fireworks" }),
         newImage("ex-right", { cx: 1269, cy: 250, w: 462, h: 500, name: "Champagne" }),
         newShape("rect", { cx: 749.5, cy: 62, w: 254, h: 37, rad: 50, fill: "#3b1011", stroke: "#96302f", sw: 2 }),
-        newShape("ellipse", { cx: 672, cy: 62, w: 13, h: 13, fill: "#f62837" }),
-        newText({ text: "2026 GOAL REACHED", font: "Montserrat", size: 17, ls: 4.6, color: "#ff6b6b", align: "center", cx: 763, cy: 62, w: 300 }),
-        newText({ text: "500", font: "Poppins", size: 184, color: "#ffffff", grad: "#f6e7d2", align: "center", cx: 752, cy: 254, w: 520, stretch: 1.04, shadow: true, glow: "rgba(230,35,45,.55)", glowBlur: 34 }),
+        newShape("ellipse", { cx: 630, cy: 62, w: 13, h: 13, fill: "#f62837" }),
+        newText({ text: "2026 GOAL REACHED", font: "Montserrat", size: 17, ls: 4.6, color: "#ff6b6b", align: "center", cx: 763, cy: 62, w: 300, stretch: 0.92 }),
+        newText({ text: "500", font: "Poppins", size: 184, color: "#ffffff", grad: "#f6e7d2", align: "center", cx: 752, cy: 254, w: 520, stretch: 1.04, shadow: true, glow: "rgba(215,30,40,.32)", glowBlur: 26 }),
         newText({ text: "FOLLOWERS ON X", font: "Montserrat", size: 28, ls: 5.2, color: "#e64445", align: "center", cx: 747, cy: 343, w: 460 }),
-        newText({ text: "@willemvroom", font: "Inter", size: 15, color: "#e23c3f", align: "center", cx: 521, cy: 449, w: 220 }),
-        newText({ text: "·", font: "Inter", size: 15, color: "#8a8a8a", align: "center", cx: 628, cy: 449, w: 40 }),
-        newText({ text: "436 → 500 in 6 days", font: "Inter", size: 15, color: "#f2f2f2", align: "center", cx: 736, cy: 449, w: 300 }),
-        newText({ text: "·", font: "Inter", size: 15, color: "#8a8a8a", align: "center", cx: 852, cy: 449, w: 40 }),
-        newText({ text: "willemvroom.com", font: "Inter", size: 15, color: "#f2f2f2", align: "center", cx: 956, cy: 449, w: 240 })
+        newText({ text: "@willemvroom · 436 → 500 in 6 days · willemvroom.com", font: "Inter", size: 20.5, color: "#f2f2f2", align: "center", cx: 750, cy: 449, w: 700, stretch: 0.935, runs: [
+          { t: "@willemvroom", color: "#e23c3f" },
+          { t: "  ·  ", color: "#8a8a8a", bold: false },
+          { t: "436 → 500", bold: true },
+          { t: " in 6 days", bold: false },
+          { t: "  ·  ", color: "#8a8a8a", bold: false },
+          { t: "willemvroom.com", bold: true }
+        ] })
       ] };
     },
     bio() { return { bg: GLOW, els: statement("About me", "I build small AI tools from my iPhone, and I share what I learn.") }; },
@@ -655,7 +687,7 @@
   async function download() {
     const fmt = $("bn-format").value, btn = $("bn-download"); btn.disabled = true;
     try {
-      await Promise.all(state.els.filter((e) => e.type === "text").map(loadFont));
+      await Promise.all(state.els.filter((e) => e.type === "text").map(loadFont).concat(state.els.filter((e) => e.type === "text" && e.runs && e.font !== "System").map((e) => document.fonts.load("400 40px " + family(e.font), "A").catch(() => []))));
       render();
       const mime = fmt === "jpg" ? "image/jpeg" : "image/png";
       canvas.toBlob((blob) => {
@@ -677,7 +709,7 @@
   async function share() {
     const btn = $("bn-share"); btn.disabled = true;
     try {
-      await Promise.all(state.els.filter((e) => e.type === "text").map(loadFont));
+      await Promise.all(state.els.filter((e) => e.type === "text").map(loadFont).concat(state.els.filter((e) => e.type === "text" && e.runs && e.font !== "System").map((e) => document.fonts.load("400 40px " + family(e.font), "A").catch(() => []))));
       render();
       const blob = await new Promise((res) => canvas.toBlob(res, "image/png"));
       if (!blob) { say("Sorry, your browser could not create the image."); return; }
