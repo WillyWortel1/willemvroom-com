@@ -651,6 +651,33 @@
     } catch (err) { btn.disabled = false; say("Sorry, something went wrong while making the image."); }
   }
 
+  function saveBlob(blob, name) {
+    const url = URL.createObjectURL(blob), a = document.createElement("a");
+    a.href = url; a.download = name; document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+  }
+  async function share() {
+    const btn = $("bn-share"); btn.disabled = true;
+    try {
+      await Promise.all(state.els.filter((e) => e.type === "text").map(loadFont));
+      render();
+      const blob = await new Promise((res) => canvas.toBlob(res, "image/png"));
+      if (!blob) { say("Sorry, your browser could not create the image."); return; }
+      const file = typeof File === "function" ? new File([blob], "x-banner.png", { type: "image/png" }) : null;
+      let can = false;
+      try { can = !!(file && navigator.share && navigator.canShare && navigator.canShare({ files: [file] })); } catch (e) { can = false; }
+      if (can) {
+        try { await navigator.share({ files: [file], title: "My X banner" }); say("Shared."); return; }
+        catch (err) {
+          if (err && err.name === "AbortError") return;
+        }
+      }
+      saveBlob(blob, "x-banner.png");
+      say("Sharing is not available here, so your 1500 by 500 PNG was downloaded instead.");
+    } catch (err) { say("Sorry, something went wrong while making the image."); }
+    finally { btn.disabled = false; }
+  }
+
   /* ---------- init ---------- */
   function init() {
     state.bg = { kind: "solid", c1: "#0b0b0c", c2: "#0b0b0c", angle: 90, pattern: "none", pc: "#ffffff" };
@@ -663,6 +690,7 @@
     $("bn-template").addEventListener("change", (ev) => { const v = ev.target.value; ev.target.value = ""; if (v) applyTemplate(v); });
     $("bn-undo").addEventListener("click", undo); $("bn-redo").addEventListener("click", redo);
     $("bn-download").addEventListener("click", download);
+    $("bn-share").addEventListener("click", share);
     $("bn-format").addEventListener("change", () => { $("bn-download").textContent = "Download " + $("bn-format").value.toUpperCase(); });
     $("bn-zone-toggle").addEventListener("change", (ev) => { $("bn-zone").hidden = !ev.target.checked; });
     $("bn-photo-btn").addEventListener("click", () => { pendingMode = "photo"; });
