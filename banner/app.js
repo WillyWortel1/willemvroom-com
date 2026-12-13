@@ -34,6 +34,13 @@
   /* ---------- state and history ---------- */
   let state = { bg: null, els: [], sel: null, seq: 1 };
   const imgs = {}; let imgSeq = 1;
+  const BUILTIN = { "ex-left": "/banner/example-500-left.webp", "ex-right": "/banner/example-500-right.webp" };
+  function loadBuiltins() {
+    return Promise.all(Object.entries(BUILTIN).map(([id, url]) => new Promise((res) => {
+      if (imgs[id]) return res();
+      const im = new Image(); im.onload = () => { imgs[id] = im; res(); }; im.onerror = () => res(); im.src = url;
+    })));
+  }
   const hist = [], redoS = []; let last = "", ct = 0;
   const snap = () => JSON.stringify({ bg: state.bg, els: state.els, sel: state.sel, seq: state.seq }, (k, v) => (k[0] === "_" ? undefined : v));
   function syncHist() { $("bn-undo").disabled = !hist.length; $("bn-redo").disabled = !redoS.length; }
@@ -90,8 +97,9 @@
   }
 
   /* ---------- drawing ---------- */
+  function setSpacing(e) { try { ctx.letterSpacing = (e.ls || 0) + "px"; } catch (x) {} }
   function wrap(e) {
-    ctx.font = fontStr(e);
+    ctx.font = fontStr(e); setSpacing(e);
     const out = [];
     String(e.text || "").split("\n").forEach((para) => {
       const words = para.split(/\s+/).filter(Boolean);
@@ -120,7 +128,7 @@
     const b = state.bg;
     if (b.kind === "solid") ctx.fillStyle = b.c1;
     else if (b.kind === "radial") {
-      const g = ctx.createRadialGradient(1050, 250, 0, 1050, 250, 900); g.addColorStop(0, b.c1); g.addColorStop(1, b.c2); ctx.fillStyle = g;
+      const gx = b.gx == null ? 1050 : b.gx; const g = ctx.createRadialGradient(gx, 250, 0, gx, 250, b.gr || 900); g.addColorStop(0, b.c1); g.addColorStop(1, b.c2); ctx.fillStyle = g;
     } else {
       const a = (b.angle * Math.PI) / 180, dx = Math.cos(a), dy = Math.sin(a), len = Math.abs(W * dx) + Math.abs(H * dy);
       const g = ctx.createLinearGradient(W / 2 - (dx * len) / 2, H / 2 - (dy * len) / 2, W / 2 + (dx * len) / 2, H / 2 + (dy * len) / 2);
@@ -181,14 +189,20 @@
     ctx.translate(e.cx, e.cy); ctx.rotate((e.rot * Math.PI) / 180); ctx.globalAlpha = e.op / 100;
     if (e.type === "text") {
       const lines = wrap(e), lh = e.size * 1.2, top = -(lines.length * lh) / 2;
-      ctx.font = fontStr(e); ctx.textBaseline = "middle"; ctx.textAlign = e.align; ctx.lineJoin = "round";
+      ctx.font = fontStr(e); setSpacing(e); ctx.textBaseline = "middle"; ctx.textAlign = e.align; ctx.lineJoin = "round";
       const x = e.align === "left" ? -e.w / 2 : e.align === "right" ? e.w / 2 : 0;
+      const shift = e.ls ? (e.align === "center" ? e.ls / 2 : e.align === "right" ? e.ls : 0) : 0;
       lines.forEach((l, i) => {
         const y = top + (i + 0.5) * lh;
-        if (e.ow > 0) { ctx.lineWidth = e.ow * 2; ctx.strokeStyle = e.oc; ctx.strokeText(l, x, y); }
-        if (e.shadow) shadowOn(e.size * 0.22);
-        ctx.fillStyle = e.color; ctx.fillText(l, x, y); shadowOff();
+        const pass = (fn) => { if (!e.stretch) { fn(l, x + shift, y); return; } ctx.save(); ctx.scale(e.stretch, 1); fn(l, x + shift, y); ctx.restore(); };
+        if (e.ow > 0) { ctx.lineWidth = e.ow * 2; ctx.strokeStyle = e.oc; pass((t, px, py) => ctx.strokeText(t, px, py)); }
+        if (e.shadow) { if (e.glow) { ctx.shadowColor = e.glow; ctx.shadowBlur = e.glowBlur || 30; ctx.shadowOffsetY = 0; } else shadowOn(e.size * 0.22); }
+        ctx.fillStyle = e.color;
+        if (e.grad) { const g = ctx.createLinearGradient(0, -e.size * 0.5, 0, e.size * 0.5); g.addColorStop(0, e.color); g.addColorStop(1, e.grad); ctx.fillStyle = g; }
+        const draw = (t, px, py) => { ctx.fillText(t, px, py); if (e.glow) ctx.fillText(t, px, py); };
+        pass(draw); shadowOff();
       });
+      setSpacing({ ls: 0 });
     } else if (e.type === "shape") {
       if (e.kind === "ellipse") { ctx.beginPath(); ctx.ellipse(0, 0, e.w / 2, e.h / 2, 0, 0, 6.2832); }
       else if (e.kind === "star") starPath(e.w, e.h);
@@ -585,16 +599,19 @@
   }
   const TEMPLATES = {
     creator() {
-      return { bg: { kind: "linear", c1: "#0f172a", c2: "#6d28d9", angle: 20, pattern: "dots", pc: "#ffffff" }, els: [
-        newShape("ellipse", { cx: 1250, cy: 130, w: 430, h: 430, fill: "#f472b6", op: 38 }),
-        newShape("ellipse", { cx: 1390, cy: 410, w: 250, h: 250, fill: "#22d3ee", op: 32 }),
-        newText({ text: "Nova Lindqvist", font: "Poppins", size: 96, cx: 560, cy: 140, w: 1000, shadow: true }),
-        newText({ text: "Stories, sketches and small experiments", font: "Space Grotesk", bold: false, size: 40, color: "#e9d5ff", cx: 560, cy: 236, w: 1000 }),
-        newShape("rect", { cx: 250, cy: 300, w: 380, h: 56, rad: 50, fill: "#facc15" }),
-        newText({ text: "NEW SKETCHES WEEKLY", font: "Montserrat", size: 25, color: "#1e1b4b", align: "center", cx: 250, cy: 300, w: 350 }),
-        newText({ text: "\u2728", font: "System", size: 150, cx: 1230, cy: 150, w: 220, rot: 12, bold: false }),
-        newShape("line", { cx: 1190, cy: 345, w: 440, h: 6, fill: "#ffffff", op: 55 }),
-        newText({ text: "novalindqvist.example", font: "JetBrains Mono", size: 34, align: "right", cx: 1190, cy: 392, w: 500 })
+      return { bg: { kind: "radial", c1: "#261012", c2: "#080707", gx: 750, gr: 620, angle: 90, pattern: "none", pc: "#ffffff" }, els: [
+        newImage("ex-left", { cx: 232.5, cy: 250, w: 465, h: 500, name: "Fireworks" }),
+        newImage("ex-right", { cx: 1269, cy: 250, w: 462, h: 500, name: "Champagne" }),
+        newShape("rect", { cx: 749.5, cy: 62, w: 254, h: 37, rad: 50, fill: "#3b1011", stroke: "#96302f", sw: 2 }),
+        newShape("ellipse", { cx: 672, cy: 62, w: 13, h: 13, fill: "#f62837" }),
+        newText({ text: "2026 GOAL REACHED", font: "Montserrat", size: 17, ls: 4.6, color: "#ff6b6b", align: "center", cx: 763, cy: 62, w: 300 }),
+        newText({ text: "500", font: "Poppins", size: 184, color: "#ffffff", grad: "#f6e7d2", align: "center", cx: 752, cy: 254, w: 520, stretch: 1.04, shadow: true, glow: "rgba(230,35,45,.55)", glowBlur: 34 }),
+        newText({ text: "FOLLOWERS ON X", font: "Montserrat", size: 28, ls: 5.2, color: "#e64445", align: "center", cx: 747, cy: 343, w: 460 }),
+        newText({ text: "@willemvroom", font: "Inter", size: 15, color: "#e23c3f", align: "center", cx: 521, cy: 449, w: 220 }),
+        newText({ text: "·", font: "Inter", size: 15, color: "#8a8a8a", align: "center", cx: 628, cy: 449, w: 40 }),
+        newText({ text: "436 → 500 in 6 days", font: "Inter", size: 15, color: "#f2f2f2", align: "center", cx: 736, cy: 449, w: 300 }),
+        newText({ text: "·", font: "Inter", size: 15, color: "#8a8a8a", align: "center", cx: 852, cy: 449, w: 40 }),
+        newText({ text: "willemvroom.com", font: "Inter", size: 15, color: "#f2f2f2", align: "center", cx: 956, cy: 449, w: 240 })
       ] };
     },
     bio() { return { bg: GLOW, els: statement("About me", "I build small AI tools from my iPhone, and I share what I learn.") }; },
@@ -612,6 +629,7 @@
     blank() { return { bg: { kind: "solid", c1: "#0b0b0c", c2: "#0b0b0c", angle: 90, pattern: "none", pc: "#ffffff" }, els: [] }; }
   };
   function applyTemplate(name) {
+    if (name === "creator") loadBuiltins().then(() => refresh());
     if (name === "post") { state.bg = Object.assign({}, GLOW); state.els = []; state.sel = null; refresh(true); syncBg(); commit(); openPicker("post"); return; }
     const t = TEMPLATES[name](); state.bg = Object.assign({}, t.bg); state.els = t.els; state.sel = null;
     syncBg(); refresh(true); commit(); say("Template loaded. Click anything on the banner to change it.");
@@ -708,7 +726,7 @@
     aiSync();
     const t = TEMPLATES.creator(); state.bg = Object.assign({}, t.bg); state.els = t.els; state.sel = null;
     syncBg(); refresh(true); last = snap(); syncHist();
-    (document.fonts && document.fonts.ready ? Promise.all(state.els.filter((e) => e.type === "text").map(loadFont)) : Promise.resolve()).then(() => refresh());
+    Promise.all([loadBuiltins()].concat(state.els.filter((e) => e.type === "text").map(loadFont))).then(() => { refresh(); last = snap(); });
     window.__bn = { get state() { return state; }, applyTemplate, imgs };
   }
   init();
