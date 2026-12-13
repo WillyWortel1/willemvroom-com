@@ -34,7 +34,7 @@
   /* ---------- state and history ---------- */
   let state = { bg: null, els: [], sel: null, seq: 1 };
   const imgs = {}; let imgSeq = 1;
-  const BUILTIN = { "ex-left": "/banner/example-500-left.webp", "ex-right": "/banner/example-500-right.webp" };
+  const BUILTIN = { "ex-500-bg": "/banner/example-500-bg.webp" };
   function loadBuiltins() {
     return Promise.all(Object.entries(BUILTIN).map(([id, url]) => new Promise((res) => {
       if (imgs[id]) return res();
@@ -628,12 +628,11 @@
   }
   const TEMPLATES = {
     creator() {
-      return { bg: { kind: "radial", c1: "#1a0a0b", c2: "#080707", gx: 750, gr: 330, angle: 90, pattern: "none", pc: "#ffffff" }, els: [
-        newImage("ex-left", { cx: 232.5, cy: 250, w: 465, h: 500, name: "Fireworks" }),
-        newImage("ex-right", { cx: 1269, cy: 250, w: 462, h: 500, name: "Champagne" }),
+      return { bg: { kind: "solid", c1: "#080707", c2: "#080707", angle: 90, pattern: "none", pc: "#ffffff" }, els: [
+        newImage("ex-500-bg", { cx: 750, cy: 250, w: 1500, h: 500, name: "Fireworks background" }),
         newShape("rect", { cx: 749.5, cy: 62, w: 254, h: 37, rad: 50, fill: "#3b1011", stroke: "#96302f", sw: 2 }),
-        newShape("ellipse", { cx: 630, cy: 62, w: 13, h: 13, fill: "#f62837" }),
-        newText({ text: "2026 GOAL REACHED", font: "Montserrat", size: 17, ls: 4.6, color: "#ff6b6b", align: "center", cx: 763, cy: 62, w: 300, stretch: 0.92 }),
+        newShape("ellipse", { cx: 648.5, cy: 62, w: 9, h: 9, fill: "#f62837" }),
+        newText({ text: "2026 GOAL REACHED", font: "Montserrat", size: 14, ls: 3.9, color: "#ff6b6b", align: "center", cx: 758.5, cy: 62.5, w: 300, stretch: 0.868 }),
         newText({ text: "500", font: "Poppins", size: 184, color: "#ffffff", grad: "#f6e7d2", align: "center", cx: 752, cy: 254, w: 520, stretch: 1.04, shadow: true, glow: "rgba(215,30,40,.32)", glowBlur: 26 }),
         newText({ text: "FOLLOWERS ON X", font: "Montserrat", size: 28, ls: 5.2, color: "#e64445", align: "center", cx: 747, cy: 343, w: 460 }),
         newText({ text: "@willemvroom · 436 → 500 in 6 days · willemvroom.com", font: "Inter", size: 20.5, color: "#f2f2f2", align: "center", cx: 750, cy: 449, w: 700, stretch: 0.935, runs: [
