@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en-US" class="antialiased">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>X Banner: make your own X banner — willemvroom.com</title>
+<meta name="description" content="Make your own X (Twitter) banner with your real follower count, what changed today, who you are and a hook. Pick a colour, check the safe zone and download a 1500×500 PNG. Free, runs in your browser.">
+<link rel="canonical" href="https://willemvroom.com/banner/">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f6f6f6">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<script src="/textsize.js?v=4"></script>
+<link rel="stylesheet" href="/styles.css?v=20261115-nofonts">
+<link rel="stylesheet" href="/site.css?v=20261125-contact-dm">
+<link rel="stylesheet" href="/banner/oud/banner.css?v=20261205-urlsize">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="Willem Vroom">
+<meta property="og:url" content="https://willemvroom.com/banner/">
+<meta property="og:title" content="X Banner: make your own X banner">
+<meta property="og:description" content="Make your own X (Twitter) banner with your real follower count, what changed today, who you are and a hook. Pick a colour, check the safe zone and download a 1500×500 PNG. Free, runs in your browser.">
+<meta property="og:image" content="https://willemvroom.com/x-banner/banner-1500.jpg">
+<meta property="og:image:width" content="1500">
+<meta property="og:image:height" content="500">
+<meta name="twitter:card" content="summary_large_image">
+<script>(function(){try{var t=localStorage.getItem("wv-theme");if(t==="dark"||(!t&&matchMedia("(prefers-color-scheme: dark)").matches)){document.documentElement.classList.add("dark");var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content","#0b0b0b");}}catch(e){}})();</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"X Banner","url":"https://willemvroom.com/banner/","description":"Make your own X (Twitter) banner with your real follower count, what changed today, who you are and a hook. Pick a colour, check the safe zone and download a 1500×500 PNG. Free, runs in your browser.","applicationCategory":"DesignApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","inLanguage":"en","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Person","name":"Willem Vroom","url":"https://willemvroom.com/"}}</script>
+<style>.ai-glow{color:#ff2a3a;text-shadow:0 0 12px rgba(255,42,58,.55)}</style>
+<script defer src="https://willem-preview.tail3d2af.ts.net/script.js" data-website-id="562652b5-26df-4166-874d-24a320b8b178" data-domains="willemvroom.com,www.willemvroom.com"></script></head>
+<body>
+<div id="top" class="bg-bg text-fg">
+<a class="skip" href="#inhoud">Skip to content</a>
+<header class="wv-head"><a href="/" class="home">willemvroom.com</a><nav>
+<span id="ts" role="group" aria-label="Text size"><button type="button" data-d="-1" aria-label="Smaller text" class="ts-s">A</button><span class="ts-sep" aria-hidden="true">|</span><button type="button" data-d="1" aria-label="Larger text" class="ts-l">A</button></span><button id="thm" type="button" aria-label="Toggle theme"><svg class="moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+</nav></header>
+<main id="inhoud">
+<section class="mx-auto grid max-w-6xl gap-12 px-5 pt-16 pb-8 sm:px-8 sm:pt-24 lg:grid-cols-12 lg:gap-8 lg:pt-28">
+<div class="lg:col-span-8">
+<a href="/studio/" class="link-line press rise inline-flex min-h-11 items-center text-sm font-medium" style="color:var(--accent)">← Image Studio</a>
+<h1 class="rise max-w-xl font-display text-2xl leading-snug text-fg">X <span class="dot ai-glow">Banner</span>.</h1>
+<p class="rise mt-4 text-sm"><a href="/banner/" class="link-line press" style="color:var(--accent)">Try X Banner 2.0, the free editor →</a></p>
+<p class="rise rise-4 mt-5 max-w-xl text-base text-muted">Your X banner is free ad space, and most people leave it empty. Turn yours into micro marketing: show your follower count, a short bio, a mission, a quote, a list or a post, who you are and a hook. Make it here, download a 1500×500 PNG and upload it to X. Everything runs in your browser.</p>
+</div>
+</section>
+
+<section id="maker" class="mx-auto max-w-6xl px-5 pb-8 sm:px-8 bn-section" aria-labelledby="maker-t">
+<h2 id="maker-t" class="section-title">Create your banner</h2>
+<p class="bn-lead">The preview is the real 1500×500 image, and that is the size you download. Type your own words or add a screenshot: nothing is looked up or uploaded.</p>
+<div class="bn-stage">
+<div class="bn-preview">
+<canvas id="bn-canvas" width="1500" height="500" role="img" aria-label="Banner preview, 1500 by 500 pixels."></canvas>
+<button type="button" id="bn-hook-handle" class="bn-drag-handle bn-hook-handle" hidden aria-label="Move the speech bubble. Drag, or use arrow keys."></button>
+<button type="button" id="bn-text-handle" class="bn-drag-handle bn-text-handle" hidden aria-label="Move the main text. Drag, or use arrow keys."></button>
+<button type="button" id="bn-photo-handle" class="bn-drag-handle bn-photo-handle" hidden aria-label="Move the photo. Drag, or use arrow keys."></button>
+<button type="button" id="bn-post-handle" class="bn-drag-handle bn-post-handle" hidden aria-label="Move the post. Drag, or use arrow keys."></button>
+<button type="button" id="bn-label-handle" class="bn-drag-handle bn-label-handle" hidden aria-label="Move the label. Drag, or use arrow keys."></button>
+<svg id="bn-zone" class="bn-zone" viewBox="0 0 1500 500" preserveAspectRatio="none" aria-hidden="true" focusable="false" hidden>
+<circle cx="207" cy="500" r="167" fill="rgba(251,191,36,.30)" stroke="#fbbf24" stroke-width="3" vector-effect="non-scaling-stroke"/>
+<rect x="60" y="70" width="1380" height="360" fill="none" stroke="#22d3ee" stroke-width="2" stroke-dasharray="8 6" vector-effect="non-scaling-stroke"/>
+</svg>
+</div>
+<div class="bn-bar">
+<button type="button" id="bn-download" class="bn-btn" aria-describedby="bn-status">Download PNG</button>
+<a class="bn-btn bn-ghost" href="https://x.com/settings/profile" target="_blank" rel="noopener">Open your X profile <svg class="size-4 shrink-0" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
+<label class="bn-check"><input type="checkbox" id="bn-zone-toggle">Safe zone</label>
+</div>
+<p class="bn-hint bn-upload-hint">Download your banner, then choose Edit header and upload the PNG.</p>
+</div>
+<p id="bn-status" class="bn-status" role="status" aria-live="polite"></p>
+<div id="bn-label-live" class="bn-vh" aria-live="polite"></div>
+
+<form id="bn-form" class="bn-form" aria-labelledby="maker-t" novalidate>
+<fieldset class="bn-card"><legend>Banner type</legend>
+<p class="bn-hint">Choose what the banner is about. Followers is the default.</p>
+<div class="bn-seg">
+<input type="radio" name="mode" id="bn-mode-followers" value="followers" checked>
+<label for="bn-mode-followers">Followers</label>
+<input type="radio" name="mode" id="bn-mode-bio" value="bio">
+<label for="bn-mode-bio">Bio</label>
+<input type="radio" name="mode" id="bn-mode-mission" value="mission">
+<label for="bn-mode-mission">Mission</label>
+<input type="radio" name="mode" id="bn-mode-quote" value="quote">
+<label for="bn-mode-quote">Quote</label>
+<input type="radio" name="mode" id="bn-mode-list" value="list">
+<label for="bn-mode-list">List</label>
+<input type="radio" name="mode" id="bn-mode-post" value="post">
+<label for="bn-mode-post">Post</label>
+</div>
+</fieldset>
+<fieldset class="bn-card" id="bn-numbers"><legend>Your numbers</legend>
+<div class="bn-grid three">
+<div class="bn-field"><label for="bn-followers">Follower count</label><input type="text" id="bn-followers" name="followers" maxlength="10" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="text" placeholder="400"><p class="bn-hint" id="bn-followers-h">Your real number, e.g. 400 or 12.4K.</p></div>
+<div class="bn-field"><label for="bn-change">Change today</label><input type="text" id="bn-change" name="change" maxlength="8" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="text" placeholder="+50"><p class="bn-hint" id="bn-change-h">Use + or −. A plus is added for you.</p></div>
+<div class="bn-field"><label for="bn-period">Period</label><input type="text" id="bn-period" name="period" maxlength="14" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="today"><p class="bn-hint" id="bn-period-h">Shown after the change.</p></div>
+</div></fieldset>
+<fieldset class="bn-card" id="bn-statement" hidden>
+<legend id="bn-statement-legend">Your bio</legend>
+<div class="bn-grid">
+<div class="bn-field" id="bn-kicker-field">
+<label for="bn-kicker" id="bn-kicker-lab">Label</label>
+<input type="text" id="bn-kicker" name="kicker" maxlength="24" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="bn-kicker-h" placeholder="About me">
+<p class="bn-hint" id="bn-kicker-h">A short line above the main text. Leave empty to hide it.</p>
+</div>
+<div class="bn-field">
+<label for="bn-headline" id="bn-headline-lab">Bio</label>
+<textarea id="bn-headline" name="headline" maxlength="100" rows="3" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="bn-headline-h bn-headline-count" placeholder="I build small AI tools from my iPhone, and I share what I learn."></textarea>
+<p class="bn-hint" id="bn-headline-h">Up to 100 characters. The text is sized to fit, on at most three lines.</p>
+<p class="bn-hint" id="bn-headline-count">0 / 100</p>
+</div>
+<div class="bn-field" id="bn-attr-field" hidden>
+<label for="bn-attribution">Attribution</label>
+<input type="text" id="bn-attribution" name="attribution" maxlength="32" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="bn-attr-h" placeholder="You">
+<p class="bn-hint" id="bn-attr-h">Shown as — Name. Leave empty to hide it.</p>
+</div>
+</div>
+</fieldset>
+<fieldset class="bn-card" id="bn-list" hidden>
+<legend>Your list</legend>
+<div class="bn-grid">
+<div class="bn-field">
+<label for="bn-list-title">List title</label>
+<input type="text" id="bn-list-title" name="list-title" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="bn-list-title-h" placeholder="What I build">
+<p class="bn-hint" id="bn-list-title-h">A short heading above the items, up to 40 characters. Leave empty to hide it.</p>
+</div>
+<div class="bn-grid two" role="group" aria-describedby="bn-list-items-h">
+<div class="bn-field"><label for="bn-list-1">Item 1</label><input type="text" id="bn-list-1" name="list-1" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Tax helper"></div>
+<div class="bn-field"><label for="bn-list-2">Item 2</label><input type="text" id="bn-list-2" name="list-2" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Car import app"></div>
+<div class="bn-field"><label for="bn-list-3">Item 3</label><input type="text" id="bn-list-3" name="list-3" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="X banner maker"></div>
+<div class="bn-field"><label for="bn-list-4">Item 4</label><input type="text" id="bn-list-4" name="list-4" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Breathing app"></div>
+</div>
+<p class="bn-hint" id="bn-list-items-h">Up to four items, about 40 characters each. Empty items are skipped.</p>
+</div>
+</fieldset>
+<fieldset class="bn-card" id="bn-post-fields" hidden>
+<legend>Your post</legend>
+<p class="bn-hint" id="bn-post-h">Take a screenshot of the post on X and upload it here. It stays in your browser and is never uploaded.</p>
+<div class="bn-photo-actions">
+<input type="file" id="bn-post-file" class="bn-file" accept="image/png,image/jpeg,image/webp,image/heic,image/heif,.png,.jpg,.jpeg,.webp,.heic,.heif" aria-describedby="bn-post-h">
+<label for="bn-post-file" class="bn-btn bn-ghost">Add screenshot</label>
+<button type="button" id="bn-post-remove" class="bn-btn bn-ghost" hidden>Remove screenshot</button>
+</div>
+<p class="bn-hint" id="bn-post-types">PNG, JPG or WebP. HEIC if your browser supports it.</p>
+<p class="bn-hint" id="bn-post-name" hidden></p>
+<div id="bn-post-opts" hidden>
+<label class="bn-check"><input type="checkbox" id="bn-post-lock" name="post-lock" checked>Keep proportions</label>
+<p class="bn-hint" id="bn-post-lock-h">When this is on, width and height change together. Turn it off to stretch the screenshot.</p>
+<div class="bn-grid two bn-post-size-sliders">
+<div class="bn-field"><label for="bn-post-w">Width</label><input type="range" id="bn-post-w" name="post-w" min="280" max="900" value="560" step="4"></div>
+<div class="bn-field"><label for="bn-post-height">Height</label><input type="range" id="bn-post-height" name="post-height" min="140" max="360" value="360" step="4"></div>
+</div>
+<p class="bn-hint">Drag the post on the preview. When it is focused, the arrow keys move it too.</p>
+<div class="bn-grid two bn-post-sliders">
+<div class="bn-field"><label for="bn-post-x">Horizontal</label><input type="range" id="bn-post-x" name="post-x" min="0" max="1500" value="472" step="1"></div>
+<div class="bn-field"><label for="bn-post-y">Vertical</label><input type="range" id="bn-post-y" name="post-y" min="0" max="500" value="70" step="1"></div>
+</div>
+<p class="bn-hint" id="bn-post-warn" hidden></p>
+</div>
+<div class="bn-post-bg">
+<p class="bn-hint" id="bn-post-bg-h">Optional. A photo behind the post that fills the banner. It stays in your browser and is never uploaded.</p>
+<div class="bn-photo-actions">
+<input type="file" id="bn-post-bg" class="bn-file" accept="image/png,image/jpeg,image/webp,image/heic,image/heif,.png,.jpg,.jpeg,.webp,.heic,.heif" aria-describedby="bn-post-bg-h">
+<label for="bn-post-bg" class="bn-btn bn-ghost">Add background photo</label>
+<button type="button" id="bn-post-bg-remove" class="bn-btn bn-ghost" hidden>Remove background</button>
+</div>
+<p class="bn-hint" id="bn-post-bg-name" hidden></p>
+<div id="bn-post-bg-opts" hidden>
+<p class="bn-hint">Choose which part of the photo shows.</p>
+<div class="bn-grid two">
+<div class="bn-field"><label for="bn-post-bg-x">Horizontal</label><input type="range" id="bn-post-bg-x" name="post-bg-x" min="0" max="100" value="50" step="1"></div>
+<div class="bn-field"><label for="bn-post-bg-y">Vertical</label><input type="range" id="bn-post-bg-y" name="post-bg-y" min="0" max="100" value="50" step="1"></div>
+</div>
+</div>
+</div>
+</fieldset>
+<fieldset class="bn-card"><legend>Your words</legend>
+<div class="bn-grid">
+<div class="bn-field"><label for="bn-hook">Hook</label><input type="text" id="bn-hook" name="hook" maxlength="48" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="How did you do that?"><p class="bn-hint" id="bn-hook-h">A short question that makes people curious. It sits in the speech bubble on the left by default. Drag the bubble to move it.</p></div>
+<div class="bn-field"><label for="bn-hook-size">Speech bubble size</label><input type="range" id="bn-hook-size" name="hook-size" min="70" max="150" value="100" step="5"><p class="bn-hint">The bubble and the text scale together. 100 is the default size.</p></div>
+<p class="bn-hint">Drag the speech bubble on the preview. When it is focused, the arrow keys move it too.</p>
+<div class="bn-grid two bn-hook-sliders">
+<div class="bn-field"><label for="bn-hook-x">Horizontal</label><input type="range" id="bn-hook-x" name="hook-x" min="0" max="1500" value="60" step="1"></div>
+<div class="bn-field"><label for="bn-hook-y">Vertical</label><input type="range" id="bn-hook-y" name="hook-y" min="0" max="500" value="70" step="1"></div>
+</div>
+<p class="bn-hint" id="bn-hook-warn" hidden></p>
+<div class="bn-field"><label for="bn-who">Who I am</label><input type="text" id="bn-who" name="who" maxlength="80" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="*Gen X* solo builder with AI"><p class="bn-hint" id="bn-who-h">One line. Put *stars* around words to make them bold.</p></div>
+<div class="bn-field"><label for="bn-tagline">Tagline</label><input type="text" id="bn-tagline" name="tagline" maxlength="56" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Daily tools · AI bots · Building solo"><p class="bn-hint" id="bn-tagline-h">Small caps line, e.g. your topics separated by ·</p></div>
+</div></fieldset>
+<fieldset class="bn-card" id="bn-text-fields">
+<legend>Main text</legend>
+<p class="bn-hint">The headline or number, the who-I-am line and the tagline move and scale together. Drag the group on the preview, or use the sliders and arrow keys.</p>
+<div class="bn-field">
+<label for="bn-text-size">Text size</label>
+<input type="range" id="bn-text-size" name="text-size" min="70" max="150" value="100" step="5">
+<p class="bn-hint">100 is the default size.</p>
+</div>
+<p class="bn-hint">Drag the main text on the preview. When it is focused, the arrow keys move it too.</p>
+<div class="bn-grid two bn-text-sliders">
+<div class="bn-field"><label for="bn-text-x">Horizontal</label><input type="range" id="bn-text-x" name="text-x" min="0" max="1500" value="472" step="1"></div>
+<div class="bn-field"><label for="bn-text-y">Vertical</label><input type="range" id="bn-text-y" name="text-y" min="0" max="500" value="86" step="1"></div>
+</div>
+<p class="bn-hint" id="bn-text-warn" hidden></p>
+</fieldset>
+<fieldset class="bn-card"><legend>Corner label</legend>
+<p class="bn-hint" id="bn-corner-intro">Optional. A small line in your colour, inside the safe zone. Drag it on the preview, or pick a place below.</p>
+<div class="bn-seg">
+<input type="radio" name="corner" id="bn-corner-none" value="none" checked>
+<label for="bn-corner-none">None</label>
+<input type="radio" name="corner" id="bn-corner-handle" value="handle">
+<label for="bn-corner-handle">X handle</label>
+<input type="radio" name="corner" id="bn-corner-website" value="website">
+<label for="bn-corner-website">Website</label>
+</div>
+<div class="bn-field" id="bn-corner-field" hidden>
+<label for="bn-corner" id="bn-corner-lab">Website or handle</label>
+<input type="text" id="bn-corner" name="corner-text" maxlength="48" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="bn-corner-h" placeholder="willemvroom.com">
+<p class="bn-hint" id="bn-corner-h">https:// and www. are removed for you.</p>
+<div class="bn-field" id="bn-url-size-field" hidden>
+<label for="bn-url-size">Web address size</label>
+<input type="range" id="bn-url-size" name="url-size" min="70" max="200" value="100" step="5" aria-describedby="bn-url-size-h">
+<p class="bn-hint" id="bn-url-size-h">100 is the default size. The address stays inside the safe zone.</p>
+</div>
+<div id="bn-corner-pos">
+<p class="bn-hint">Drag the label on the preview. When it is focused, the arrow keys move it too.</p>
+<span class="bn-field-l" id="bn-corner-preset-l">Position</span>
+<div class="bn-presets" role="group" aria-labelledby="bn-corner-preset-l">
+<button type="button" class="bn-preset" data-preset="bottom-right" aria-pressed="true">Bottom right</button>
+<button type="button" class="bn-preset" data-preset="bottom-centre" aria-pressed="false">Bottom centre</button>
+<button type="button" class="bn-preset" data-preset="top-right" aria-pressed="false">Top right</button>
+<button type="button" class="bn-preset" data-preset="top-left" aria-pressed="false">Top left</button>
+<button type="button" class="bn-preset" data-preset="under-tagline" aria-pressed="false">Under the tagline</button>
+</div>
+<div class="bn-grid two bn-corner-sliders">
+<div class="bn-field"><label for="bn-corner-x">Horizontal</label><input type="range" id="bn-corner-x" name="corner-x" min="0" max="1000" value="1000" step="1"></div>
+<div class="bn-field"><label for="bn-corner-y">Vertical</label><input type="range" id="bn-corner-y" name="corner-y" min="0" max="1000" value="1000" step="1"></div>
+</div>
+<button type="button" id="bn-corner-reset" class="bn-btn bn-ghost">Reset to defaults</button>
+<p class="bn-hint" id="bn-corner-warn" hidden></p>
+</div>
+</div>
+</fieldset>
+<fieldset class="bn-card"><legend>Photo</legend>
+<p class="bn-hint">Optional. A picture on the right of the banner by default, inside the safe zone. Drag it on the preview to move it. It stays in your browser and is never uploaded.</p>
+<div class="bn-photo-actions">
+<input type="file" id="bn-photo" class="bn-file" accept="image/png,image/jpeg,image/webp,image/heic,image/heif,.png,.jpg,.jpeg,.webp,.heic,.heif" aria-describedby="bn-photo-h">
+<label for="bn-photo" class="bn-btn bn-ghost">Add image or photo</label>
+<button type="button" id="bn-photo-remove" class="bn-btn bn-ghost" hidden>Remove photo</button>
+</div>
+<p class="bn-hint" id="bn-photo-h">PNG, JPG or WebP. HEIC if your browser supports it.</p>
+<p class="bn-hint" id="bn-photo-name" hidden></p>
+<div id="bn-photo-opts" hidden>
+<div class="bn-field">
+<span id="bn-photo-shape-l" class="bn-field-l">Shape</span>
+<div class="bn-seg" role="radiogroup" aria-labelledby="bn-photo-shape-l">
+<input type="radio" name="photo-shape" id="bn-photo-rounded" value="rounded" checked>
+<label for="bn-photo-rounded">Rounded square</label>
+<input type="radio" name="photo-shape" id="bn-photo-circle" value="circle">
+<label for="bn-photo-circle">Circle</label>
+</div>
+</div>
+<div class="bn-field">
+<label for="bn-photo-size">Size</label>
+<input type="range" id="bn-photo-size" name="photo-size" min="140" max="280" value="200" step="4">
+</div>
+<p class="bn-hint">Drag the photo on the preview. When it is focused, the arrow keys move it too.</p>
+<div class="bn-grid two bn-photo-sliders">
+<div class="bn-field"><label for="bn-photo-x">Horizontal</label><input type="range" id="bn-photo-x" name="photo-x" min="0" max="1500" value="1240" step="1"></div>
+<div class="bn-field"><label for="bn-photo-y">Vertical</label><input type="range" id="bn-photo-y" name="photo-y" min="0" max="500" value="92" step="1"></div>
+</div>
+<p class="bn-hint" id="bn-photo-warn" hidden></p>
+</div>
+</fieldset>
+<fieldset class="bn-card"><legend>Background</legend>
+<p class="bn-hint">The colour behind your text. Black is the default.</p>
+<div class="bn-seg">
+<input type="radio" name="background" id="bn-bg-black" value="black" checked>
+<label for="bn-bg-black">Black</label>
+<input type="radio" name="background" id="bn-bg-white" value="white">
+<label for="bn-bg-white">White</label>
+</div>
+</fieldset>
+<fieldset class="bn-card"><legend>Colour theme</legend>
+<div class="bn-themes"><input type="radio" name="theme" id="bn-theme-red" value="red" checked><label for="bn-theme-red" style="--sw:#dc1f2e">Red</label><input type="radio" name="theme" id="bn-theme-blue" value="blue"><label for="bn-theme-blue" style="--sw:#2563eb">Blue</label><input type="radio" name="theme" id="bn-theme-green" value="green"><label for="bn-theme-green" style="--sw:#15803d">Green</label><input type="radio" name="theme" id="bn-theme-purple" value="purple"><label for="bn-theme-purple" style="--sw:#9333ea">Purple</label><input type="radio" name="theme" id="bn-theme-orange" value="orange"><label for="bn-theme-orange" style="--sw:#ea580c">Orange</label></div></fieldset>
+<fieldset class="bn-card"><legend>Show or hide</legend>
+<div class="bn-toggles">
+<label class="bn-check"><input type="checkbox" id="bn-show-hook" name="show-hook" checked>Hook bubble</label>
+<label class="bn-check bn-followers-only"><input type="checkbox" id="bn-show-followers" name="show-followers" checked>Follower count</label>
+<label class="bn-check bn-followers-only"><input type="checkbox" id="bn-show-change" name="show-change" checked>Change pill</label>
+<label class="bn-check"><input type="checkbox" id="bn-show-who" name="show-who" checked>Who I am line</label>
+<label class="bn-check"><input type="checkbox" id="bn-show-tagline" name="show-tagline" checked>Tagline</label>
+</div></fieldset>
+<div class="bn-actions">
+<button type="button" id="bn-example" class="bn-btn bn-ghost">Use Willem’s example</button>
+<button type="button" id="bn-clear" class="bn-btn bn-ghost">Start empty</button>
+</div>
+</form>
+<noscript><p class="bn-lead">This banner maker needs JavaScript to draw your image in the browser.</p></noscript>
+</section>
+
+<section id="safe" class="mx-auto max-w-6xl px-5 pb-8 sm:px-8 bn-section" aria-labelledby="safe-t">
+<h2 id="safe-t" class="section-title">The X safe zone</h2>
+<article class="bn-card">
+<p>X shows your profile picture over the bottom-left of the banner, and phones crop the edges. Tick “Safe zone” under the preview to see where to keep your text.</p>
+<ul class="bn-legend" aria-label="Safe zone legend" style="margin-top:12px">
+<li><i class="sw-avatar" aria-hidden="true"></i>Profile picture area</li>
+<li><i class="sw-safe" aria-hidden="true"></i>Keep important text inside</li>
+</ul>
+<p>The overlay is a guide only, based on the current X layout. It is never part of the downloaded PNG.</p>
+</article>
+</section>
+
+<section id="howto" class="mx-auto max-w-6xl px-5 pb-8 sm:px-8 bn-section" aria-labelledby="howto-t">
+<h2 id="howto-t" class="section-title">How to use it</h2>
+<article class="bn-card">
+<ol class="bn-steps" style="margin-top:0">
+<li><strong>Pick a banner type.</strong> Followers shows your count and what changed today. Bio, Mission or Quote make a short statement the main thing. List shows a short title and a few items. Post places a screenshot of a post on the banner. You can still add a hook, a who-I-am line and a tagline.</li>
+<li><strong>Pick a colour and a black or white background</strong>, add an optional handle, website or photo, and hide anything you do not need. In Post you can also add a background photo behind the screenshot, and change its width and height (keep proportions, or stretch it). Drag the label, the photo, the speech bubble, the post or the main text, or change the bubble size, the text size and the web address size if you like.</li>
+<li><strong>Check the safe zone</strong> so nothing sits under your profile picture or gets cropped.</li>
+<li><strong>Download the PNG.</strong> It is exactly 1500×500 pixels.</li>
+<li><strong>Upload it on X:</strong> use “Open your X profile”, then choose Edit header and upload the PNG.</li>
+<li><strong>Refresh it now and then.</strong> A new number, a new line or “+12 today” shows people you are active.</li>
+</ol>
+<p style="margin-top:14px">On an iPhone the image may open in a new view after you tap Download. Press and hold it, then choose Save to Photos.</p>
+</article>
+</section>
+
+<section id="example" class="mx-auto max-w-6xl px-5 pb-8 sm:px-8 bn-section" aria-labelledby="example-t">
+<h2 id="example-t" class="section-title">An example</h2>
+<article class="bn-card">
+<p>This is the banner I made for my own profile, and the post where I explained the idea.</p>
+<a class="bn-example" href="https://x.com/willemvroom/status/2128867149347422266" target="_blank" rel="noopener" aria-label="View Willem’s post about the X banner on X">
+<picture>
+<source type="image/avif" srcset="/x-banner/banner-750.avif 750w, /x-banner/banner-1200.avif 1200w" sizes="(max-width: 760px) calc(100vw - 64px), 700px">
+<source type="image/webp" srcset="/x-banner/banner-750.webp 750w, /x-banner/banner-1200.webp 1200w" sizes="(max-width: 760px) calc(100vw - 64px), 700px">
+<img src="/x-banner/banner-1200.webp" width="1500" height="500" loading="lazy" decoding="async" alt="Willem’s own X banner: a red speech bubble saying How did you do that?, 400 followers, +50 today, Gen X solo builder with AI, mostly from my iPhone.">
+</picture>
+</a>
+<a class="bn-cta link-line press" href="https://x.com/willemvroom/status/2128867149347422266" target="_blank" rel="noopener">See my post on X <svg class="size-4 shrink-0" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
+</article>
+</section>
+
+<section id="privacy" class="mx-auto max-w-6xl px-5 pb-16 sm:px-8 bn-section" aria-labelledby="privacy-t">
+<h2 id="privacy-t" class="section-title">Privacy</h2>
+<article class="bn-card"><p>Your text, numbers, screenshots and photo stay in your browser. The banner is drawn on a canvas on your device and nothing is sent to a server. There is no account and no cost. Visits are counted with Umami, without cookies.</p></article>
+</section>
+</main>
+<footer class="border-t border-line">
+<div class="mx-auto flex max-w-6xl flex-col items-center gap-2 px-5 py-8 text-center text-sm text-subtle sm:px-8">
+<p>willemvroom.com</p>
+<p>© 2026</p>
+<p>Visits are counted with Umami on my own server, without cookies. <a href="/privacy/" style="text-decoration:underline;text-underline-offset:2px">Privacy statement</a></p>
+</div>
+</footer>
+</div>
+<script src="/site.js?v=20261020-n2"></script>
+<script src="/banner/oud/app.js?v=20261205-urlsize" defer></script>
+</body>
+</html>

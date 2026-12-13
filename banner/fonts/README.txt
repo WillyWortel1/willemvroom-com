@@ -1,0 +1,2 @@
+Fonts in this folder come from the Fontsource project (https://fontsource.org), Latin subset, and are licensed under the SIL Open Font License 1.1. The licence text for each family is in licenses/.
+Families: Inter, Poppins, Montserrat, Nunito, Space Grotesk, Playfair Display, Merriweather, Lora, DM Serif Display, Archivo Black, Abril Fatface, Lilita One, Righteous, Bungee, Bebas Neue, Anton, Oswald, Barlow Condensed, Caveat, Pacifico, Dancing Script, Kalam, Gloria Hallelujah, Shadows Into Light, JetBrains Mono, Space Mono
