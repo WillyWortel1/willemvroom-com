@@ -534,6 +534,7 @@
   function refresh(full) {
     ensureFonts(); render(); syncOverlay();
     syncLayers();
+    $("bn-delete").disabled = !sel();
     if (full) syncPanel(); else syncPanelValues();
   }
   function syncPanelValues() { if (sel()) syncPanel(); }
@@ -738,6 +739,7 @@
     EMOJIS.forEach((em) => { const b = h("button", { type: "button", class: "bn-emo", "aria-label": "Add emoji " + em, text: em }); b.addEventListener("click", () => add(newText({ text: em, font: "System", size: 130, w: 220, bold: false }))); eg.append(b); });
     $("bn-template").addEventListener("change", (ev) => { const v = ev.target.value; ev.target.value = ""; if (v) applyTemplate(v); });
     $("bn-undo").addEventListener("click", undo); $("bn-redo").addEventListener("click", redo);
+    $("bn-delete").addEventListener("click", del);
     $("bn-download").addEventListener("click", download);
     $("bn-share").addEventListener("click", share);
     $("bn-format").addEventListener("change", () => { $("bn-download").textContent = "Download " + $("bn-format").value.toUpperCase(); });

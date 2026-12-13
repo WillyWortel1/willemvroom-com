@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="/styles.css?v=20261115-nofonts">
 <link rel="stylesheet" href="/site.css?v=20261125-contact-dm">
 <link rel="stylesheet" href="/banner/fonts/fonts.css?v=20261213-editor">
-<link rel="stylesheet" href="/banner/banner.css?v=20261214-example500c">
+<link rel="stylesheet" href="/banner/banner.css?v=20261214-toolbar">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="en_US">
 <meta property="og:site_name" content="Willem Vroom">
@@ -47,6 +47,11 @@
 <h2 id="maker-t" class="section-title">Create your banner</h2>
 <p class="bn-lead">The preview is the real 1500×500 image, and that is the size you download. Click anything on it to move, resize or turn it. Everything stays in your browser: nothing is uploaded.</p>
 <div class="bn-stage">
+<div class="bn-toolbar" role="toolbar" aria-label="Banner actions">
+<button type="button" id="bn-undo" class="bn-btn bn-ghost" disabled><span aria-hidden="true">↶</span> Undo</button>
+<button type="button" id="bn-redo" class="bn-btn bn-ghost" disabled><span aria-hidden="true">↷</span> Redo</button>
+<button type="button" id="bn-delete" class="bn-btn bn-ghost" disabled><span aria-hidden="true">🗑</span> Delete</button>
+</div>
 <div class="bn-preview">
 <canvas id="bn-canvas" width="1500" height="500" role="img" aria-label="Banner preview, 1500 by 500 pixels."></canvas>
 <div id="bn-overlay" class="bn-overlay"></div>
@@ -59,8 +64,6 @@
 <button type="button" id="bn-download" class="bn-btn">Download PNG</button>
 <button type="button" id="bn-share" class="bn-btn bn-ghost">Share</button>
 <label class="bn-fmt"><span class="bn-vh">File type</span><select id="bn-format" name="format"><option value="png">PNG</option><option value="jpg">JPG</option></select></label>
-<button type="button" id="bn-undo" class="bn-btn bn-ghost" disabled>Undo</button>
-<button type="button" id="bn-redo" class="bn-btn bn-ghost" disabled>Redo</button>
 <label class="bn-check"><input type="checkbox" id="bn-zone-toggle" name="zone-toggle">Safe zone</label>
 </div>
 </div>
@@ -168,6 +171,6 @@
 </footer>
 </div>
 <script src="/site.js?v=20261020-n2"></script>
-<script src="/banner/app.js?v=20261214-example500c" defer></script>
+<script src="/banner/app.js?v=20261214-toolbar" defer></script>
 </body>
 </html>
