@@ -757,7 +757,7 @@
     });
     document.addEventListener("click", (ev) => { if (!ui.fontList.hidden && !ev.target.closest(".bn-fontpick")) openFontClose(); });
     aiSync();
-    const t = TEMPLATES.creator(); state.bg = Object.assign({}, t.bg); state.els = t.els; state.sel = null;
+    state.bg = { kind: "solid", c1: "#000000", c2: "#000000", angle: 90, pattern: "none", pc: "#ffffff" }; state.els = []; state.sel = null;
     syncBg(); refresh(true); last = snap(); syncHist();
     Promise.all([loadBuiltins()].concat(state.els.filter((e) => e.type === "text").map(loadFont))).then(() => { refresh(); last = snap(); });
     window.__bn = { get state() { return state; }, applyTemplate, imgs };
