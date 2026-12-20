@@ -11,6 +11,7 @@ Everything on willemvroom.com is written by Willem Vroom unless listed below. Fi
 | MediaPipe selfie segmenter model (Google) | float16, latest | Apache-2.0 | `/cutout/vendor/selfie_segmenter.tflite`, used by `/cutout/` and `/sticker/` with the runtime in `/faceblur/vendor/` | `/faceblur/vendor/LICENSE-mediapipe.txt` |
 | MediaPipe interactive segmenter model, magic_touch (Google) | float32, latest | Apache-2.0 | `/cutout/vendor/magic_touch.tflite`, used by `/cutout/` and `/sticker/` | `/faceblur/vendor/LICENSE-mediapipe.txt` |
 | Prism (Lea Verou and contributors) | 1.30.0 | MIT | `/code/vendor/prism.js` (core plus selected language components) | `/code/vendor/LICENSE-prism.txt` |
+| GSAP and ScrollTrigger (GreenSock) | 3.15.1 | GSAP Standard "no charge" license | `/vendor/gsap/gsap.min.js`, `/vendor/gsap/ScrollTrigger.min.js`, used by `/motion.js` on the homepage | https://gsap.com/standard-license (licence header kept in each file) |
 
 ## Modifications
 
