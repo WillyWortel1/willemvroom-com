@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="/styles.css?v=20261115-nofonts">
 <link rel="stylesheet" href="/site.css?v=20261125-contact-dm">
 <link rel="stylesheet" href="/banner/fonts/fonts.css?v=20261213-editor">
-<link rel="stylesheet" href="/banner/banner.css?v=20261221-selclip">
+<link rel="stylesheet" href="/banner/banner.css?v=20261221-emojis">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="en_US">
 <meta property="og:site_name" content="Willem Vroom">
@@ -81,7 +81,17 @@
 <button type="button" class="bn-btn bn-ghost" data-shape="line">Line</button>
 <button type="button" class="bn-btn bn-ghost" data-shape="star">Star</button>
 </div>
-<details class="bn-more bn-emoji"><summary>Emoji</summary><div id="bn-emoji-grid" class="bn-emoji-grid"></div></details>
+<details class="bn-more bn-emoji" id="bn-emoji-details"><summary>Emoji</summary>
+<div class="bn-emoji-wrap">
+<div class="bn-emoji-bar">
+<div class="bn-emoji-search"><label for="bn-emoji-q" class="bn-vh">Search emojis</label><input type="search" id="bn-emoji-q" autocomplete="off" spellcheck="false" placeholder="Search emojis…" name="emoji-search"></div>
+<div class="bn-emoji-custom"><label for="bn-emoji-any" class="bn-vh">Any emoji from your keyboard</label><input type="text" id="bn-emoji-any" autocomplete="off" maxlength="32" placeholder="Any emoji" name="emoji-any"><button type="button" id="bn-emoji-add" class="bn-btn bn-sm">Add</button></div>
+</div>
+<div id="bn-emoji-cats" class="bn-emoji-cats" role="group" aria-label="Emoji categories"></div>
+<p id="bn-emoji-meta" class="bn-hint bn-emoji-meta" aria-live="polite"></p>
+<div id="bn-emoji-grid" class="bn-emoji-grid"></div>
+</div>
+</details>
 <div class="bn-field bn-tpl"><label for="bn-template">Start from a template</label>
 <select id="bn-template" name="template"><option value="">Choose a template…</option><option value="creator">500 followers (example)</option><option value="bio">Bio</option><option value="mission">Mission</option><option value="quote">Quote</option><option value="list">List</option><option value="post">Post screenshot (pick an image)</option><option value="blank">Blank</option></select>
 <p class="bn-hint">A template only fills the banner with things you can change. Undo brings your last design back.</p></div>
@@ -171,6 +181,6 @@
 </footer>
 </div>
 <script src="/site.js?v=20261020-n2"></script>
-<script src="/banner/app.js?v=20261221-selclip" defer></script>
+<script src="/banner/app.js?v=20261221-emojis" defer></script>
 </body>
 </html>
