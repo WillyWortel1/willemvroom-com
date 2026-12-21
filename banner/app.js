@@ -283,8 +283,34 @@
         HANDLES.forEach((k) => n.append(h("span", { class: "bn-h", "data-h": k, "aria-hidden": "true" })));
         n.append(h("span", { class: "bn-h bn-rot", "data-h": "rot", "aria-hidden": "true" }));
       } else if (!s && has) n.querySelectorAll(".bn-h").forEach((x) => x.remove());
+      if (s) placeHandles(n, e);
     });
+    const se = sel();
+    overlay.classList.toggle("is-over", !!se && overflows(se));
     nodes.forEach((n, id) => { if (!seen.has(id)) { n.remove(); nodes.delete(id); } });
+  }
+  /* Keep handles of big items inside the visible canvas (the overlay clips everything outside it). */
+  const corners = (e) => { const a = (e.rot * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a);
+    return [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([x, y]) => { const lx = (x * e.w) / 2, ly = (y * e.h) / 2; return [e.cx + lx * c - ly * s, e.cy + lx * s + ly * c]; }); };
+  const overflows = (e) => corners(e).some(([x, y]) => x < -1 || y < -1 || x > W + 1 || y > H + 1);
+  function placeHandles(n, e) {
+    const k = W / (canvas.getBoundingClientRect().width || W), m = 10 * k;
+    const a = (e.rot * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a);
+    const toLocal = (x, y) => { const dx = x - e.cx, dy = y - e.cy; return [dx * c + dy * s, -dx * s + dy * c]; };
+    const place = (el, lx, ly) => { el.style.left = ((lx + e.w / 2) / e.w) * 100 + "%"; el.style.top = ((ly + e.h / 2) / e.h) * 100 + "%"; };
+    const clampPt = (lx, ly) => { const gx = e.cx + lx * c - ly * s, gy = e.cy + lx * s + ly * c;
+      const x = clamp(gx, m, W - m), y = clamp(gy, m, H - m); return { x, y, l: toLocal(x, y), moved: x !== gx || y !== gy }; };
+    let nTop = null;
+    n.querySelectorAll(".bn-h").forEach((el) => {
+      const d = HD[el.dataset.h];
+      if (d) { const q = clampPt((d[0] * e.w) / 2, (d[1] * e.h) / 2); place(el, q.l[0], q.l[1]); if (el.dataset.h === "n") nTop = q; return; }
+      const q = clampPt(0, -e.h / 2 - 30 * k);
+      el.classList.toggle("is-side", q.moved && !!nTop);
+      if (!q.moved || !nTop) { place(el, q.l[0], q.l[1]); return; }
+      /* No room above: put the turn handle beside the top handle, along the canvas edge. */
+      const x = nTop.x + 40 * k <= W - m ? nTop.x + 40 * k : nTop.x - 40 * k, l = toLocal(x, nTop.y);
+      place(el, l[0], l[1]);
+    });
   }
   function pt(ev) { const r = canvas.getBoundingClientRect(), k = W / r.width; return { x: (ev.clientX - r.left) * k, y: (ev.clientY - r.top) * k }; }
   let drag = null;
@@ -295,8 +321,8 @@
   };
   function doResize(d, p, ev) {
     const e = d.e, s = d.s0, sx = HD[d.kind][0], sy = HD[d.kind][1];
-    const r = (-s.rot * Math.PI) / 180, dx = p.x - s.cx, dy = p.y - s.cy;
-    const lx = dx * Math.cos(r) - dy * Math.sin(r), ly = dx * Math.sin(r) + dy * Math.cos(r);
+    const r = (-s.rot * Math.PI) / 180, dx = p.x - d.start.x, dy = p.y - d.start.y;
+    const lx = (sx * s.w) / 2 + dx * Math.cos(r) - dy * Math.sin(r), ly = (sy * s.h) / 2 + dx * Math.sin(r) + dy * Math.cos(r);
     const ax = (-sx * s.w) / 2, ay = (-sy * s.h) / 2, minH = e.type === "shape" && e.kind === "line" ? 2 : 12;
     let nw = sx ? Math.max(12, (lx - ax) * sx) : s.w, nh = sy ? Math.max(minH, (ly - ay) * sy) : s.h, size = s.size;
     const lock = e.lock !== ev.shiftKey;
@@ -316,7 +342,8 @@
       if (Math.abs(x - W / 2) < 8) x = W / 2; if (Math.abs(y - H / 2) < 8) y = H / 2;
       e.cx = clamp(x, 0, W); e.cy = clamp(y, 0, H);
     } else if (drag.kind === "rot") {
-      e.rot = snapAngle((Math.atan2(p.y - e.cy, p.x - e.cx) * 180) / Math.PI + 90, !ev.altKey);
+      const ang = (q) => (Math.atan2(q.y - s.cy, q.x - s.cx) * 180) / Math.PI;
+      e.rot = snapAngle(s.rot + ang(p) - ang(drag.start), !ev.altKey);
     } else doResize(drag, p, ev);
     refresh();
   }
