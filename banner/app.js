@@ -755,6 +755,170 @@
     finally { btn.disabled = false; }
   }
 
+
+  /* ---------- emoji picker (lazy-loaded full Unicode set) ---------- */
+  const EMOJI_CATS_FALLBACK = [
+    ["popular", "Popular", "⭐"], ["smileys", "Smileys", "😀"], ["people", "People", "👋"],
+    ["nature", "Nature", "🌿"], ["food", "Food", "🍔"], ["travel", "Travel", "🚀"],
+    ["activities", "Activities", "⚽"], ["objects", "Objects", "💡"], ["symbols", "Symbols", "❤️"],
+    ["flags", "Flags", "🏁"]
+  ];
+  let emojiData = null, emojiLoad = null, emojiCat = "popular", emojiReady = false;
+  const graphemeSeg = typeof Intl === "object" && Intl.Segmenter ? new Intl.Segmenter("en", { granularity: "grapheme" }) : null;
+  function splitGraphemes(str) {
+    const clean = (str || "").trim();
+    if (!clean) return [];
+    const raw = graphemeSeg ? Array.from(graphemeSeg.segment(clean), (s) => s.segment) : Array.from(clean);
+    return raw.filter((g) => g.trim().length > 0);
+  }
+  function addEmojiItem(em, dx) {
+    const e = add(newText({ text: em, font: "System", size: 130, w: 220, bold: false, cx: clamp(750 + (dx || 0), 120, W - 120) }));
+    return e;
+  }
+  function initEmojiPicker() {
+    const det = $("bn-emoji-details"), grid = $("bn-emoji-grid"), catsEl = $("bn-emoji-cats");
+    const qEl = $("bn-emoji-q"), anyEl = $("bn-emoji-any"), addBtn = $("bn-emoji-add"), metaEl = $("bn-emoji-meta");
+    if (!det || !grid || !catsEl) return;
+
+    function loadEmojiData() {
+      if (emojiData) return Promise.resolve(emojiData);
+      if (emojiLoad) return emojiLoad;
+      emojiLoad = fetch("/banner/emojis.json?v=20261221-emojis")
+        .then((r) => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+        .then((d) => { emojiData = d; return d; })
+        .catch(() => null);
+      return emojiLoad;
+    }
+
+    function buildCatButtons() {
+      if (catsEl.childElementCount) return;
+      EMOJI_CATS_FALLBACK.forEach(([id, label, icon]) => {
+        const b = h("button", { type: "button", class: "bn-ecat", "data-ecat": id, "aria-pressed": String(id === emojiCat), title: label });
+        b.append(h("span", { "aria-hidden": "true", text: icon }), document.createTextNode(" " + label));
+        b.addEventListener("click", () => {
+          emojiCat = id;
+          if (qEl.value) qEl.value = "";
+          syncCatButtons();
+          renderEmojis();
+        });
+        catsEl.append(b);
+      });
+    }
+
+    function syncCatButtons() {
+      const searching = qEl.value.trim().length > 0;
+      catsEl.querySelectorAll(".bn-ecat").forEach((b) => {
+        b.setAttribute("aria-pressed", String(!searching && b.dataset.ecat === emojiCat));
+      });
+    }
+
+    function renderList(items, metaText) {
+      const frag = document.createDocumentFragment();
+      if (!items.length) {
+        frag.append(h("p", { class: "bn-emoji-empty", text: "No matching emojis. Try another word or paste any emoji above." }));
+      } else {
+        for (let i = 0; i < items.length; i++) {
+          const [ch, name] = items[i];
+          const label = name ? "Add emoji " + name : "Add emoji " + ch;
+          const b = h("button", { type: "button", class: "bn-emo", "aria-label": label, title: name || ch, text: ch });
+          b.dataset.em = ch;
+          frag.append(b);
+        }
+      }
+      grid.replaceChildren(frag);
+      grid.scrollTop = 0;
+      if (metaEl) metaEl.textContent = metaText;
+    }
+
+    function renderEmojis() {
+      const q = qEl.value.trim().toLowerCase();
+      syncCatButtons();
+      if (!q && emojiCat === "popular") {
+        const list = EMOJIS.map((ch) => [ch, ""]);
+        const extra = emojiData ? " · " + emojiData.e.length.toLocaleString("en-US") + " total" : "";
+        renderList(list, list.length + " popular emojis" + extra);
+        return;
+      }
+      if (!emojiData) {
+        renderList([], "Loading all emojis…");
+        loadEmojiData().then((d) => {
+          if (!d) {
+            renderList(EMOJIS.map((ch) => [ch, ""]), "Full list unavailable offline. Showing popular emojis; you can still type any emoji above.");
+            return;
+          }
+          renderEmojis();
+        });
+        return;
+      }
+      if (q) {
+        const terms = q.split(/\s+/).filter(Boolean);
+        const catNames = emojiData.c.map((c) => c[1].toLowerCase());
+        const exact = [], prefix = [], rest = [];
+        for (let i = 0; i < emojiData.e.length; i++) {
+          const row = emojiData.e[i];
+          const name = row[1], hay = name + " " + catNames[row[2]];
+          let ok = true;
+          for (let t = 0; t < terms.length; t++) {
+            if (hay.indexOf(terms[t]) === -1 && row[0] !== terms[t]) { ok = false; break; }
+          }
+          if (!ok) continue;
+          const words = name.split(/[\s:,-]+/);
+          if (name === q || words[0] === q) exact.push([row[0], name]);
+          else if (words.some((w) => w.startsWith(terms[0]))) prefix.push([row[0], name]);
+          else rest.push([row[0], name]);
+        }
+        const matches = exact.concat(prefix, rest);
+        renderList(matches, matches.length + (matches.length === 1 ? " match" : " matches") + " for \u201C" + qEl.value.trim() + "\u201D");
+        return;
+      }
+      const catIdx = emojiData.c.findIndex((c) => c[0] === emojiCat);
+      if (catIdx < 0) { renderList(EMOJIS.map((ch) => [ch, ""]), EMOJIS.length + " popular emojis"); return; }
+      const catLabel = emojiData.c[catIdx][1];
+      const matches = [];
+      for (let i = 0; i < emojiData.e.length; i++) {
+        const row = emojiData.e[i];
+        if (row[2] === catIdx) matches.push([row[0], row[1]]);
+      }
+      renderList(matches, matches.length + " emojis in " + catLabel);
+    }
+
+    grid.addEventListener("click", (ev) => {
+      const btn = ev.target.closest(".bn-emo");
+      if (!btn || !btn.dataset.em) return;
+      const e = addEmojiItem(btn.dataset.em, 0);
+      if (e) say("Emoji " + btn.dataset.em + " added.");
+    });
+
+    function submitCustomEmoji() {
+      const parts = splitGraphemes(anyEl.value);
+      if (!parts.length) { anyEl.focus(); return; }
+      const toAdd = parts.slice(0, 8);
+      let added = 0;
+      const startX = toAdd.length > 1 ? -Math.min(300, (toAdd.length - 1) * 70) : 0;
+      toAdd.forEach((g, idx) => {
+        if (addEmojiItem(g, startX + idx * 140)) added++;
+      });
+      if (added) {
+        anyEl.value = "";
+        say(added === 1 ? "Emoji " + toAdd[0] + " added." : added + " emojis added.");
+      }
+    }
+
+    addBtn.addEventListener("click", submitCustomEmoji);
+    anyEl.addEventListener("keydown", (ev) => { if (ev.key === "Enter") { ev.preventDefault(); submitCustomEmoji(); } });
+    qEl.addEventListener("input", renderEmojis);
+
+    det.addEventListener("toggle", () => {
+      if (!det.open) return;
+      if (!emojiReady) {
+        emojiReady = true;
+        buildCatButtons();
+        renderEmojis();
+        loadEmojiData().then((d) => { if (d && !qEl.value.trim() && emojiCat === "popular") renderEmojis(); });
+      }
+    });
+  }
+
   /* ---------- init ---------- */
   function init() {
     state.bg = { kind: "solid", c1: "#0b0b0c", c2: "#0b0b0c", angle: 90, pattern: "none", pc: "#ffffff" };
@@ -762,8 +926,7 @@
     const mk = (fn) => () => { const e = fn(); if (e) { say(labelOf(e) + " added."); } };
     $("bn-add-text").addEventListener("click", mk(() => add(newText({ text: "Your text" }))));
     document.querySelectorAll("[data-shape]").forEach((b) => b.addEventListener("click", mk(() => add(newShape(b.dataset.shape)))));
-    const eg = $("bn-emoji-grid");
-    EMOJIS.forEach((em) => { const b = h("button", { type: "button", class: "bn-emo", "aria-label": "Add emoji " + em, text: em }); b.addEventListener("click", () => add(newText({ text: em, font: "System", size: 130, w: 220, bold: false }))); eg.append(b); });
+    initEmojiPicker();
     $("bn-template").addEventListener("change", (ev) => { const v = ev.target.value; ev.target.value = ""; if (v) applyTemplate(v); });
     $("bn-undo").addEventListener("click", undo); $("bn-redo").addEventListener("click", redo);
     $("bn-delete").addEventListener("click", del);
