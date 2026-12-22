@@ -300,6 +300,9 @@
     const place = (el, lx, ly) => { el.style.left = ((lx + e.w / 2) / e.w) * 100 + "%"; el.style.top = ((ly + e.h / 2) / e.h) * 100 + "%"; };
     const clampPt = (lx, ly) => { const gx = e.cx + lx * c - ly * s, gy = e.cy + lx * s + ly * c;
       const x = clamp(gx, m, W - m), y = clamp(gy, m, H - m); return { x, y, l: toLocal(x, y), moved: x !== gx || y !== gy }; };
+    /* On screen, handle touch areas are 42px; on small layers the middle ones would cover the centre. */
+    const sw = e.w / k, sh = e.h / k;
+    n.classList.toggle("is-short", sh < 84); n.classList.toggle("is-narrow", sw < 84); n.classList.toggle("is-tiny", sw < 50 && sh < 50);
     let nTop = null;
     n.querySelectorAll(".bn-h").forEach((el) => {
       const d = HD[el.dataset.h];
@@ -444,7 +447,15 @@
     w.append(lab, rg, nb);
     const apply = (v) => { const e = sel(); if (!e || !isFinite(v)) return; spec.set(e, clamp(v, spec.min, spec.max)); if (spec.id === "w" || spec.id === "h" || spec.id === "size") refresh(); later(); };
     rg.addEventListener("input", () => apply(Number(rg.value)));
-    nb.addEventListener("input", () => { if (nb.value !== "") apply(Number(nb.value)); });
+    /* Clamp the typed number to the field's range. Above the maximum (or below a negative minimum) more digits only go
+       further out, so correct it at once; a partial value such as "-" or "1" (for a minimum of 12) is fixed when the field is left. */
+    const fix = () => { const e = sel(); if (e) nb.value = Math.round(spec.get(e)) || 0; };
+    nb.addEventListener("input", () => {
+      if (nb.value === "") return;
+      const v = Number(nb.value); apply(v);
+      if (isFinite(v) && (v > spec.max || (v < spec.min && v < 0))) fix();
+    });
+    nb.addEventListener("change", fix);
     nb.addEventListener("blur", () => syncPanel());
     rows[spec.id] = { w, rg, nb, spec };
     if (spec.only) { w.dataset.only = spec.only; shows.push([w, spec]); }
