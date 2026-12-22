@@ -366,6 +366,29 @@
     if (changed) refresh(true);
   });
   overlay.addEventListener("click", (ev) => { if (ev.target === overlay && state.sel != null) { state.sel = null; refresh(true); } });
+  /* Tap outside the banner (not on a control) deselects. Pointer events with a move threshold, so scrolling
+     by finger or a drag that started in the preview never deselects; iOS does not fire click on plain elements. */
+  const KEEP = "#bn-overlay, #bn-canvas, #bn-zone, #bn-sel, .bn-layers, .bn-fontlist, #bn-emoji-details, button, a, input, select, textarea, label, summary, [role=button], [role=option], [contenteditable], [tabindex]";
+  let tap = null;
+  const endTap = () => { tap = null; };
+  document.addEventListener("pointerdown", (ev) => {
+    tap = null;
+    if (!ev.isPrimary || drag || state.sel == null || (ev.pointerType === "mouse" && ev.button !== 0)) return;
+    if (!(ev.target instanceof Element) || ev.target.closest(KEEP)) return;
+    tap = { pid: ev.pointerId, x: ev.clientX, y: ev.clientY, el: ev.target };
+  });
+  document.addEventListener("pointermove", (ev) => { if (tap && ev.pointerId === tap.pid && Math.hypot(ev.clientX - tap.x, ev.clientY - tap.y) > 10) endTap(); });
+  document.addEventListener("pointercancel", endTap);
+  window.addEventListener("scroll", endTap, { passive: true });
+  document.addEventListener("pointerup", (ev) => {
+    const t = tap; tap = null;
+    if (!t || ev.pointerId !== t.pid || drag || state.sel == null || Math.hypot(ev.clientX - t.x, ev.clientY - t.y) > 10) return;
+    /* The edit panel hides on deselect; keep what was tapped at the same spot on screen. */
+    const top0 = t.el.getBoundingClientRect().top;
+    state.sel = null; refresh(true);
+    const dy = t.el.isConnected ? t.el.getBoundingClientRect().top - top0 : 0;
+    if (Math.abs(dy) > 1) window.scrollBy({ top: dy, behavior: "instant" });
+  });
   overlay.addEventListener("dblclick", (ev) => {
     const hit = ev.target.closest(".bn-hit"); const e = hit && byId(Number(hit.dataset.id));
     if (e && e.type === "text") { const t = $("bn-text"); t.focus(); t.select(); }
@@ -376,6 +399,7 @@
     const mv = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }[ev.key];
     if (mv && !ev.metaKey && !ev.ctrlKey) { ev.preventDefault(); e.cx = clamp(e.cx + mv[0], 0, W); e.cy = clamp(e.cy + mv[1], 0, H); refresh(); later(); }
     else if (ev.key === "Delete") { ev.preventDefault(); del(); }
+    else if (ev.key === "Escape" && (!ui.fontList || ui.fontList.hidden)) { state.sel = null; refresh(true); }
   });
   let layersKey = "";
   function syncLayers() {
