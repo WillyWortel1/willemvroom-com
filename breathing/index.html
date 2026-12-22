@@ -11,7 +11,7 @@
 <link rel="alternate" hreflang="en" href="https://willemvroom.com/breathing/">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="stylesheet" href="/styles.css?v=20261115-nofonts"><script src="/textsize.js?v=4"></script>
-<link rel="stylesheet" href="/site.css?v=20261222-taptargets">
+<link rel="stylesheet" href="/site.css?v=20261222-subpages">
 <script>(function(){try{var t=localStorage.getItem("wv-theme");if(t==="dark"||(!t&&matchMedia("(prefers-color-scheme: dark)").matches)){document.documentElement.classList.add("dark");var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content","#0b0b0b");}}catch(e){}})();</script>
 <meta property="og:type" content="article">
 <meta property="og:locale" content="en_US">
@@ -60,15 +60,15 @@
 .btn{font:inherit;font-size:.82rem;letter-spacing:.24em;text-transform:uppercase;color:#1a1408;cursor:pointer;
   background:linear-gradient(180deg,var(--gold-2),var(--gold));border:0;border-radius:999px;padding:14px 30px;min-width:150px;
   box-shadow:0 0 0 1px rgba(255,240,210,.5) inset,0 10px 30px -10px rgba(226,197,143,.6);transition:box-shadow .3s,background-color .3s}
-.btn:hover{box-shadow:0 0 0 1px rgba(255,240,210,.8) inset,0 10px 36px -8px rgba(226,197,143,.85)}
+@media (hover:hover){.btn:hover{box-shadow:0 0 0 1px rgba(255,240,210,.8) inset,0 10px 36px -8px rgba(226,197,143,.85)}}
 .btn.ghost{background:rgba(11,16,38,.55);color:var(--ink);box-shadow:0 0 0 1px rgba(226,197,143,.45) inset;min-width:0;padding:14px 20px}
 .hero :focus-visible{outline:2px solid var(--gold-2);outline-offset:4px}
 .rounds{display:flex;align-items:center;gap:8px;font-size:.78rem;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
-.rounds select{font:inherit;letter-spacing:.05em;color:var(--ink);background:#151a38;border:1px solid rgba(226,197,143,.45);border-radius:999px;padding:8px 12px}
+.rounds select{font:inherit;font-size:1rem;letter-spacing:.05em;color:var(--ink);background:#151a38;border:1px solid rgba(226,197,143,.45);border-radius:999px;min-height:44px;padding:8px 14px}
 .sound{display:flex;flex-direction:column;align-items:center;gap:6px;margin:12px 0 0}
 .seg{display:inline-flex;flex-wrap:wrap;justify-content:center;padding:3px;border-radius:999px;background:rgba(11,16,38,.62);box-shadow:0 0 0 1px rgba(226,197,143,.4) inset}
-.seg button{font:inherit;font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink);background:transparent;border:0;border-radius:999px;padding:9px 11px;cursor:pointer;min-height:36px;transition:background-color .3s,color .3s,box-shadow .3s}
-.seg button:hover{color:var(--gold-2)}
+.seg button{font:inherit;font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink);background:transparent;border:0;border-radius:999px;padding:9px 12px;cursor:pointer;min-height:44px;transition:background-color .3s,color .3s,box-shadow .3s}
+@media (hover:hover){.seg button:hover{color:var(--gold-2)}}
 .seg button[aria-pressed="true"]{background:linear-gradient(180deg,var(--gold-2),var(--gold));color:#1a1408;box-shadow:0 0 16px -4px rgba(243,223,180,.7)}
 .vol{appearance:none;-webkit-appearance:none;width:120px;height:24px;background:transparent;cursor:pointer}
 .vol::-webkit-slider-runnable-track{height:2px;background:linear-gradient(90deg,var(--gold) var(--v,50%),rgba(226,197,143,.3) var(--v,50%));border-radius:2px}

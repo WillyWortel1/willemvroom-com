@@ -7,7 +7,7 @@ body{font-family:var(--font-sans);font-size:.9375rem;-webkit-font-smoothing:anti
 #top>header,#inhoud>section{max-width:none}
 #inhoud>section{max-width:760px!important;padding-left:16px!important;padding-right:16px!important}
 #top>header>div{max-width:760px;padding-left:16px;padding-right:16px}
-h1{font-size:clamp(2.1rem,1.6rem + 2.4vw,3rem)!important;line-height:1.08!important;font-weight:800!important;letter-spacing:-.035em;color:var(--color-fg)}
+h1{font-size:clamp(2.1rem,1.6rem + 2.4vw,3rem)!important;line-height:1.08!important;font-weight:800!important;letter-spacing:-.035em;color:var(--color-fg);overflow-wrap:anywhere;min-width:0}
 #inhoud>section:first-child{padding-top:44px!important;grid-template-columns:1fr!important;gap:28px!important}
 #inhoud>section:first-child>*{grid-column:auto!important}
 #inhoud>section:first-child p{font-size:1.02rem;line-height:1.6}
@@ -26,9 +26,9 @@ dt{font-size:.75rem!important;text-transform:uppercase;letter-spacing:.06em;font
 .werk-nr{min-width:34px;height:34px;border-radius:10px;background:var(--color-fg);color:var(--color-bg);display:flex;align-items:center;justify-content:center;font-size:.85rem!important;font-weight:700}
 #werk h3{font-size:1.3rem!important;font-weight:750!important;letter-spacing:-.015em}
 #werk article p.text-base{font-size:.95rem;margin-top:6px!important}
-#werk article a.link-line,#contact a{color:var(--accent);min-height:40px}
+#werk article a.link-line,#contact a{color:var(--accent);min-height:44px}
 #werk article a.link-line{margin-right:14px}
-.link-line{background-image:none!important;transition:opacity .2s}.link-line:hover{opacity:.7}
+.link-line{background-image:none!important;transition:opacity .2s;display:inline-flex;align-items:center;min-height:44px}@media (hover:hover){.link-line:hover{opacity:.7}}.link-line:active{opacity:.7}
 #contact{padding-bottom:56px!important}
 footer{border-top:1px solid var(--color-line)}
 footer>div{max-width:760px}
@@ -113,3 +113,6 @@ a.connect-btn:focus-visible{outline:3px solid #ff2a3a;outline-offset:2px}
 #werk .werk-archive>summary::before{transition:rotate .2s}
 #werk .werk-archive::details-content{interpolate-size:allow-keywords;transition:block-size .3s ease-in-out,content-visibility .3s ease-in-out,display .3s ease-in-out;transition-behavior:allow-discrete}
 }
+
+/* Brand link in header: 44px tap height without changing header height */
+#top>header.wv-head a.home{display:inline-flex;align-items:center;min-height:44px}

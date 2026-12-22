@@ -1,13 +1,13 @@
 /* Image Studio: shared styles for the hub and its tools. Uses the site's design variables from /site.css, same look as Blur It. */
 .st-back{display:inline-flex;align-items:center;min-height:44px;margin:0 0 6px;color:var(--accent);font-size:.9rem;font-weight:600;text-decoration:none}
-.st-back:hover{opacity:.75}
+@media (hover:hover){.st-back:hover{opacity:.75}}
 .st-back:focus-visible,.st-tile:focus-visible{outline:3px solid #ff2a3a;outline-offset:3px;border-radius:10px}
 .st-section{padding-top:56px;padding-bottom:8px}
 .st-section>h2{margin:0 0 6px}
 .st-lead{margin:0 0 18px;max-width:40rem;color:var(--color-muted);line-height:1.6}
 .st-tiles{list-style:none;margin:0;padding:0;display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr))}
 .st-tile{position:relative;display:flex;flex-direction:column;gap:10px;height:100%;padding:20px 18px;background:var(--card);border:1px solid var(--color-line);border-radius:16px;box-shadow:0 1px 2px rgba(0,0,0,.04);color:var(--color-fg);text-decoration:none;transition:border-color .2s,transform .2s}
-.st-tile:hover{border-color:#d62828;transform:translateY(-2px)}
+@media (hover:hover){.st-tile:hover{border-color:#d62828;transform:translateY(-2px)}}
 .st-tile svg{width:36px;height:36px;color:#d62828;flex:none}
 .st-tile-name{margin:0;font-weight:750;font-size:1.1rem;letter-spacing:-.01em}
 .st-tile-line{margin:0;color:var(--color-muted);font-size:.92rem;line-height:1.5}
@@ -28,7 +28,7 @@ html:not(.dark) .st-preview{background:#ececef}
 .st-preview.is-drop{outline:3px solid #ff2a3a;outline-offset:2px}
 .st-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-top:10px}
 .st-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;min-inline-size:44px;padding:0 18px;border:0;border-radius:10px;background:#d62828;color:#fff;font:inherit;font-size:.9rem;font-weight:600;cursor:pointer;text-decoration:none;-webkit-tap-highlight-color:transparent}
-.st-btn:hover{opacity:.85}
+@media (hover:hover){.st-btn:hover{opacity:.85}}
 .st-btn:active{scale:.98}
 .st-btn.st-ghost{background:none;color:var(--color-fg);border:1px solid var(--color-line);font-weight:500}
 .st-btn:disabled{opacity:.45;cursor:not-allowed;scale:1}

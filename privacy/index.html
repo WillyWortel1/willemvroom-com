@@ -12,7 +12,7 @@
 <meta name="theme-color" content="#f6f6f6">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="stylesheet" href="/styles.css?v=20261115-nofonts"><script src="/textsize.js?v=4"></script>
-<link rel="stylesheet" href="/site.css?v=20261222-taptargets">
+<link rel="stylesheet" href="/site.css?v=20261222-subpages">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="en_US">
 <meta property="og:site_name" content="Willem Vroom">
@@ -35,7 +35,7 @@
 .pv-card li+li{margin-top:6px}
 .pv-card strong{color:var(--color-fg);font-weight:650}
 .pv-card a,.pv-intro a{color:var(--color-fg);text-decoration:underline;text-decoration-color:#d62828;text-decoration-thickness:1.5px;text-underline-offset:3px;overflow-wrap:anywhere}
-.pv-card a:hover,.pv-intro a:hover{text-decoration-color:currentColor}
+@media (hover:hover){.pv-card a:hover,.pv-intro a:hover{text-decoration-color:currentColor}}
 .pv-card code{font-family:var(--font-mono);font-size:.85em;background:var(--color-line);padding:.1em .35em;border-radius:5px;overflow-wrap:anywhere}
 .pv-back{margin-bottom:6px}
 @media (prefers-reduced-motion:reduce){.pv-card{transition:none}}
@@ -108,5 +108,6 @@
 </footer>
 </div>
 <script src="/site.js?v=20261020-n2"></script>
+<script defer src="/motion.js?v=20261222-subpages"></script>
 </body>
 </html>
