@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Video Frame: trim and frame short clips for X — willemvroom.com</title>
+<meta name="description" content="Trim an MP4, WebM or MOV clip, pick an X-ready aspect ratio (16:9, 1:1, 4:5, 9:16), add a clean browser or device frame with a gradient background, padding, rounded corners and shadow, and export as MP4, WebM or loopable GIF. 100% local in your browser.">
+<link rel="canonical" href="https://willemvroom.com/video-frame/">
+<meta name="theme-color" content="#f6f6f6">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<script src="/textsize.js?v=4"></script>
+<link rel="stylesheet" href="/site.css?v=20261227">
+<link rel="stylesheet" href="/studio/studio.css?v=20261222-subpages">
+<link rel="stylesheet" href="/studio/studio3.css?v=20261207-preview-fit">
+<link rel="stylesheet" href="/video-frame/video-frame.css?v=20261227">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="Willem Vroom">
+<meta property="og:url" content="https://willemvroom.com/video-frame/">
+<meta property="og:title" content="Video Frame: trim and frame short clips for X">
+<meta property="og:description" content="Trim an MP4, WebM or MOV clip, pick an X-ready aspect ratio, add a browser or device frame with a gradient background, padding, rounded corners and shadow, and export as MP4, WebM or loopable GIF. Runs locally in your browser.">
+<meta property="og:image" content="https://willemvroom.com/video-frame/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script>(function(){try{var t=localStorage.getItem("wv-theme");if(t==="dark"||(!t&&matchMedia("(prefers-color-scheme: dark)").matches)){document.documentElement.classList.add("dark");var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content","#0b0b0b");}}catch(e){}})();</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Video Frame","url":"https://willemvroom.com/video-frame/","description":"Trim an MP4, WebM or MOV clip, pick an X-ready aspect ratio, add a clean browser or device frame with a gradient or solid background, padding, rounded corners and shadow, and export as MP4, WebM or loopable GIF. Runs locally in your browser.","applicationCategory":"MultimediaApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","inLanguage":"en","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"CollectionPage","name":"Image Studio","url":"https://willemvroom.com/studio/"},"author":{"@type":"Person","name":"Willem Vroom","url":"https://willemvroom.com/"}}</script>
+</head>
+<body class="wv-home vf-page">
+<div id="top">
+<a class="skip" href="#inhoud">Skip to content</a>
+<header class="wv-head">
+<a href="/" class="home">willemvroom.com</a>
+<nav aria-label="Main navigation">
+<span id="ts" role="group" aria-label="Text size"><button type="button" data-d="-1" aria-label="Smaller text" class="ts-s">A</button><span class="ts-sep" aria-hidden="true">|</span><button type="button" data-d="1" aria-label="Larger text" class="ts-l">A</button></span>
+<span class="wv-lang"><span class="wv-lang-cur" aria-current="page">EN</span><span class="wv-lang-sep" aria-hidden="true">|</span><a href="https://willemvroom.nl/" hreflang="nl" aria-label="Nederlandse site (willemvroom.nl)">NL</a></span>
+<button id="thm" type="button" aria-label="Toggle theme"><svg class="moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+</nav>
+</header>
+
+<main id="inhoud">
+<section class="wv-wrap wv-hero vf-hero">
+<a href="/studio/" class="st-back">← Image Studio</a>
+<h1>Video <span class="accent">Frame</span></h1>
+<p class="wv-hero-lead">Turn a screen recording or short clip into an X-ready video or loopable GIF. Trim on a clean timeline, wrap it in a browser or device frame with a gradient background, and export locally — nothing is ever uploaded.</p>
+</section>
+
+<section id="maker" class="wv-wrap wv-section vf-main-section" aria-labelledby="maker-t">
+<h2 id="maker-t" class="section-title">Frame your clip</h2>
+<p class="st-lead">An animated demo clip is playing below. Drop your own MP4, WebM or MOV clip to replace it.</p>
+
+<div class="st-work">
+<div class="st-stage">
+<input type="file" id="vf-file" class="st-file" accept="video/mp4,video/webm,video/quicktime,video/*,.mp4,.webm,.mov,.m4v" aria-describedby="vf-file-h">
+<div class="st-bar vf-stage-actions">
+<label for="vf-file" class="st-btn">Open video</label>
+<button type="button" id="vf-example" class="st-btn st-ghost">Show example</button>
+</div>
+<p class="st-hint vf-file-hint" id="vf-file-h">Drop an MP4, WebM or MOV clip onto the preview, or paste it with Ctrl+V / Cmd+V. Everything runs locally on your device.</p>
+
+<div id="st-preview" class="st-preview vf-preview">
+<canvas id="vf-canvas" width="1280" height="720" role="img" tabindex="0" aria-label="Live preview of your framed video clip. Press Space to play or pause."></canvas>
+<div class="vf-drop-badge" aria-hidden="true">Drop MP4, WebM or MOV clip</div>
+</div>
+
+<div class="vf-timeline-card" aria-label="Playback and trim timeline">
+<div class="vf-transport">
+<button type="button" id="vf-play" class="vf-icon-btn vf-play-btn" aria-label="Pause preview">
+<svg id="vf-ico-play" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" hidden><path d="M8 5.5v13l11-6.5z"/></svg>
+<svg id="vf-ico-pause" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4.5" height="14" rx="1"/><rect x="13.5" y="5" width="4.5" height="14" rx="1"/></svg>
+</button>
+<button type="button" id="vf-mute" class="vf-icon-btn" aria-label="Audio unavailable on demo clip" disabled>
+<svg id="vf-ico-muted" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M22 9l-6 6M16 9l6 6"/></svg>
+<svg id="vf-ico-sound" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a9 9 0 0 1 0 14"/></svg>
+</button>
+<div class="vf-time-meta">
+<span id="vf-timecode" class="vf-timecode">00:00.0 / 00:06.0</span>
+<span id="vf-trim-badge" class="vf-trim-badge">Clip: 6.0 s</span>
+</div>
+<button type="button" id="vf-reset-trim" class="st-btn st-ghost vf-reset-trim" disabled>Reset trim</button>
+</div>
+
+<div class="vf-track-wrap">
+<div id="vf-track" class="vf-track">
+<canvas id="vf-filmstrip" class="vf-filmstrip" width="600" height="56" aria-hidden="true"></canvas>
+<div id="vf-dim-l" class="vf-dim vf-dim-left" style="width:0%"></div>
+<div id="vf-dim-r" class="vf-dim vf-dim-right" style="width:0%"></div>
+<div id="vf-sel" class="vf-selection" style="left:0%;width:100%"></div>
+<div id="vf-playhead" class="vf-playhead" style="left:0%"></div>
+<button type="button" id="vf-h-start" class="vf-handle" style="left:0%" role="slider" aria-label="Trim start time" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0" aria-valuetext="0.0 seconds"><span class="vf-handle-bar" aria-hidden="true"></span></button>
+<button type="button" id="vf-h-end" class="vf-handle" style="left:100%" role="slider" aria-label="Trim end time" aria-valuemin="0" aria-valuemax="6" aria-valuenow="6" aria-valuetext="6.0 seconds"><span class="vf-handle-bar" aria-hidden="true"></span></button>
+</div>
+</div>
+
+<div class="vf-trim-inputs">
+<div class="st-field">
+<label for="vf-start-in">Start (sec)</label>
+<input type="number" id="vf-start-in" min="0" max="6" step="0.1" value="0.0" inputmode="decimal">
+</div>
+<div class="st-field">
+<label for="vf-end-in">End (sec)</label>
+<input type="number" id="vf-end-in" min="0" max="6" step="0.1" value="6.0" inputmode="decimal">
+</div>
+</div>
+</div>
+
+<div class="vf-export-box" aria-label="Export video or GIF">
+<div class="vf-export-actions" role="toolbar" aria-label="Export actions">
+<button type="button" id="vf-export" class="st-btn">Export MP4</button>
+<button type="button" id="vf-cancel" class="st-btn st-ghost" hidden>Cancel</button>
+<button type="button" id="vf-download" class="st-btn st-ghost" hidden>Download again</button>
+<button type="button" id="vf-share" class="st-btn st-ghost" hidden>Share</button>
+</div>
+
+<div id="vf-prog-wrap" class="vf-progress-wrap" hidden>
+<div class="vf-progress-head">
+<span id="vf-prog-label">Preparing export…</span>
+<span id="vf-prog-pct">0%</span>
+</div>
+<div class="vf-progress-track" aria-hidden="true">
+<div id="vf-prog-fill" class="vf-progress-fill"></div>
+</div>
+<progress id="vf-prog" class="vf-prog-native" max="100" value="0" aria-label="Export progress"></progress>
+</div>
+
+<div class="st-stats" id="vf-stats" aria-live="polite" aria-atomic="true">
+<div class="st-stat"><b id="vf-s-size">~4.0 MB</b><span id="vf-s-size-l">Estimated size</span></div>
+<div class="st-stat"><b id="vf-s-dim">1280 × 720</b><span>Dimensions</span></div>
+<div class="st-stat"><b id="vf-s-dur">6.0 s</b><span>Trimmed length</span></div>
+<div class="st-stat"><b id="vf-s-fmt">MP4</b><span>Format</span></div>
+</div>
+<p id="vf-warn" class="vf-warn" aria-live="polite" hidden></p>
+</div>
+
+<p id="st-status" class="st-status" role="status" aria-live="polite"></p>
+</div>
+
+<form id="st-form" class="st-form" aria-labelledby="maker-t" novalidate>
+<fieldset class="st-card">
+<legend>Canvas &amp; aspect ratio</legend>
+<p class="st-field-l" id="vf-ratio-l" style="margin-top:8px">X-ready aspect ratio</p>
+<div class="st-seg" role="radiogroup" aria-labelledby="vf-ratio-l">
+<input type="radio" name="ratio" id="vf-ratio-16-9" value="16:9" checked><label for="vf-ratio-16-9">16:9</label>
+<input type="radio" name="ratio" id="vf-ratio-1-1" value="1:1"><label for="vf-ratio-1-1">1:1</label>
+<input type="radio" name="ratio" id="vf-ratio-4-5" value="4:5"><label for="vf-ratio-4-5">4:5</label>
+<input type="radio" name="ratio" id="vf-ratio-9-16" value="9:16"><label for="vf-ratio-9-16">9:16</label>
+</div>
+<p class="st-hint" style="margin-top:8px">16:9 for landscape posts, 1:1 square, 4:5 portrait feed, or 9:16 vertical clips.</p>
+</fieldset>
+
+<fieldset class="st-card">
+<legend>Frame</legend>
+<p class="st-field-l" id="vf-frame-l" style="margin-top:8px">Frame style</p>
+<div class="st-seg" role="radiogroup" aria-labelledby="vf-frame-l">
+<input type="radio" name="frame" id="vf-frame-browser" value="browser" checked><label for="vf-frame-browser">Browser</label>
+<input type="radio" name="frame" id="vf-frame-minimal" value="minimal"><label for="vf-frame-minimal">Minimal</label>
+<input type="radio" name="frame" id="vf-frame-laptop" value="laptop"><label for="vf-frame-laptop">Laptop</label>
+<input type="radio" name="frame" id="vf-frame-phone" value="phone"><label for="vf-frame-phone">Phone</label>
+</div>
+
+<div id="vf-chrome-wrap">
+<p class="st-field-l" id="vf-chrome-l" style="margin-top:12px">Frame theme</p>
+<div class="st-seg" role="radiogroup" aria-labelledby="vf-chrome-l">
+<input type="radio" name="chrome" id="vf-chrome-dark" value="dark" checked><label for="vf-chrome-dark"><span class="st-swatch" style="background:#1c1c1e"></span>Dark</label>
+<input type="radio" name="chrome" id="vf-chrome-light" value="light"><label for="vf-chrome-light"><span class="st-swatch" style="background:#f2f2f5"></span>Light</label>
+</div>
+</div>
+
+<div class="st-field" id="vf-title-f">
+<label for="vf-title">Window bar label (optional)</label>
+<input type="text" id="vf-title" maxlength="48" autocomplete="off" value="willemvroom.com" placeholder="e.g. yoursite.com">
+</div>
+
+<p class="st-field-l" id="vf-fit-l" style="margin-top:12px">Video fit</p>
+<div class="st-seg" role="radiogroup" aria-labelledby="vf-fit-l">
+<input type="radio" name="fit" id="vf-fit-contain" value="contain" checked><label for="vf-fit-contain">Fit</label>
+<input type="radio" name="fit" id="vf-fit-cover" value="cover"><label for="vf-fit-cover">Fill</label>
+</div>
+</fieldset>
+
+<fieldset class="st-card">
+<legend>Background &amp; style</legend>
+<p class="st-field-l" id="vf-bg-l" style="margin-top:8px">Background</p>
+<div class="vf-bg-grid" role="radiogroup" aria-labelledby="vf-bg-l">
+<div class="vf-bg-opt"><input type="radio" name="bg" id="vf-bg-sunset" value="sunset" checked><label for="vf-bg-sunset"><span class="vf-bg-chip" style="background:linear-gradient(135deg,#ff7a59,#ff3d77,#7b2ff7)"></span>Sunset</label></div>
+<div class="vf-bg-opt"><input type="radio" name="bg" id="vf-bg-ocean" value="ocean"><label for="vf-bg-ocean"><span class="vf-bg-chip" style="background:linear-gradient(135deg,#00c6ff,#0072ff,#1e2a78)"></span>Ocean</label></div>
+<div class="vf-bg-opt"><input type="radio" name="bg" id="vf-bg-mint" value="mint"><label for="vf-bg-mint"><span class="vf-bg-chip" style="background:linear-gradient(135deg,#d4fc79,#96e6a1,#2bb3a3)"></span>Mint</label></div>
+<div class="vf-bg-opt"><input type="radio" name="bg" id="vf-bg-midnight" value="midnight"><label for="vf-bg-midnight"><span class="vf-bg-chip" style="background:linear-gradient(135deg,#334155,#1e293b,#090d16)"></span>Midnight</label></div>
+<div class="vf-bg-opt"><input type="radio" name="bg" id="vf-bg-ember" value="ember"><label for="vf-bg-ember"><span class="vf-bg-chip" style="background:linear-gradient(135deg,#f97316,#d62828,#581c87)"></span>Ember</label></div>
+<div class="vf-bg-opt"><input type="radio" name="bg" id="vf-bg-paper" value="paper"><label for="vf-bg-paper"><span class="vf-bg-chip" style="background:linear-gradient(135deg,#fdfbf7,#f1ede4,#e4dfd3)"></span>Paper</label></div>
+<div class="vf-bg-opt"><input type="radio" name="bg" id="vf-bg-custom" value="custom"><label for="vf-bg-custom"><span class="vf-bg-chip" id="vf-chip-custom" style="background:linear-gradient(135deg,#2563eb,#7c3aed)"></span>Custom</label></div>
+<div class="vf-bg-opt"><input type="radio" name="bg" id="vf-bg-solid" value="solid"><label for="vf-bg-solid"><span class="vf-bg-chip" id="vf-chip-solid" style="background:#18181b"></span>Solid</label></div>
+</div>
+
+<div class="vf-color-row" id="vf-colors-row" hidden>
+<div class="st-field" id="vf-c1-f"><label for="vf-c1">Colour</label><input type="color" id="vf-c1" value="#2563eb"></div>
+<div class="st-field" id="vf-c2-f"><label for="vf-c2">Second colour</label><input type="color" id="vf-c2" value="#7c3aed"></div>
+</div>
+
+<div class="st-field">
+<label for="vf-pad">Padding <output id="vf-pad-o" for="vf-pad">10%</output></label>
+<input type="range" id="vf-pad" min="0" max="24" value="10" step="1">
+</div>
+<div class="st-field">
+<label for="vf-radius">Rounded corners <output id="vf-radius-o" for="vf-radius">16 px</output></label>
+<input type="range" id="vf-radius" min="0" max="40" value="16" step="1">
+</div>
+<div class="st-field">
+<label for="vf-shadow">Shadow <output id="vf-shadow-o" for="vf-shadow">55%</output></label>
+<input type="range" id="vf-shadow" min="0" max="100" value="55" step="1">
+</div>
+</fieldset>
+
+<fieldset class="st-card">
+<legend>Export settings</legend>
+<p class="st-field-l" id="vf-fmt-l" style="margin-top:8px">Format</p>
+<div class="st-seg" role="radiogroup" aria-labelledby="vf-fmt-l">
+<input type="radio" name="fmt" id="vf-fmt-mp4" value="mp4" checked><label for="vf-fmt-mp4">MP4</label>
+<input type="radio" name="fmt" id="vf-fmt-webm" value="webm"><label for="vf-fmt-webm">WebM</label>
+<input type="radio" name="fmt" id="vf-fmt-gif" value="gif"><label for="vf-fmt-gif">GIF (loop)</label>
+</div>
+<p class="st-hint" id="vf-fmt-h" style="margin-top:8px">MP4 works directly on X, iOS and desktop. GIF exports a seamless looping animation.</p>
+
+<div id="vf-vid-opts">
+<p class="st-field-l" id="vf-qual-l" style="margin-top:12px">Resolution</p>
+<div class="st-seg" role="radiogroup" aria-labelledby="vf-qual-l">
+<input type="radio" name="qual" id="vf-qual-720" value="720" checked><label for="vf-qual-720">720p (fast)</label>
+<input type="radio" name="qual" id="vf-qual-1080" value="1080"><label for="vf-qual-1080">1080p HD</label>
+</div>
+<label class="st-check" id="vf-audio-row"><input type="checkbox" id="vf-audio" checked> Keep clip audio (when present)</label>
+</div>
+
+<div id="vf-gif-opts" hidden>
+<p class="st-field-l" id="vf-gw-l" style="margin-top:12px">GIF width</p>
+<div class="st-seg" role="radiogroup" aria-labelledby="vf-gw-l">
+<input type="radio" name="gw" id="vf-gw-480" value="480"><label for="vf-gw-480">480 px</label>
+<input type="radio" name="gw" id="vf-gw-640" value="640" checked><label for="vf-gw-640">640 px</label>
+<input type="radio" name="gw" id="vf-gw-720" value="720"><label for="vf-gw-720">720 px</label>
+</div>
+<div class="st-field">
+<label for="vf-gfps">GIF frame rate <output id="vf-gfps-o" for="vf-gfps">12 fps</output></label>
+<input type="range" id="vf-gfps" min="6" max="15" value="12" step="1">
+</div>
+<p class="st-hint" style="margin-top:8px">GIF clips are capped at 12 seconds to keep encoding fast and file sizes X-friendly (under 15 MB web / 5 MB mobile).</p>
+</div>
+</fieldset>
+</form>
+</div>
+
+<video id="vf-video" class="vf-hidden-video" playsinline muted preload="auto" aria-hidden="true"></video>
+<noscript><p class="st-lead">Video Frame needs JavaScript to preview and export clips locally in your browser.</p></noscript>
+</section>
+
+<section id="howto" class="wv-wrap wv-section" aria-labelledby="howto-t">
+<div class="wv-section-head">
+<h2 id="howto-t" class="section-title">How to use it</h2>
+</div>
+<article class="st-card">
+<ol class="st-steps" style="margin-top:0">
+<li><strong>Drop a clip.</strong> Open or drag an MP4, WebM or MOV screen recording onto the preview.</li>
+<li><strong>Trim start and end.</strong> Drag the red trim handles on the timeline or enter exact start and end times.</li>
+<li><strong>Pick a format and frame.</strong> Choose an X-ready aspect ratio (16:9, 1:1, 4:5 or 9:16), a clean Browser, Minimal, Laptop or Phone frame, and adjust the background, padding, rounded corners and shadow while watching the live preview.</li>
+<li><strong>Export locally.</strong> Export directly as MP4, WebM or a loopable GIF right in your browser, with a live progress bar and exact file size readout.</li>
+</ol>
+</article>
+</section>
+
+<section id="privacy" class="wv-wrap wv-section" aria-labelledby="privacy-t">
+<div class="wv-section-head">
+<h2 id="privacy-t" class="section-title">Privacy</h2>
+</div>
+<div class="st-privacy-card">
+<p>Your video stays in your browser from start to finish. It is decoded, framed and encoded locally on your device — never uploaded to any server, with no API keys, no cookies and no tracking. GIF encoding uses the self-hosted open-source gifenc encoder (MIT) included with this site.</p>
+</div>
+</section>
+</main>
+
+<footer class="wv-footer">
+<div class="wv-footer-inner">
+<p>willemvroom.com · © 2026</p>
+<p>No cookies, no tracking.</p>
+<a href="/privacy/" class="wv-footer-link">Privacy statement</a>
+</div>
+</footer>
+</div>
+<script src="/site.js?v=20261020-n2"></script>
+<script src="/studio/studio.js?v=20261206-studio" defer></script>
+<script src="/video-frame/app.js?v=20261227" defer></script>
+</body>
+</html>
