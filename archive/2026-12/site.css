@@ -1,0 +1,118 @@
+/* Preview: F1-stijl voor de homepage */
+:root{--font-sans:-apple-system,BlinkMacSystemFont,system-ui,"Segoe UI",Roboto,sans-serif;--font-display:var(--font-sans);--color-bg:#f6f6f6;--color-fg:#111;--color-muted:#555;--color-subtle:#888;--color-line:#e6e6e6;--card:#fff;--accent:#d62828}
+html.dark{--color-bg:#0b0b0b;--color-fg:#eee;--color-muted:#aaa;--color-subtle:#777;--color-line:#262626;--card:#151515}
+body{font-family:var(--font-sans);font-size:.9375rem;-webkit-font-smoothing:antialiased}
+#top>header{background:color-mix(in srgb,var(--color-bg) 88%,transparent);-webkit-backdrop-filter:saturate(1.4) blur(12px);backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--color-line)}
+#top>header a[href="#top"]{font-weight:700;letter-spacing:-.01em;font-size:.95rem}
+#top>header,#inhoud>section{max-width:none}
+#inhoud>section{max-width:760px!important;padding-left:16px!important;padding-right:16px!important}
+#top>header>div{max-width:760px;padding-left:16px;padding-right:16px}
+h1{font-size:clamp(2.1rem,1.6rem + 2.4vw,3rem)!important;line-height:1.08!important;font-weight:800!important;letter-spacing:-.035em;color:var(--color-fg);overflow-wrap:anywhere;min-width:0}
+#inhoud>section:first-child{padding-top:44px!important;grid-template-columns:1fr!important;gap:28px!important}
+#inhoud>section:first-child>*{grid-column:auto!important}
+#inhoud>section:first-child p{font-size:1.02rem;line-height:1.6}
+#inhoud>section:first-child dl{background:var(--card);border:1px solid var(--color-line);border-radius:16px;padding:6px 18px;gap:0!important;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+#inhoud>section:first-child dl>div{border-top:1px solid var(--color-line);padding:12px 0}
+#inhoud>section:first-child dl>div:first-child{border-top:0}
+dt{font-size:.75rem!important;text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+.section-title{font-weight:800!important;letter-spacing:-.03em;font-size:clamp(1.6rem,1.3rem + 1.4vw,2.1rem)!important}
+#werk .werk-head{border-bottom:0!important;padding-bottom:8px!important}
+#werk .werk-list{display:grid;gap:12px}
+#werk article{display:grid;background:var(--card);border:1px solid var(--color-line)!important;border-radius:16px;padding:18px!important;gap:10px!important;grid-template-columns:1fr!important;box-shadow:0 1px 2px rgba(0,0,0,.04);transition:box-shadow .2s,transform .2s}
+@media (hover:hover){#werk article:hover{box-shadow:0 6px 20px rgba(0,0,0,.08);transform:translateY(-1px)}}
+#werk article>div{grid-column:auto!important;text-align:left!important}
+#werk article>div:first-child{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:10px}
+#werk article>div:first-child p{margin:0!important}
+.werk-nr{min-width:34px;height:34px;border-radius:10px;background:var(--color-fg);color:var(--color-bg);display:flex;align-items:center;justify-content:center;font-size:.85rem!important;font-weight:700}
+#werk h3{font-size:1.3rem!important;font-weight:750!important;letter-spacing:-.015em}
+#werk article p.text-base{font-size:.95rem;margin-top:6px!important}
+#werk article a.link-line,#contact a{color:var(--accent);min-height:44px}
+#werk article a.link-line{margin-right:14px}
+.link-line{background-image:none!important;transition:opacity .2s;display:inline-flex;align-items:center;min-height:44px}@media (hover:hover){.link-line:hover{opacity:.7}}.link-line:active{opacity:.7}
+#contact{padding-bottom:56px!important}
+footer{border-top:1px solid var(--color-line)}
+footer>div{max-width:760px}
+#thm{border:0;background:none;padding:0;width:44px;height:44px;color:var(--color-fg);display:inline-flex;align-items:center;justify-content:center;position:relative;cursor:pointer;-webkit-tap-highlight-color:transparent}
+@media (hover:hover){html:not(.dark) #thm:hover{color:#d62828}}html:not(.dark) #thm:active{color:#d62828}
+#thm svg{position:absolute;transition:opacity .3s,transform .4s}
+#thm .moon{opacity:0;transform:rotate(-90deg) scale(.6)}
+html.dark #thm .sun{opacity:0;transform:rotate(90deg) scale(.6)}html.dark #thm .moon{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* Header = F1 header */
+#top>header.wv-head{display:flex;justify-content:space-between;align-items:center;max-width:760px;margin:0 auto;padding:18px 16px 8px;font-size:.9rem;border:0;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;position:static}
+.wv-head .home{color:#111;font-weight:700;letter-spacing:-.01em}
+.wv-head nav{color:#111;display:flex;align-items:center;gap:4px;line-height:1.5}
+.wv-head nav a{color:#d62828;text-decoration:none;transition:opacity .2s}@media (hover:hover){.wv-head nav a:hover{opacity:.7}}
+.wv-head nav b{color:#111;font-weight:700}
+html.dark .wv-head .home,html.dark .wv-head nav b,html.dark .wv-head nav{color:#fff}
+
+/* Maantje altijd wit */
+html.dark #thm,html.dark #thm:hover,html.dark #thm:active,html.dark #thm:focus,html.dark #thm:focus-visible{color:#fff!important}
+
+/* Rode nummers */
+#werk .werk-nr,html.dark #werk .werk-nr{background:#d62828;color:#fff}
+
+h1 .dot{color:#d62828}
+dl.rise dt{color:#d62828!important}
+html{scroll-behavior:smooth}#werk{scroll-margin-top:8px}.to-werk{grid-column:1/-1;justify-self:center;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;margin-top:8px;color:#d62828;-webkit-tap-highlight-color:transparent;animation:tw 2s ease-in-out infinite}@keyframes tw{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.to-werk{animation:none}}
+.to-werk{margin-top:-16px;height:30px;width:44px}.to-werk svg{width:24px;height:24px}@keyframes tw{0%,100%{transform:translateY(0)}50%{transform:translateY(3px)}}
+.pdfpages{margin-top:28px;display:flex;flex-direction:column;gap:12px}
+.pdfpages a{display:block}
+.pdfpages img{display:block;width:100%;height:auto;background:#fff;border:1px solid var(--color-line);border-radius:8px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.pdf-tip{color:var(--color-subtle);font-size:.85rem;margin:0}
+a.dl,html.dark a.dl,a.dl svg{color:#d62828!important}
+a.dl.hs-btn{border-color:#d62828!important}
+a.dl.hs-btn.solid,html.dark a.dl.hs-btn.solid{background:#d62828!important;color:#fff!important}
+a.dl.hs-btn.solid svg{color:#fff!important}
+html,body{overflow-wrap:anywhere}
+/* Header controls (text size A|A, theme, language link): each a real 44x44 tap target (WCAG 2.5.5), same quiet look. One clean set; no extra overrides below. */
+#top>header.wv-head{font-size:14.4px;flex-wrap:nowrap}
+#top>header.wv-head,#top>header.wv-head *{white-space:nowrap;overflow-wrap:normal}
+.wv-head nav{gap:4px}
+#ts{display:inline-flex;align-items:center;margin:0;gap:0}
+#ts button,#thm{box-sizing:border-box;width:44px;height:44px;min-width:44px;min-height:44px;margin:0;padding:0;border:0;background:none;display:inline-flex;align-items:center;justify-content:center;position:relative;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#ts button{color:#111;font-weight:700;line-height:1}
+#ts .ts-s{font-size:11px;justify-content:flex-end;padding-right:9px}#ts .ts-l{font-size:15px;justify-content:flex-start;padding-left:9px}
+#ts .ts-sep{width:0;display:inline-flex;justify-content:center;pointer-events:none;color:#111;font-size:14.4px;line-height:1}
+html.dark #ts button,html.dark #ts .ts-sep{color:#fff}
+#ts button:disabled{opacity:.35;cursor:default}
+#ts button:focus-visible,#thm:focus-visible{outline:3px solid #ff2a3a;outline-offset:-3px;border-radius:8px}
+.wv-head nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 4px;margin:0 -4px}
+@media (max-width:359px){#top>header.wv-head{padding-left:12px;padding-right:12px}#thm{margin-right:-6px}}
+/* Sticky header */
+html{scroll-padding-top:calc(64px + env(safe-area-inset-top,0px))}
+#top>header.wv-head{position:sticky;top:0;z-index:60;background:var(--color-bg);padding-top:calc(6px + env(safe-area-inset-top,0px));padding-bottom:6px;box-shadow:0 0 0 100vmax var(--color-bg),0 1px 0 100vmax var(--color-line),0 6px 14px -10px rgba(0,0,0,.25);clip-path:inset(0 -100vmax -20px)}
+html.dark #top>header.wv-head{box-shadow:0 0 0 100vmax var(--color-bg),0 1px 0 100vmax var(--color-line),0 6px 14px -10px rgba(0,0,0,.7)}
+
+/* WCAG AA contrast for small text: subtle text on the light background, accent links in dark mode */
+:root{--color-subtle-text:#6e6e76}
+html.dark{--color-subtle-text:#a1a1aa;--accent:#e64545}
+/* Text-size control is in the HTML; hide it when scripts cannot run it */
+@media (scripting:none){#ts{visibility:hidden}}
+
+/* Homepage Let’s connect button */
+a.connect-btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;margin-top:1.5rem;background:#d62828;color:#fff;font-size:.875rem;font-weight:500;border-radius:10px;text-decoration:none;-webkit-tap-highlight-color:transparent}
+html.dark a.connect-btn{background:#d62828;color:#fff}
+@media (hover:hover){a.connect-btn:hover{opacity:.7}}
+a.connect-btn:focus-visible{outline:3px solid #ff2a3a;outline-offset:2px}
+
+/* In-hero text link to the Dutch site */
+#inhoud>section:first-child a.link-line{color:var(--accent);text-decoration:underline;text-underline-offset:.15em;text-decoration-thickness:1px}
+
+/* Collapsible Work archive on the homepage */
+#werk .werk-archive{margin-top:16px}
+#werk .werk-archive>summary{list-style:none;display:flex;align-items:center;gap:.5ch;min-height:44px;padding:8px 0;cursor:pointer;color:var(--color-fg);font-family:var(--font-display);font-optical-sizing:auto;font-weight:800;letter-spacing:-.03em;font-size:clamp(1.6rem,1.3rem + 1.4vw,2.1rem);line-height:1.1}
+#werk .werk-archive>summary::-webkit-details-marker{display:none}
+#werk .werk-archive>summary::before{content:"";inline-size:.7em;block-size:.7em;flex-shrink:0;background-color:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23000' d='M3.2 5.4 8 10.2l4.8-4.8 1.2 1.2L8 12.6 2 6.6z'/%3E%3C/svg%3E") no-repeat center / contain;rotate:-90deg}
+#werk .werk-archive[open]>summary::before{rotate:0deg}
+#werk .werk-archive>summary .werk-archive-label{flex:1;min-width:0}
+#werk .werk-archive>summary:focus-visible{outline:3px solid #ff2a3a;outline-offset:2px;border-radius:8px}
+#werk .werk-archive::details-content{overflow:clip;contain:layout}
+#werk .werk-archive:not([open])::details-content{block-size:0}
+@media (prefers-reduced-motion:no-preference){
+#werk .werk-archive>summary::before{transition:rotate .2s}
+#werk .werk-archive::details-content{interpolate-size:allow-keywords;transition:block-size .3s ease-in-out,content-visibility .3s ease-in-out,display .3s ease-in-out;transition-behavior:allow-discrete}
+}
+
+/* Brand link in header: 44px tap height without changing header height */
+#top>header.wv-head a.home{display:inline-flex;align-items:center;min-height:44px}
