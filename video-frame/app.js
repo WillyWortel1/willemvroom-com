@@ -1072,23 +1072,30 @@
     updateTrimUI();
   }
 
+  function setIconHidden(icon, hide) {
+    icon.toggleAttribute("hidden", !!hide);
+  }
+
   function updatePlayButton() {
-    el.icoPlay.hidden = state.playing;
-    el.icoPause.hidden = !state.playing;
+    /* These icons are <svg> elements: unlike HTMLElement, SVGElement.hidden is
+       not a reflected attribute, so assigning .hidden never adds/removes the
+       hidden attribute and the CSS never changes. Toggle the attribute. */
+    setIconHidden(el.icoPlay, state.playing);
+    setIconHidden(el.icoPause, !state.playing);
     el.playBtn.setAttribute("aria-label", state.playing ? "Pause preview" : "Play preview");
   }
 
   function updateMuteButton() {
     if (state.source === "demo") {
       el.muteBtn.disabled = true;
-      el.icoMuted.hidden = false;
-      el.icoSound.hidden = true;
+      setIconHidden(el.icoMuted, false);
+      setIconHidden(el.icoSound, true);
       el.muteBtn.setAttribute("aria-label", "Audio unavailable on demo clip");
       return;
     }
     el.muteBtn.disabled = false;
-    el.icoMuted.hidden = !state.muted;
-    el.icoSound.hidden = state.muted;
+    setIconHidden(el.icoMuted, !state.muted);
+    setIconHidden(el.icoSound, state.muted);
     el.muteBtn.setAttribute("aria-label", state.muted ? "Unmute preview audio" : "Mute preview audio");
   }
 
