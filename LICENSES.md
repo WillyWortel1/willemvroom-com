@@ -4,7 +4,7 @@ Everything on willemvroom.com is written by Willem Vroom unless listed below. Fi
 
 | Component | Version | Licence | Where | Licence text |
 |---|---|---|---|---|
-| gifenc (Matt DesLauriers) | 1.0.3 | MIT | `/gif/vendor/gifenc.esm.js`, also used by `/before-after/` through `/gif/worker.js` | `/gif/vendor/LICENSE-gifenc.txt` |
+| gifenc (Matt DesLauriers) | 1.0.3 | MIT | `/gif/vendor/gifenc.esm.js`, also used by `/before-after/` and `/video-frame/` through `/gif/worker.js` | `/gif/vendor/LICENSE-gifenc.txt` |
 | Anton font (Vernon Adams) | latin subset | SIL Open Font License 1.1 | `/meme/Anton-Regular-latin.woff2` | `/meme/OFL-Anton.txt` |
 | MediaPipe Tasks Vision (Google) | 0.10.21 | Apache-2.0 | `/faceblur/vendor/vision_bundle.mjs`, `/faceblur/vendor/wasm/*` | `/faceblur/vendor/LICENSE-mediapipe.txt` |
 | BlazeFace short-range face detector model (Google, MediaPipe) | float16 v1 | Apache-2.0 | `/faceblur/vendor/blaze_face_short_range.tflite` | `/faceblur/vendor/LICENSE-mediapipe.txt` |

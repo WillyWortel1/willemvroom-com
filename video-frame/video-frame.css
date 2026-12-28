@@ -1,0 +1,527 @@
+/* Video Frame: extras on top of /site.css, /studio/studio.css and /studio/studio3.css.
+   Follows the site's 4/8px spacing scale (--sp-*) and 44x44px tap targets. */
+
+.vf-page [hidden] {
+  display: none !important;
+}
+
+.vf-page {
+  --page-max: 1080px;
+}
+
+.vf-hero {
+  padding-top: var(--sp-6);
+  padding-bottom: var(--sp-5);
+}
+
+.vf-hero h1 {
+  margin-top: var(--sp-2);
+}
+
+.vf-main-section {
+  padding-top: var(--sp-3);
+  padding-bottom: var(--sp-7);
+}
+
+.vf-main-section > h2 {
+  margin: 0 0 var(--sp-2);
+}
+
+.vf-stage-actions {
+  margin: 0 0 var(--sp-3);
+}
+
+.vf-file-hint {
+  margin: 0 0 var(--sp-4);
+}
+
+/* Preview box: keeps any aspect ratio (16:9, 1:1, 4:5, 9:16) comfortably in view with zero overflow */
+.vf-preview {
+  position: relative;
+  min-height: 0;
+  background: #141416;
+  cursor: pointer;
+}
+
+html:not(.dark) .vf-preview {
+  background: #e9e9ec;
+}
+
+.vf-preview canvas {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: min(64vh, 620px);
+  object-fit: contain;
+}
+
+.vf-drop-badge {
+  position: absolute;
+  inset: var(--sp-4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px dashed var(--accent);
+  border-radius: var(--radius-md);
+  background: rgba(11, 11, 11, 0.78);
+  color: #ffffff;
+  font-size: var(--fs-base);
+  font-weight: 600;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.vf-preview.is-drop .vf-drop-badge {
+  opacity: 1;
+}
+
+/* Timeline card under the preview */
+.vf-timeline-card {
+  margin-top: var(--sp-4);
+  padding: var(--sp-4);
+  background: var(--card);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
+.vf-transport {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-4);
+}
+
+.vf-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+  color: var(--color-fg);
+  cursor: pointer;
+  flex-shrink: 0;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition: border-color 0.15s, background-color 0.15s;
+}
+
+.vf-icon-btn.vf-play-btn {
+  background: var(--btn-accent);
+  border-color: var(--btn-accent);
+  color: var(--accent-fg);
+}
+
+@media (hover: hover) {
+  .vf-icon-btn:hover:not(:disabled) {
+    border-color: var(--accent);
+  }
+  .vf-icon-btn.vf-play-btn:hover:not(:disabled) {
+    opacity: 0.88;
+  }
+}
+
+.vf-icon-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.vf-time-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--sp-2) var(--sp-4);
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.vf-timecode {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-fg);
+}
+
+.vf-trim-badge {
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-muted);
+  padding: var(--sp-1) var(--sp-3);
+  border-radius: 999px;
+  background: var(--color-bg);
+  border: 1px solid var(--color-line);
+}
+
+.vf-reset-trim {
+  min-height: 44px;
+  padding: 0 var(--sp-4);
+  font-size: var(--fs-sm);
+}
+
+/* Visual trim track */
+.vf-track-wrap {
+  position: relative;
+  padding: 0 var(--sp-4);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.vf-track {
+  position: relative;
+  height: 56px;
+  border-radius: var(--radius-md);
+  background: #141416;
+  border: 1px solid var(--color-line);
+  overflow: visible;
+  touch-action: none;
+  cursor: pointer;
+}
+
+.vf-filmstrip {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: calc(var(--radius-md) - 1px);
+  display: block;
+  pointer-events: none;
+}
+
+.vf-dim {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.62);
+  pointer-events: none;
+}
+
+.vf-dim-left {
+  left: 0;
+  border-radius: calc(var(--radius-md) - 1px) 0 0 calc(var(--radius-md) - 1px);
+}
+
+.vf-dim-right {
+  right: 0;
+  border-radius: 0 calc(var(--radius-md) - 1px) calc(var(--radius-md) - 1px) 0;
+}
+
+.vf-selection {
+  position: absolute;
+  top: -1px;
+  bottom: -1px;
+  border-top: 3px solid var(--btn-accent);
+  border-bottom: 3px solid var(--btn-accent);
+  pointer-events: none;
+  box-sizing: border-box;
+}
+
+.vf-playhead {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  width: 2px;
+  margin-left: -1px;
+  background: #ffffff;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.55);
+  pointer-events: none;
+  z-index: 3;
+}
+
+.vf-playhead::before {
+  content: "";
+  position: absolute;
+  top: -3px;
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  transform: translateX(-50%);
+  border-radius: 999px;
+  background: #ffffff;
+  border: 2px solid var(--btn-accent);
+}
+
+/* Trim handles: 44x44px minimum touch area, crisp visible 16px bar */
+.vf-handle {
+  position: absolute;
+  top: 50%;
+  width: 44px;
+  height: 58px;
+  min-width: 44px;
+  min-height: 44px;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  cursor: ew-resize;
+  touch-action: none;
+  z-index: 4;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.vf-handle-bar {
+  width: 16px;
+  height: 58px;
+  border-radius: 6px;
+  background: var(--btn-accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+
+.vf-handle-bar::after {
+  content: "";
+  width: 3px;
+  height: 20px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.92);
+}
+
+.vf-handle:focus-visible {
+  outline: none;
+}
+
+.vf-handle:focus-visible .vf-handle-bar {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.vf-trim-inputs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-4);
+  margin-top: var(--sp-4);
+}
+
+.vf-trim-inputs .st-field {
+  margin-top: 0;
+}
+
+/* Export bar & progress */
+.vf-export-box {
+  margin-top: var(--sp-4);
+  padding: var(--sp-5);
+  background: var(--card);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
+.vf-export-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-3);
+}
+
+.vf-export-box .st-stats {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: var(--sp-4);
+}
+
+@media (min-width: 640px) {
+  .vf-export-box .st-stats {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.vf-progress-wrap {
+  margin-top: var(--sp-4);
+}
+
+.vf-progress-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-2);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--color-fg);
+  font-variant-numeric: tabular-nums;
+}
+
+.vf-progress-track {
+  width: 100%;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--color-line);
+  overflow: hidden;
+}
+
+.vf-progress-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: var(--btn-accent);
+  transition: width 0.12s linear;
+}
+
+.vf-prog-native {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.vf-warn {
+  margin: var(--sp-3) 0 0;
+  padding: var(--sp-3) var(--sp-4);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+  color: var(--color-muted);
+}
+
+.vf-warn.is-bad {
+  border-color: #b42318;
+  color: #b42318;
+  font-weight: 600;
+}
+
+html.dark .vf-warn.is-bad {
+  border-color: #ff8a80;
+  color: #ff8a80;
+}
+
+/* Swatch picker grid for gradients & solid background */
+.vf-bg-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: var(--sp-3);
+  margin-top: var(--sp-3);
+}
+
+.vf-bg-opt {
+  position: relative;
+}
+
+.vf-bg-opt input {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.vf-bg-opt label {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--sp-2);
+  min-height: 44px;
+  padding: var(--sp-2);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+  color: var(--color-fg);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.vf-bg-opt input:checked + label {
+  border-color: var(--btn-accent);
+  box-shadow: 0 0 0 1px var(--btn-accent);
+}
+
+.vf-bg-opt input:focus-visible + label {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.vf-bg-chip {
+  display: block;
+  width: 100%;
+  height: 28px;
+  border-radius: 6px;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+}
+
+html.dark .vf-bg-chip {
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+html.dark .vf-bg-opt label,
+html.dark .vf-icon-btn:not(.vf-play-btn),
+html.dark .vf-trim-badge {
+  background: #0b0b0b;
+}
+
+.vf-color-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-4);
+  margin-top: var(--sp-3);
+}
+
+.vf-color-row .st-field {
+  margin-top: 0;
+  flex: 1 1 120px;
+}
+
+.vf-hidden-video {
+  position: fixed;
+  left: -9999px;
+  top: 0;
+  width: 2px;
+  height: 2px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Ensure zero horizontal overflow on narrow mobile screens (390px) */
+@media (max-width: 600px) {
+  .vf-timeline-card,
+  .vf-export-box {
+    padding: var(--sp-4);
+  }
+  .vf-track-wrap {
+    padding: 0 var(--sp-3);
+  }
+  .vf-bg-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vf-progress-fill,
+  .vf-drop-badge,
+  .vf-icon-btn {
+    transition: none;
+  }
+}
+
+/* Frame style: keep Browser, Minimal, Laptop and Phone on one row in the narrow
+   desktop sidebar (two-column layout from 960px). Mobile keeps its natural wrap. */
+@media (min-width: 960px) {
+  .vf-page .st-seg[aria-labelledby="vf-frame-l"] {
+    flex-wrap: nowrap;
+    gap: var(--sp-1);
+  }
+  .vf-page .st-seg[aria-labelledby="vf-frame-l"] label {
+    flex: 1 1 auto;
+    min-width: 44px;
+    padding: 0;
+    white-space: nowrap;
+  }
+}
