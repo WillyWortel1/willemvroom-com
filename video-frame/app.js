@@ -137,20 +137,34 @@
       }
       return "";
     }
+    /* Only explicit H.264 (avc1) types count as MP4. A bare "video/mp4" lets the
+       browser pick the codec, and Chrome then records VP9 (+ Opus), which many
+       players and X/iOS do not accept inside .mp4. Never fall back to it. */
+    var mp4Video = firstSupported([
+      "video/mp4;codecs=avc1.42E01E",
+      "video/mp4;codecs=avc1.4D401E",
+      "video/mp4;codecs=avc1.4d002a",
+      "video/mp4;codecs=avc1.640028",
+      "video/mp4;codecs=avc1"
+    ]);
+    /* Prefer H.264 + AAC; Chrome on some platforms cannot encode AAC and records
+       H.264 + Opus in MP4 instead, which is still real H.264 video. */
+    var mp4AudioAac = firstSupported([
+      "video/mp4;codecs=avc1.640028,mp4a.40.2",
+      "video/mp4;codecs=avc1.4d002a,mp4a.40.2",
+      "video/mp4;codecs=avc1.42E01E,mp4a.40.2",
+      "video/mp4;codecs=avc1,mp4a.40.2"
+    ]);
+    var mp4AudioOpus = firstSupported([
+      "video/mp4;codecs=avc1.640028,opus",
+      "video/mp4;codecs=avc1.4d002a,opus",
+      "video/mp4;codecs=avc1.42E01E,opus",
+      "video/mp4;codecs=avc1,opus"
+    ]);
     return {
-      mp4Video: firstSupported([
-        "video/mp4;codecs=avc1.42E01E",
-        "video/mp4;codecs=avc1.4d002a",
-        "video/mp4;codecs=avc1",
-        "video/mp4;codecs=h264",
-        "video/mp4"
-      ]),
-      mp4Audio: firstSupported([
-        "video/mp4;codecs=avc1.42E01E,mp4a.40.2",
-        "video/mp4;codecs=avc1.4d002a,mp4a.40.2",
-        "video/mp4;codecs=avc1,mp4a.40.2",
-        "video/mp4"
-      ]),
+      mp4Video: mp4Video,
+      mp4Audio: mp4AudioAac || mp4AudioOpus,
+      mp4AudioIsOpus: !mp4AudioAac && !!mp4AudioOpus,
       webmVideo: firstSupported([
         "video/webm;codecs=vp9",
         "video/webm;codecs=vp8",
@@ -1324,7 +1338,20 @@
     };
 
     el.video.pause();
-    el.video.muted = true;
+    /* Build the audio graph once, when the first clip is loaded and before its
+       source is set. Connecting a MediaElementAudioSourceNode to a <video> that
+       has already played reloads its pipeline, and the next playback then
+       stalls ~1-2 s on one frame while audio keeps running. Loading a clip is a
+       user gesture (file pick, drop or paste), so the new context normally
+       starts running instead of suspended. The graph is not built at page load,
+       which keeps startup light; the demo clip has no audio. */
+    if (!audioCtx && ensureAudioGraph()) {
+      previewGain.gain.value = 0;
+      if (audioCtx.state === "suspended") audioCtx.resume().catch(function () {});
+    }
+    /* With the audio graph connected, the element must stay unmuted or the graph
+       gets silence; preview loudness is controlled by previewGain instead. */
+    el.video.muted = !(audioCtx && previewGain);
     el.video.src = url;
     el.video.load();
   }
@@ -1496,9 +1523,20 @@
       }
     }
 
-    var mime = fmt === "mp4"
-      ? (hasAudioTrack ? (codecs.mp4Audio || codecs.mp4Video) : codecs.mp4Video)
-      : (hasAudioTrack ? (codecs.webmAudio || codecs.webmVideo) : codecs.webmVideo);
+    var mime;
+    if (fmt === "mp4") {
+      mime = hasAudioTrack ? codecs.mp4Audio : codecs.mp4Video;
+      if (hasAudioTrack && !mime && codecs.mp4Video) {
+        /* No H.264 + audio recording available: export H.264 without sound
+           instead of silently switching to VP9 inside .mp4. */
+        streamTracks = streamTracks.filter(function (t) { return t.kind !== "audio"; });
+        hasAudioTrack = false;
+        mime = codecs.mp4Video;
+        S.say("This browser cannot record audio inside an H.264 MP4, so the MP4 is exported without sound. Choose WebM to keep the audio.");
+      }
+    } else {
+      mime = hasAudioTrack ? (codecs.webmAudio || codecs.webmVideo) : codecs.webmVideo;
+    }
 
     if (!mime) {
       throw new Error("Unsupported video format in this browser.");
@@ -1867,6 +1905,16 @@
 
   /* Init */
   applyCodecSupport();
+  /* Resume a suspended audio context on user gestures, so an export never has
+     to resume it itself (resuming inside the export click stalled video
+     decoding for up to ~2 s). */
+  var resumeAudio = function () {
+    if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(function () {});
+  };
+  ["pointerdown", "keydown", "touchend"].forEach(function (t) {
+    document.addEventListener(t, resumeAudio, { capture: true, passive: true });
+  });
+
   loadDemo();
   if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
     setPlaying(false);

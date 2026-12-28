@@ -510,3 +510,18 @@ html.dark .vf-trim-badge {
     transition: none;
   }
 }
+
+/* Frame style: keep Browser, Minimal, Laptop and Phone on one row in the narrow
+   desktop sidebar (two-column layout from 960px). Mobile keeps its natural wrap. */
+@media (min-width: 960px) {
+  .vf-page .st-seg[aria-labelledby="vf-frame-l"] {
+    flex-wrap: nowrap;
+    gap: var(--sp-1);
+  }
+  .vf-page .st-seg[aria-labelledby="vf-frame-l"] label {
+    flex: 1 1 auto;
+    min-width: 44px;
+    padding: 0;
+    white-space: nowrap;
+  }
+}
