@@ -22,6 +22,32 @@
 <meta property="og:image" content="https://willemvroom.com/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <script>(function(){try{var t=localStorage.getItem("wv-theme");if(t==="dark"||(!t&&matchMedia("(prefers-color-scheme: dark)").matches)){document.documentElement.classList.add("dark");var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content","#0b0b0b");}}catch(e){}})();</script>
+<style>
+.dg-promo{padding-top:var(--sp-2);padding-bottom:var(--sp-6)}
+.dg-promo-card{position:relative;display:block;overflow:hidden;border-radius:var(--radius-lg);border:1px solid var(--color-line);box-shadow:0 10px 28px rgba(0,0,0,.18);color:#fff;text-decoration:none;isolation:isolate;background:#3d8fd6}
+.dg-promo-card picture,.dg-promo-card img{display:block;width:100%;height:100%}
+.dg-promo-card img{object-fit:cover;object-position:center}
+.dg-promo-media{position:absolute;inset:0;z-index:-1}
+.dg-promo-card::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(6,20,40,.42) 0%,rgba(6,20,40,.12) 38%,rgba(6,20,40,0) 60%)}
+.dg-promo-body{display:flex;flex-direction:column;align-items:flex-start;gap:var(--sp-4);padding:var(--sp-6);aspect-ratio:4/5;max-height:560px}
+.dg-promo-badge{background:#fff;color:#a61b1b}
+.dg-promo-title{margin:0;display:flex;align-items:center;gap:var(--sp-4);font-size:clamp(2.25rem,9vw,3rem);font-weight:800;line-height:1;letter-spacing:-.035em;color:#fff;text-shadow:0 2px 14px rgba(6,20,40,.35)}
+.dg-promo-title img{width:44px;height:44px;flex:none;filter:drop-shadow(0 2px 6px rgba(6,20,40,.3))}
+.dg-promo-title em{font-style:normal;color:#ff4d4d;text-shadow:0 1px 0 rgba(255,255,255,.6),0 2px 14px rgba(6,20,40,.35)}
+.dg-promo-line{margin:0;max-width:30ch;font-size:1.0625rem;line-height:1.35;font-weight:600;color:#fff;text-shadow:0 1px 10px rgba(6,20,40,.45)}
+.dg-promo-btn{display:inline-flex;align-items:center;gap:var(--sp-3);min-height:44px;padding:0 var(--sp-6);border-radius:var(--radius-md);background:#d62828;color:#fff;font-weight:700;font-size:1rem;box-shadow:0 6px 18px rgba(120,10,10,.35);margin-top:var(--sp-2)}
+.dg-promo-card:focus-visible{outline:3px solid #d62828;outline-offset:3px}
+@media (hover:hover){.dg-promo-card:hover .dg-promo-btn{background:#b81f1f}.dg-promo-card:hover img{transform:scale(1.015)}.dg-promo-card img{transition:transform .4s ease}}
+@media (prefers-reduced-motion:reduce){.dg-promo-card img{transition:none}}
+@media (min-width:700px){
+.dg-promo-body{aspect-ratio:3/1;max-height:none;justify-content:center;padding:var(--sp-7) var(--sp-8);gap:var(--sp-4)}
+.dg-promo-card::after{background:linear-gradient(90deg,rgba(6,20,40,.55) 0%,rgba(6,20,40,.32) 34%,rgba(6,20,40,0) 58%)}
+.dg-promo-title{font-size:clamp(2.5rem,5vw,3.75rem)}
+.dg-promo-title img{width:56px;height:56px}
+.dg-promo-line{font-size:1.25rem}
+}
+html.dark .dg-promo-card{box-shadow:0 10px 28px rgba(0,0,0,.5);border-color:#2a2f3a}
+</style>
 </head>
 <body class="wv-home">
 <div id="top">
@@ -45,32 +71,26 @@
 </div>
 </section>
 
-<section class="wv-wrap wv-featured" aria-labelledby="studiopromo-t">
-<article class="featured-card">
-<div class="featured-body">
-<span class="wv-badge wv-badge-accent">New</span>
-<h2 id="studiopromo-t">Image Studio: twenty-nine tools for the images you share</h2>
-<p>Face blur, screenshot frames, collages, before/after sliders, code cards and more — everything runs right in your browser.</p>
-<figure class="featured-media">
-<a href="/studio/" aria-label="Open Image Studio">
-<picture>
-<source type="image/avif" srcset="/studio/promo-faceblur-750.avif 750w, /studio/promo-faceblur-1200.avif 1200w" sizes="(max-width: 768px) calc(100vw - 64px), 912px">
-<source type="image/webp" srcset="/studio/promo-faceblur-750.webp 750w, /studio/promo-faceblur-1200.webp 1200w" sizes="(max-width: 768px) calc(100vw - 64px), 912px">
-<img src="/studio/promo-faceblur-1200.jpg" width="1200" height="503" alt="Before and after using Face Blur on the Image Studio example photo of four made-up people. After, all four faces are blurred." decoding="async" fetchpriority="high">
-</picture>
+<section class="wv-wrap dg-promo" aria-labelledby="dg-promo-t">
+<a class="dg-promo-card" href="/duinpark/">
+<span class="dg-promo-media"><picture>
+<source media="(max-width: 699px)" srcset="/duinpark/promo-phone.webp" width="800" height="1000">
+<source srcset="/duinpark/promo-1200.webp 1200w, /duinpark/promo-1800.webp 1800w" sizes="(max-width: 1024px) calc(100vw - 32px), 960px" width="1800" height="600">
+<img src="/duinpark/promo-1200.webp" width="1800" height="600" alt="" decoding="async" fetchpriority="high">
+</picture></span>
+<span class="dg-promo-body">
+<span class="wv-badge wv-badge-accent dg-promo-badge">New</span>
+<span class="dg-promo-title" id="dg-promo-t"><img src="/duinpark/vlag.svg" width="44" height="44" alt=""><span>Duinpark <em>GP</em></span></span>
+<span class="dg-promo-line">Race a formula car through the dunes by the sea.</span>
+<span class="dg-promo-btn">Play now <span aria-hidden="true">→</span></span>
+</span>
 </a>
-</figure>
-<div class="featured-actions">
-<a href="/studio/" class="proj-link">Open Image Studio</a>
-</div>
-</div>
-</article>
 </section>
 
 <section id="werk" class="wv-wrap wv-section" aria-labelledby="werk-t">
 <div class="wv-section-head">
 <h2 id="werk-t" class="section-title">Work</h2>
-<span class="wv-count">26 projects</span>
+<span class="wv-count">27 projects</span>
 </div>
 <nav class="cat-nav" aria-label="Categories">
 <a href="#money-rules" class="cat-pill">Money &amp; rules</a>
@@ -180,8 +200,15 @@
 </div>
 </div>
 <div class="cat-group" id="tools-media">
-<h3 class="cat-heading">Tools & media <span>6</span></h3>
+<h3 class="cat-heading">Tools & media <span>7</span></h3>
 <div class="proj-grid">
+<article class="proj-card">
+<div>
+<div class="proj-head"><h3>Image Studio</h3><span class="wv-badge wv-badge-accent">New</span></div>
+<p>Twenty-nine tools for the images you share: face blur, screenshot frames, collages, before/after sliders, code cards and more — everything runs right in your browser.</p>
+</div>
+<div class="proj-links"><a href="/studio/" class="proj-link">Open Image Studio</a></div>
+</article>
 <article class="proj-card">
 <div>
 <div class="proj-head"><h3>4-7-8 breathing</h3></div>
@@ -227,7 +254,7 @@
 </div>
 </div>
 <div class="cat-group" id="sport-games">
-<h3 class="cat-heading">Sport & games <span>6</span></h3>
+<h3 class="cat-heading">Sport & games <span>7</span></h3>
 <div class="proj-grid">
 <article class="proj-card">
 <div>
@@ -249,6 +276,13 @@
 <p>The 2025, 2026 and 2027 seasons with circuit map, winners and session times at the track and in your time zone.</p>
 </div>
 <div class="proj-links"><a href="https://willemvroom.nl/f1/en/" class="proj-link" target="_blank" rel="noopener noreferrer">F1 calendar 2.0 <span class="ext-icon" aria-hidden="true">↗</span></a><a href="https://willemvroom.nl/f1/en/oud/" class="proj-link proj-link-muted" target="_blank" rel="noopener noreferrer">F1 calendar 1.0 <span class="ext-icon" aria-hidden="true">↗</span></a></div>
+</article>
+<article class="proj-card">
+<div>
+<div class="proj-head"><h3>Duinpark GP</h3><span class="wv-badge wv-badge-accent">New</span></div>
+<p>A 3D racing game of my own for the browser. Race a formula car through the dunes by the North Sea, in four levels from Learn to Expert.</p>
+</div>
+<div class="proj-links"><a href="/duinpark/" class="proj-link">Play the game</a><a href="/duinpark/nl/" class="proj-link proj-link-muted">Nederlands</a></div>
 </article>
 <article class="proj-card">
 <div>
