@@ -24,8 +24,14 @@
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="../assets/vlag-MirnHu06.svg" />
     <title>Duinpark GP – Formulerace aan zee</title>
-    <script type="module" crossorigin src="../assets/main-B7TcGvlf.js"></script>
-    <link rel="stylesheet" crossorigin href="../assets/main-f0eead96.css">
+    <script type="module" crossorigin src="../assets/main-B8NVje_0.js"></script>
+    <link rel="stylesheet" crossorigin href="../assets/main-a233fa60.css">
+    <link rel="manifest" href="../app/manifest-nl.webmanifest" />
+    <link rel="apple-touch-icon" sizes="180x180" href="../app/apple-touch-icon.png" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Duinpark GP" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   </head>
   <body>
     <canvas id="view" aria-hidden="true"></canvas>
@@ -63,6 +69,7 @@
         <button id="camera" class="during" aria-label="Camera wisselen" data-i18n-aria="camera" data-icon="camera"></button>
         <button id="reset" class="during" aria-label="Terug op de baan" data-i18n-aria="reset" data-icon="reset"></button>
         <button id="pause" class="during" aria-label="Pauzeren" data-i18n-aria="pause" data-icon="pause"></button>
+        <button type="button" class="fullscreen-icon" data-fullscreen aria-label="Volledig scherm" title="Volledig scherm"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg></button>
       </div>
       <section id="hud" aria-label="Racegegevens" data-i18n-aria="telemetry" hidden>
         <div class="ranking">
@@ -101,6 +108,7 @@
         <p id="progress"></p>
         <button class="primary" id="resume" data-i18n="resume">Verder racen</button>
         <button class="help"><span data-icon="pad"></span> <span data-i18n="controls">Besturing</span></button>
+        <button type="button" data-fullscreen><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg><span data-fullscreen-label>Volledig scherm</span></button>
         <button class="plain" id="quit" data-i18n="menu">Terug naar het menu</button>
       </dialog>
       <dialog class="panel" id="controls">
@@ -173,6 +181,21 @@
         </table>
         <button class="primary" id="retry" data-i18n="retry">Opnieuw racen</button>
         <button id="back" class="plain" data-i18n="menu">Terug naar het menu</button>
+      </dialog>
+      <dialog id="fullscreen-help" class="panel" aria-labelledby="fullscreen-title">
+        <div class="fullscreen-heading">
+          <img src="../app/icon-192.png" width="44" height="44" alt="" />
+          <h2 id="fullscreen-title" data-i18n="fullscreen">Volledig scherm</h2>
+        </div>
+        <p data-i18n="fsIntro">Zet het spel op je beginscherm:</p>
+        <ol class="fullscreen-steps">
+          <li data-i18n-html="fs1">Tik op <strong>Deel</strong>.</li>
+          <li data-i18n-html="fs2">Kies <strong>Zet op beginscherm</strong>.</li>
+          <li data-i18n-html="fs3">Laat <strong>Open als webapp</strong> aanstaan.</li>
+          <li data-i18n-html="fs4">Tik op <strong>Voeg toe</strong> en open Duinpark GP vanaf je beginscherm.</li>
+        </ol>
+        <p class="fullscreen-alt" data-i18n-html="fsAlt">Sneller: kies <strong>Verberg knoppenbalk</strong> in het paginamenu van Safari.</p>
+        <button class="primary" id="fullscreen-close" data-i18n="close">Sluiten</button>
       </dialog>
       <div id="error" role="alert" hidden></div>
     </main>
