@@ -24,8 +24,8 @@
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="../assets/vlag-MirnHu06.svg" />
     <title>Duinpark GP – Formulerace aan zee</title>
-    <script type="module" crossorigin src="../assets/main-B8NVje_0.js"></script>
-    <link rel="stylesheet" crossorigin href="../assets/main-a233fa60.css">
+    <script type="module" crossorigin src="../assets/main-Csn2mbu6.js"></script>
+    <link rel="stylesheet" crossorigin href="../assets/main-31aa8b0f.css">
     <link rel="manifest" href="../app/manifest-nl.webmanifest" />
     <link rel="apple-touch-icon" sizes="180x180" href="../app/apple-touch-icon.png" />
     <meta name="mobile-web-app-capable" content="yes" />
@@ -111,10 +111,39 @@
         <button type="button" data-fullscreen><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg><span data-fullscreen-label>Volledig scherm</span></button>
         <button class="plain" id="quit" data-i18n="menu">Terug naar het menu</button>
       </dialog>
-      <dialog class="panel" id="controls">
-        <div class="eyebrow">Duinpark GP</div>
-        <h2 data-i18n="controls">Besturing</h2>
-        <table>
+      <dialog class="panel" id="controls" aria-labelledby="controls-title">
+          <div class="controls-head">
+            <div class="eyebrow">Duinpark GP</div>
+            <h2 id="controls-title" data-i18n="controls">Besturing</h2>
+          </div>
+          <div class="controls-scroll">
+            <section class="controls-touch" aria-labelledby="help-touch-title">
+              <div class="controls-section-title"><h3 id="help-touch-title" data-i18n="helpTouch">Touch</h3><span data-i18n="helpLandscape">Houd je toestel liggend.</span></div>
+              <div class="help-groups">
+                <div class="help-group help-steering">
+                  <h4 data-i18n="helpSteer">Sturen · linkerduim</h4>
+                  <div class="help-steer-demo" aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg><span class="help-steer-centre"><i></i></span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></div>
+                  <div class="help-steer-text"><p data-i18n="helpSteerText">Begin in het midden en schuif zonder los te laten.</p><p data-i18n="helpCentre">Midden: rechtuit.</p><p data-i18n="helpHalf">Halverwege: volg de bocht.</p></div>
+                </div>
+                <div class="help-group help-pedaling">
+                  <h4 data-i18n="helpPedal">Pedalen · rechterduim</h4>
+                  <div class="help-drive">
+                    <div class="help-pedal" aria-hidden="true">
+                      <span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg>Boost</span>
+                      <span>Gas<i></i></span>
+                      <span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg><span data-i18n="brake">Rem</span></span>
+                    </div>
+                    <p class="help-note note-boost"><strong>Boost</strong><span data-i18n="helpUp">Schuif omhoog</span></p>
+                    <p class="help-note note-gas"><strong>Gas</strong><span data-i18n="helpHold">Houd ingedrukt</span></p>
+                    <p class="help-note note-brake"><strong><span data-i18n="brake">Rem</span></strong><span data-i18n="helpDown">Schuif omlaag</span></p>
+                  </div>
+                  <p class="help-back" data-i18n="helpBack">Terug naar het midden = alleen gas.</p>
+                </div>
+              </div>
+            </section>
+            <details class="controls-keys" open>
+              <summary data-i18n="helpKeys">Toetsenbord en controller</summary>
+              <table>
           <thead>
             <tr>
               <th data-i18n="action">Actie</th>
@@ -160,10 +189,14 @@
             </tr>
           </tbody>
         </table>
-        <p data-i18n="touch">Houd je toestel liggend. Zet je linkerduim in het midden van de schuif en schuif naar links of rechts zonder hem op te tillen. In het midden rijd je rechtuit; met je duim halverwege volg je de bocht. Houd met je rechterduim het gaspedaal ingedrukt. Schuif dezelfde duim omhoog voor boost en omlaag om te remmen; in het midden geef je alleen gas. Bij Leren rem je ook door los te laten.</p>
-        <p data-i18n="brakingHelp">Elk niveau heeft een eigen manier van remmen. Leren: houd het gas vast en de auto vertraagt niet in bochten; laat het gas los om te remmen. Je krijgt veel hulp bij het sturen. Rustig: de auto remt zachtjes af voor bochten en je krijgt wat extra hulp bij het sturen. Normaal: geen automatisch remmen; als je te laat remt, kom je iets ruimer uit de bocht. Expert: te snel een bocht in levert tijdelijk gripverlies op.</p>
-        <button id="close" class="primary" data-i18n="close">Sluiten</button>
-      </dialog>
+            </details>
+            <section class="controls-levels">
+              <h3 data-i18n="helpLevels">Remmen per niveau</h3>
+              <dl><div><dt data-i18n="learn">Quali</dt><dd data-i18n="helpQ">Vasthouden: geen vertraging in bochten. Loslaten: remmen. Veel stuurhulp.</dd></div><div><dt data-i18n="easy">Rustig</dt><dd data-i18n="helpE">Remt voor bochten zachtjes af; iets extra stuurhulp.</dd></div><div><dt data-i18n="normal">Normaal</dt><dd data-i18n="helpN">Geen automatisch remmen; te laat remmen maakt de bocht iets ruimer.</dd></div><div><dt data-i18n="expert">Expert</dt><dd data-i18n="helpX">Te snel een bocht in: tijdelijk gripverlies.</dd></div></dl>
+            </section>
+          </div>
+          <button id="close" class="primary" data-i18n="close">Sluiten</button>
+        </dialog>
       <dialog id="results" class="panel">
         <div class="eyebrow">Duinpark GP · <span data-i18n="laps">3 ronden</span></div>
         <h2 data-i18n="results">Race-uitslag</h2>
