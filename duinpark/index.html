@@ -50,7 +50,7 @@
         <fieldset>
           <legend data-i18n="difficulty">Difficulty</legend>
           <div class="levels">
-            <button aria-pressed="false" data-i18n="learn">Learn</button>
+            <button aria-pressed="false" data-i18n="learn">Quali</button>
             <button aria-pressed="false" data-i18n="easy">Easy</button>
             <button aria-pressed="true" data-i18n="normal">Normal</button>
             <button aria-pressed="false" data-i18n="expert">Expert</button>
@@ -210,6 +210,12 @@
             </tr>
           </thead>
           <tbody id="ranks"></tbody>
+        </table>
+        <table id="solo-results" hidden>
+          <thead>
+            <tr><th>Lap</th><th>Time</th></tr>
+          </thead>
+          <tbody id="solo-ranks"></tbody>
         </table>
         <button class="primary" id="retry" data-i18n="retry">Race again</button>
         <button id="back" class="plain" data-i18n="menu">Back to menu</button>

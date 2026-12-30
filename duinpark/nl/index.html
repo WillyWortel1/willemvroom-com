@@ -50,7 +50,7 @@
         <fieldset>
           <legend data-i18n="difficulty">Moeilijkheid</legend>
           <div class="levels">
-            <button aria-pressed="false" data-i18n="learn">Leren</button>
+            <button aria-pressed="false" data-i18n="learn">Quali</button>
             <button aria-pressed="false" data-i18n="easy">Rustig</button>
             <button aria-pressed="true" data-i18n="normal">Normaal</button>
             <button aria-pressed="false" data-i18n="expert">Expert</button>
@@ -210,6 +210,12 @@
             </tr>
           </thead>
           <tbody id="ranks"></tbody>
+        </table>
+        <table id="solo-results" hidden>
+          <thead>
+            <tr><th>Ronde</th><th>Tijd</th></tr>
+          </thead>
+          <tbody id="solo-ranks"></tbody>
         </table>
         <button class="primary" id="retry" data-i18n="retry">Opnieuw racen</button>
         <button id="back" class="plain" data-i18n="menu">Terug naar het menu</button>
