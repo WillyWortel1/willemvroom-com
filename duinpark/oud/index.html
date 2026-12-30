@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#171a20" />
+    <meta
+      name="description"
+      content="Race a formula car through the dunes of Duinpark GP. Take on seven other drivers over three laps along the North Sea coast."
+    />
+    <link rel="canonical" href="https://willemvroom.com/duinpark/oud/" />
+    <link rel="alternate" hreflang="nl" href="https://willemvroom.com/duinpark/oud/nl/" />
+    <link rel="alternate" hreflang="en" href="https://willemvroom.com/duinpark/oud/" />
+    <link rel="alternate" hreflang="x-default" href="https://willemvroom.com/duinpark/oud/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:site_name" content="Willem Vroom" />
+    <meta property="og:url" content="https://willemvroom.com/duinpark/oud/" />
+    <meta property="og:title" content="Duinpark GP – Formula racing by the sea" />
+    <meta property="og:description" content="Race a formula car through the dunes of Duinpark GP. Take on seven other drivers over three laps along the North Sea coast." />
+    <meta property="og:image" content="https://willemvroom.com/duinpark/oud/og.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="./assets/vlag-MirnHu06.svg" />
+    <title>Duinpark GP – Formula racing by the sea</title>
+    <meta name="robots" content="noindex">
+    <script type="module" crossorigin src="./assets/main-iZgef65M.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/main-66e21739.css">
+  </head>
+  <body>
+    <canvas id="view" aria-hidden="true"></canvas>
+    <main>
+      <section id="home" class="panel" aria-label="Race setup" data-i18n-aria="setup">
+        <div class="brand">
+          <img src="data:image/svg+xml,%3csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2044%2044'%3e%3crect%20width='44'%20height='44'%20rx='10'%20fill='%23d62828'/%3e%3cpath%20fill='%23fff'%20transform='translate(5)%20skewX(-12)'%20d='M12%2010h24v18H12v7H9V10zm6%200v6h6v-6zm12%200v6h6v-6zM12%2016v6h6v-6zm12%200v6h6v-6zm-6%206v6h6v-6zm12%200v6h6v-6z'%20fill-rule='evenodd'/%3e%3c/svg%3e" width="44" height="44" alt="" />
+          <h1>Duinpark <em>GP</em></h1>
+        </div>
+        <p class="subtitle"><span data-i18n="coast">North Sea coast</span> <span>·</span> <span data-i18n="laps">3 laps</span> <span>·</span> <span data-i18n="grid">8 drivers</span></p>
+        <div class="preview">
+          <canvas id="route" width="704" height="262" aria-label="Duinpark circuit layout" data-i18n-aria="layout"></canvas>
+          <b data-km="3.29">3.29 km</b>
+        </div>
+        <div class="record"><span data-icon="cup"></span><span data-i18n="bestLap">Best lap</span> <b id="record">–:––.–––</b></div>
+        <fieldset>
+          <legend data-i18n="difficulty">Difficulty</legend>
+          <div class="levels">
+            <button aria-pressed="false" data-i18n="learn">Learn</button>
+            <button aria-pressed="false" data-i18n="easy">Easy</button>
+            <button aria-pressed="true" data-i18n="normal">Normal</button>
+            <button aria-pressed="false" data-i18n="expert">Expert</button>
+          </div>
+          <p id="level-description" data-i18n="normalDescription">Relaxed: brake yourself; too much speed runs you wide.</p>
+        </fieldset>
+        <button class="primary" id="start" disabled data-i18n="loading">Loading…</button>
+        <button class="plain help"><span data-icon="pad"></span><span data-i18n="controls">Controls</span></button>
+        <a class="plain lang" id="lang" href="nl/" lang="nl" hreflang="nl">NL</a>
+      </section>
+      <a class="site-home" href="/" aria-label="Back to willemvroom.com" title="Back to willemvroom.com"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
+      <div id="tools">
+        <button id="theme" aria-label="Thema wisselen" data-icon="moon"></button>
+        <button id="sound" aria-label="Geluid uitzetten" data-icon="sound"></button>
+        <button id="camera" class="during" aria-label="Switch camera" data-i18n-aria="camera" data-icon="camera"></button>
+        <button id="reset" class="during" aria-label="Back on track" data-i18n-aria="reset" data-icon="reset"></button>
+        <button id="pause" class="during" aria-label="Pause race" data-i18n-aria="pause" data-icon="pause"></button>
+      </div>
+      <section id="hud" aria-label="Race data" data-i18n-aria="telemetry" hidden>
+        <div class="ranking">
+          <div><small data-i18n="position">Position</small><b id="position">8</b><span> / 8</span></div>
+          <div><small data-i18n="lap">Lap</small><b id="lap">1</b><span> / 3</span></div>
+        </div>
+        <div class="timing">
+          <div><span data-i18n="lapTime">Lap time</span> <b id="clock"></b></div>
+          <div><span data-i18n="fastest">Best lap</span> <b id="best"></b></div>
+        </div>
+        <canvas id="map" width="420" height="288" aria-label="Track map showing all cars" data-i18n-aria="map"></canvas>
+        <div id="dashboard">
+          <div class="rev"><i id="rev"></i></div>
+          <div class="speed"><strong id="speed">0</strong> <span data-i18n="speedUnit">km/h</span> <b id="gear">1</b></div>
+          <div class="battery">
+            <span data-icon="bolt"></span><span data-i18n="boost">Boost</span>
+            <div><i id="boost"></i></div>
+          </div>
+        </div>
+        <div id="lights" aria-label="Starting lights" data-i18n-aria="lights"><i></i><i></i><i></i><i></i><i></i></div>
+        <div id="notice"></div>
+        <div class="touch">
+          <div class="steering" role="group" aria-label="Steering pad" data-i18n-aria="steering">
+            <button data-input="left" data-icon="left" aria-label="Steer left" data-i18n-aria="left"></button>
+            <button data-input="right" data-icon="right" aria-label="Steer right" data-i18n-aria="right"></button>
+            <i class="steer-centre" aria-hidden="true"></i><i class="steer-knob" aria-hidden="true"></i>
+          </div>
+          <div class="pedals">
+            <button data-input="boost"><span data-icon="bolt"></span><span data-i18n="boost">Boost</span></button>
+            <button data-input="brake" data-i18n="brake">Brake</button>
+            <button data-input="gas" data-i18n="gas">Gas</button>
+          </div>
+        </div>
+      </section>
+      <dialog id="paused" class="panel">
+        <div class="eyebrow">Duinpark GP</div>
+        <h2 data-i18n="paused">Paused</h2>
+        <p id="progress"></p>
+        <button class="primary" id="resume" data-i18n="resume">Resume race</button>
+        <button class="help"><span data-icon="pad"></span> <span data-i18n="controls">Controls</span></button>
+        <button class="plain" id="quit" data-i18n="menu">Back to menu</button>
+      </dialog>
+      <dialog class="panel" id="controls">
+        <div class="eyebrow">Duinpark GP</div>
+        <h2 data-i18n="controls">Controls</h2>
+        <table>
+          <thead>
+            <tr>
+              <th data-i18n="action">Action</th>
+              <th data-i18n="key">Key</th>
+              <th data-i18n="controller">Controller</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td data-i18n="steer">Steer</td>
+              <td>← → / A D</td>
+              <td data-i18n="stick">Left stick</td>
+            </tr>
+            <tr>
+              <td data-i18n="gas">Gas</td>
+              <td>↑ / W</td>
+              <td>RT / R2</td>
+            </tr>
+            <tr>
+              <td data-i18n="brake">Brake</td>
+              <td>↓ / S</td>
+              <td>LT / L2</td>
+            </tr>
+            <tr>
+              <td data-i18n="boost">Boost</td>
+              <td data-i18n="space">Space</td>
+              <td>A / ×</td>
+            </tr>
+            <tr>
+              <td data-i18n="view">Camera</td>
+              <td>C</td>
+              <td>Y / △</td>
+            </tr>
+            <tr>
+              <td data-i18n="recover">Reset car</td>
+              <td>R</td>
+              <td>B / ○</td>
+            </tr>
+            <tr>
+              <td data-i18n="pauseKey">Pause</td>
+              <td>Esc</td>
+              <td>Start</td>
+            </tr>
+          </tbody>
+        </table>
+        <p data-i18n="touch">Hold your device in landscape. Put your left thumb in the centre of the slider and slide left or right without lifting it. The centre keeps you straight; halfway to either end follows the corner. Use your right thumb for the throttle, brake and boost at the same time.</p>
+        <p data-i18n="brakingHelp">Each level has its own braking. Learn: hold the throttle and the car does not slow down in corners; release it to brake. You get plenty of steering help. Easy: the car slows down gently before corners and you get some extra steering help. Normal: no automatic braking; braking late makes you run slightly wide. Expert: entering a corner too fast causes a brief loss of grip.</p>
+        <button id="close" class="primary" data-i18n="close">Close</button>
+      </dialog>
+      <dialog id="results" class="panel">
+        <div class="eyebrow">Duinpark GP · <span data-i18n="laps">3 laps</span></div>
+        <h2 data-i18n="results">Race results</h2>
+        <p id="summary"></p>
+        <table>
+          <thead>
+            <tr>
+              <th data-i18n="rank">Pos.</th>
+              <th data-i18n="driver">Driver</th>
+              <th data-i18n="bestLap">Best lap</th>
+              <th data-i18n="time">Time</th>
+            </tr>
+          </thead>
+          <tbody id="ranks"></tbody>
+        </table>
+        <button class="primary" id="retry" data-i18n="retry">Race again</button>
+        <button id="back" class="plain" data-i18n="menu">Back to menu</button>
+      </dialog>
+      <div id="error" role="alert" hidden></div>
+    </main>
+  </body>
+</html>
