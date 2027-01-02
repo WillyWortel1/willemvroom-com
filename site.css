@@ -1034,3 +1034,117 @@ a.dl.hs-btn.solid svg {
     animation-duration: 0.01ms;
   }
 }
+
+/* Homepage effects: click ripple, card spotlight and one-time border beam */
+@property --wv-fx-beam-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+body.wv-home .wv-fx-ripple-target {
+  position: relative;
+  isolation: isolate;
+  --wv-fx-ripple: rgba(214, 40, 40, 0.16);
+}
+
+body.wv-home .wv-fx-card {
+  position: relative;
+  isolation: isolate;
+  --wv-fx-spot: rgba(214, 40, 40, 0.10);
+  --wv-fx-edge: rgba(214, 40, 40, 0.65);
+}
+
+html.dark body.wv-home .wv-fx-ripple-target {
+  --wv-fx-ripple: rgba(230, 69, 69, 0.22);
+}
+
+html.dark body.wv-home .wv-fx-card {
+  --wv-fx-spot: rgba(230, 69, 69, 0.16);
+  --wv-fx-edge: rgba(230, 69, 69, 0.8);
+}
+
+.wv-fx-ripple-clip {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.wv-fx-ripple {
+  position: absolute;
+  border-radius: 50%;
+  background: var(--wv-fx-ripple);
+  translate: -50% -50%;
+  pointer-events: none;
+}
+
+.btn-primary .wv-fx-ripple {
+  background: rgba(0, 0, 0, 0.18);
+}
+
+.wv-fx-spot,
+.wv-fx-spot-border,
+.wv-fx-beam {
+  position: absolute;
+  inset: -1px;
+  opacity: 0;
+  border-radius: var(--radius-lg);
+  pointer-events: none;
+}
+
+.wv-fx-spot {
+  inset: 0;
+  z-index: -1;
+  border-radius: calc(var(--radius-lg) - 1px);
+  background: radial-gradient(280px circle at var(--wv-fx-x, 50%) var(--wv-fx-y, 50%), var(--wv-fx-spot), transparent 100%);
+}
+
+.wv-fx-spot-border {
+  background: radial-gradient(200px circle at var(--wv-fx-x, 50%) var(--wv-fx-y, 50%), var(--wv-fx-edge), transparent 100%);
+}
+
+.wv-fx-beam {
+  background: conic-gradient(from var(--wv-fx-beam-angle, 0deg), transparent 0deg 190deg, var(--accent) 300deg, var(--accent) 345deg, transparent 360deg);
+}
+
+@supports ((mask-composite: exclude) or (-webkit-mask-composite: xor)) {
+  .wv-fx-spot-border {
+    padding: 1px;
+  }
+  .wv-fx-beam {
+    padding: 2px;
+  }
+  .wv-fx-spot-border,
+  .wv-fx-beam {
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+  }
+}
+
+@supports not ((mask-composite: exclude) or (-webkit-mask-composite: xor)) {
+  .wv-fx-spot-border,
+  .wv-fx-beam {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .wv-fx-spot,
+  .wv-fx-spot-border {
+    transition: opacity 200ms ease;
+  }
+}
+
+@media (prefers-reduced-motion: reduce), (forced-colors: active) {
+  .wv-fx-ripple-clip,
+  .wv-fx-spot,
+  .wv-fx-spot-border,
+  .wv-fx-beam {
+    display: none;
+  }
+}
